@@ -8,7 +8,6 @@ import stateStore from "@/store/zuStore";
 import {getUserType} from "../components/global/constants";
 import {StateType} from "@/types";
 
-
 // -----------------------
 // Fetching chatbot's chat history
 // -----------------------
@@ -18,7 +17,7 @@ export const fetchChatHistory = async () => {
     headers: {
       "Content-Type": "application/json",
     },
-    next: {revalidate:6000}
+    next: {revalidate: 6000},
   });
   const responseMessage = await response.json();
   if (responseMessage.status === 200) {
@@ -28,7 +27,7 @@ export const fetchChatHistory = async () => {
         {
           role: "PathAI",
           content: entry.gemini_response,
-          visualization: entry.visualization
+          visualization: entry.visualization,
         },
       ],
     );
@@ -41,7 +40,6 @@ export const fetchChatHistory = async () => {
     return responseMessage;
   }
 };
-
 
 // -----------------------
 // Sending message to chatbot
@@ -64,9 +62,7 @@ export const chatbotChat = async (message: ChatbotMessageType, store: StateType)
       "Content-Type": "application/json",
     },
     body: JSON.stringify(message),
-  },
-
-);
+  });
   const responseMessage = await response.json();
 
   // -----------------------
@@ -75,7 +71,7 @@ export const chatbotChat = async (message: ChatbotMessageType, store: StateType)
   if (responseMessage.status === 200) {
     const botMessage: ChatbotMessageType = {
       role: responseMessage.message.role,
-      content: responseMessage.message.gemini_response
+      content: responseMessage.message.gemini_response,
     };
 
     return botMessage;
@@ -90,14 +86,12 @@ export const chatbotChat = async (message: ChatbotMessageType, store: StateType)
       content: "Session expired. Logging you in again.",
     }; // Return a fallback message
     return botMessage;
-  }
-  else if (responseMessage.status === 429) {
+  } else if (responseMessage.status === 429) {
     const botMessage: ChatbotMessageType = {
       role: "PathAI",
       content: "Resource Exhausted!. Please try after some time",
     }; // Return a fallback message
     return botMessage;
-  
   }
   // -----------------------
   // In case of an error occurs
@@ -112,7 +106,6 @@ export const chatbotChat = async (message: ChatbotMessageType, store: StateType)
   }
 };
 
-
 // -----------------------
 // Generating visualization
 // -----------------------
@@ -122,40 +115,36 @@ export const visualizer = async (store: StateType) => {
   // const allowUser:boolean = getUserType(store,"visualize");
   // console.log(`allowUser visual: ${JSON.stringify(allowUser)}`)
   // if (!allowUser) {
-    //   const botMessage: ChatbotMessageType = {
-      //     role: "PathAI",
-      //     content: "You have reached your request limit",
-      //   };
-      
-      //   return botMessage;
-      // }
-      const resp = await axios.get("/api/visualize");
-      
-      if (resp.status === 200) {
-        const botMessage: ChatbotMessageType = {
-          role: "PathAI",
-          visualization: resp.data.message,
-        };
-        return botMessage;
-      } else if (resp.status === 401) {
-        Cookies.remove("serviceToken");
-        setTimeout(() => location.reload(), 6000);
-        const botMessage: ChatbotMessageType = {
-          role: "PathAI",
-          content: "Session expired. Logging you in again.",
-        }; // Return a fallback message
-        return botMessage;
-      } 
-      
-  else if (resp.status === 429) {
+  //   const botMessage: ChatbotMessageType = {
+  //     role: "PathAI",
+  //     content: "You have reached your request limit",
+  //   };
+
+  //   return botMessage;
+  // }
+  const resp = await axios.get("/api/visualize");
+
+  if (resp.status === 200) {
+    const botMessage: ChatbotMessageType = {
+      role: "PathAI",
+      visualization: resp.data.message,
+    };
+    return botMessage;
+  } else if (resp.status === 401) {
+    Cookies.remove("serviceToken");
+    setTimeout(() => location.reload(), 6000);
+    const botMessage: ChatbotMessageType = {
+      role: "PathAI",
+      content: "Session expired. Logging you in again.",
+    }; // Return a fallback message
+    return botMessage;
+  } else if (resp.status === 429) {
     const botMessage: ChatbotMessageType = {
       role: "PathAI",
       content: "Resource Exhausted!. Please try after some time",
     }; // Return a fallback message
     return botMessage;
-
-  }
-  else {
+  } else {
     const botMessage: ChatbotMessageType = {
       role: "PathAI",
       content: "Please Try Generating Visualization Again",
@@ -172,22 +161,37 @@ interface MeaningFetchType {
 // -----------------------
 // Fetching meaning
 // -----------------------
-export const meaningFetcher = async (word: string):Promise<MeaningFetchType>  => { 
+export const meaningFetcher = async (word: string): Promise<MeaningFetchType> => {
   try {
-  
-  const resp = await axios.post("/api/visualize",
-    {
-      text:word
-    },
-    {
+    const resp = await axios.post(
+      "/api/visualize",
+      {
+        text: word,
+      },
+      {
+        headers: {
+          "Content-Type": "application/json",
+        },
+      },
+    );
+    return {message: resp.data.message.definition, status: resp.status};
+  } catch (error) {
+    return {message: error as string, status: 500};
+  }
+};
+
+export const clearChat = async () => {
+  try {
+    const resp = await fetch("/api/chatbot", {
+      method: "DELETE",
       headers: {
-        "Content-Type":"application/json"
-      }
+        "Content-Type": "application/json",
+      },
+    });
+    if (resp.status === 200) {
+      return {message: "Chat history cleared", status: resp.status};
     }
-  )
-  return {message:resp.data.message.definition,status:resp.status};
-} catch (error) {
-  
-  return {message:error as string,status:500};
-}
+  } catch (error) {
+    return {message: error, status: 500};
+  }
 };

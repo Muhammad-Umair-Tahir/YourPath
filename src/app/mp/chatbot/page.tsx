@@ -2,7 +2,6 @@
 // Imports
 // ------------------------
 import {Metadata} from "next";
-import ChatbotChat from "./components/ChatBotChat";
 import NewChat from "./components/NewChat";
 
 // ------------------------
@@ -19,7 +18,7 @@ export const metadata: Metadata = {
 export default function Chatbot() {
   return (
     <>
-      <div className="grid h-screen lg:h-fit ">
+      <div className="grid">
         <NewChat />
       </div>
     </>

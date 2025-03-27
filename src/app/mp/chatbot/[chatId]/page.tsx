@@ -3,7 +3,7 @@ import ChatBotChat from "../components/ChatBotChat";
 export default function Chat() {
   return (
     <>
-      <div className="grid h-screen lg:h-fit ">
+      <div className="grid w-full h-full">
         <ChatBotChat />
       </div>
     </>

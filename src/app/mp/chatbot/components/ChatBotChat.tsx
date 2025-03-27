@@ -2,8 +2,8 @@
 // ------------------------
 // Imports
 // ------------------------
-import {useRef, useEffect} from "react";
-import {fetchChatHistory, visualizer} from "../../mpHandler/chatbotChatHandler";
+import {useRef, useEffect, useState} from "react";
+import {fetchChatHistory} from "../../mpHandler/chatbotChatHandler";
 import {ChatbotMessageType} from "@/types";
 import {HighlightPopover} from "@omsimos/react-highlight-popover";
 import renderPopover from "./Popover";
@@ -12,16 +12,18 @@ import stateStore from "@/store/zuStore";
 import {socket} from "@/lib/socketClient";
 import ChatbotInputField from "./ChatbotInput";
 import {useChatbotStore} from "../../store/chatbotStore";
+import {ChevronDown} from "lucide-react";
 
 // ------------------------
 // Chatbot chat code starts here
 // ------------------------
 const ChatBotChat = () => {
   const store = stateStore();
+  const [isButtonVisible, setIsButtonVisible] = useState(false);
+  const messagesEndRef = useRef<HTMLDivElement>(null);
   const {thinking, messages, setMessages, setThinking} = useChatbotStore();
 
   const textareaRef = useRef<HTMLTextAreaElement>(null);
-  const chatContainerRef = useRef<HTMLDivElement>(null);
 
   // ------------------------
   // Focus the input field when the screen is first loaded
@@ -85,68 +87,64 @@ const ChatBotChat = () => {
     fetchChats();
   }, []);
 
-  // -----------------------
-  // Generating visualization
-  // -----------------------
-  const handleVisualizer = async () => {
-    try {
-      const thinkingMessage: ChatbotMessageType = {
-        role: "PathAI",
-        content: "Visualizing",
-      };
+  // useEffect(() => {
+  //   if (!socket.connected) {
+  //     // socket.connect();
+  //   }
 
-      setMessages((prevMessages) => [...prevMessages, thinkingMessage]);
-      setThinking(true);
+  //   socket.on("receiveMessage", (data) => {
+  //     console.log(`Received message: ${JSON.stringify(data)}`);
 
-      const visualizationResponse: ChatbotMessageType = await visualizer(store);
+  //     setMessages((prev) => {
+  //       const lastMessage = prev[prev.length - 1];
 
-      setMessages((prevMessages) => [
-        ...prevMessages.filter((msg) => msg.content !== "Visualizing"),
-        visualizationResponse,
-      ]);
-    } catch (error) {
-      setMessages((prevMessages) => [
-        ...prevMessages.filter((msg) => msg.content !== "Visualizing"),
-        {
-          role: "PathAI",
-          content: "Sorry, an error occurred while trying to visualize. Please try again.",
-        },
-      ]);
-    } finally {
-      setThinking(false);
+  //       // Convert `message` to `text` to match frontend state structure
+  //       const newMessage: ChatbotMessageType = {
+  //         role: "PathAI",
+  //         content: data.message,
+  //       };
+
+  //       // Remove thinking message and add new message
+  //       return [...prev.filter((msg) => msg.content !== "Thinking"), newMessage];
+  //     });
+  //   });
+
+  //   return () => {
+  //     socket.off("message");
+  //     socket.disconnect();
+  //   };
+  // }, []);
+  // ------------------------
+  // Handle scroll event to show/hide the button
+  // ------------------------
+  const handleScroll = () => {
+    const scrollContainer = document.querySelector(".scroll-container");
+    if (scrollContainer) {
+      const isNearBottom =
+        scrollContainer.scrollHeight - scrollContainer.scrollTop - scrollContainer.clientHeight <
+        100;
+      setIsButtonVisible(!isNearBottom);
     }
   };
+
   useEffect(() => {
-    if (!socket.connected) {
-      socket.connect();
-    }
-
-    socket.on("receiveMessage", (data) => {
-      console.log(`Received message: ${JSON.stringify(data)}`);
-
-      setMessages((prev) => {
-        const lastMessage = prev[prev.length - 1];
-
-        // Convert `message` to `text` to match frontend state structure
-        const newMessage: ChatbotMessageType = {
-          role: "PathAI",
-          content: data.message,
-        };
-
-        // Remove thinking message and add new message
-        return [...prev.filter((msg) => msg.content !== "Thinking"), newMessage];
-      });
-    });
-
+    console.log(`working?`);
+    const scrollContainer = document.querySelector(".scroll-container");
+    scrollContainer?.addEventListener("scroll", handleScroll);
     return () => {
-      socket.off("message");
-      socket.disconnect();
+      scrollContainer?.removeEventListener("scroll", handleScroll);
     };
   }, []);
+  // ------------------------
+  // Scroll to bottom function
+  // ------------------------
+  const scrollToBottom = () => {
+    messagesEndRef.current?.scrollIntoView({behavior: "smooth"});
+  };
   return (
-    <div className="flex justify-center min-h-screen mt-10 scroll-container">
-      <div className="w-fit">
-        <div className="flex flex-col h-screen relative" ref={chatContainerRef}>
+    <>
+      <div className="sm:mx-4 md:mx-20 lg:mx-28 md:w-[35rem] lg:w-[47rem] xl:w-[47rem] max-w-3xl xl:mx-auto pt-10 overflow-hidden">
+        <div className="flex flex-col">
           {/* 
           // ------------------
           // Chatbot message display field
@@ -154,7 +152,12 @@ const ChatBotChat = () => {
           */}
 
           <HighlightPopover renderPopover={renderPopover}>
-            <ChatbotMessages messages={messages} thinking={thinking} />
+            <ChatbotMessages
+              messages={messages}
+              thinking={thinking}
+              scrollToBottom={scrollToBottom}
+              messagesEndRef={messagesEndRef}
+            />
           </HighlightPopover>
           {/* 
           // -----------------------
@@ -164,7 +167,20 @@ const ChatBotChat = () => {
           <ChatbotInputField />
         </div>
       </div>
-    </div>
+      {/*
+      // ------------------------ 
+      // Scroll to Bottom Button 
+      // ------------------------
+      */}
+      {isButtonVisible && (
+        <button
+          className="fixed bottom-[9rem] left-1/2 lg:left-[60%] xl:left-[58%] transform -translate-x-1/2 bg-dark-logo-primary text-white rounded-full p-2 shadow-lg hover:scale-110 transition-transform"
+          onClick={scrollToBottom}
+        >
+          <ChevronDown />
+        </button>
+      )}
+    </>
   );
 };
 

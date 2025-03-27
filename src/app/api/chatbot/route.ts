@@ -78,3 +78,20 @@ export async function GET() {
     return NextResponse.json({message: "Chatbot request failed.", status: 500}, {status: 500});
   }
 }
+
+export async function DELETE() {
+  try {
+    const chatbotData = await fetchChatbotData(`${apiUrl}/delete_conversation_history`, "DELETE");
+    if (chatbotData.detail != undefined && chatbotData.detail.status === 401) {
+      return NextResponse.json({message: chatbotData.detail.message, status: 401}, {status: 401});
+    }
+
+    return NextResponse.json(
+      {message: chatbotData.conversation_history, status: 200},
+      {status: 200},
+    );
+  } catch (error: any) {
+    console.error("Error in chatbot API request:", error);
+    return NextResponse.json({message: "Chatbot request failed.", status: 500}, {status: 500});
+  }
+}

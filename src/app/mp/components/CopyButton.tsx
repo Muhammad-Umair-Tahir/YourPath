@@ -23,13 +23,13 @@ const CopyButton = ({selection, color = undefined}: {selection: string; color?: 
         <Tooltip arrow={true} title={"Copy"} placement="bottom">
           <button onClick={() => handleCopyMessage(selection)}>
             <Copy
-              className={`size-4 lg:size-5 ${color == undefined ? "text-dark-custom-dark-blue dark:text-white" : "text-white"}`}
+              className={`size-4 ${color == undefined ? "text-dark-custom-dark-blue dark:text-white" : "text-white"}`}
             />
           </button>
         </Tooltip>
       ) : (
         <Check
-          className={`${color == undefined ? "text-dark-custom-dark-blue dark:text-white" : "text-white"}`}
+          className={`size-4 ${color == undefined ? "text-dark-custom-dark-blue dark:text-white" : "text-white"}`}
         />
       )}
     </>

@@ -1,12 +1,12 @@
 "use client";
 import {Tooltip} from "@mui/material";
-import {GlobeIcon, Send, WandSparkles} from "lucide-react";
+import {GlobeIcon, Send, Trash2Icon, WandSparkles} from "lucide-react";
 import {useCallback, useEffect, useRef} from "react";
 import {useChatbotStore} from "../../store/chatbotStore";
 import {ChatbotMessageType} from "@/types";
 import {socket} from "@/lib/socketClient";
 import stateStore from "@/store/zuStore";
-import {chatbotChat} from "../../mpHandler/chatbotChatHandler";
+import {chatbotChat, clearChat, visualizer} from "../../mpHandler/chatbotChatHandler";
 const ChatbotInputField = () => {
   const store = stateStore();
   const {
@@ -107,66 +107,108 @@ const ChatbotInputField = () => {
       e.preventDefault();
     }
   };
-  const handleVisualizer = () => {};
+  // -----------------------
+  // Generating visualization
+  // -----------------------
+  const handleVisualizer = async () => {
+    try {
+      const thinkingMessage: ChatbotMessageType = {
+        role: "PathAI",
+        content: "Visualizing",
+      };
+
+      setMessages((prevMessages) => [...prevMessages, thinkingMessage]);
+      setThinking(true);
+
+      const visualizationResponse: ChatbotMessageType = await visualizer(store);
+
+      setMessages((prevMessages) => [
+        ...prevMessages.filter((msg) => msg.content !== "Visualizing"),
+        visualizationResponse,
+      ]);
+    } catch (error) {
+      setMessages((prevMessages) => [
+        ...prevMessages.filter((msg) => msg.content !== "Visualizing"),
+        {
+          role: "PathAI",
+          content: "Sorry, an error occurred while trying to visualize. Please try again.",
+        },
+      ]);
+    } finally {
+      setThinking(false);
+    }
+  };
+  const handleDeleteChat = async () => {
+    await clearChat();
+  };
   return (
     <>
-      <div className="fixed bottom-0 left-0 right-0 w-full px-4 sm:px-8 md:px-12 lg:px-16 xl:px-20 pb-4 z-10">
-        <div className="max-w-3xl mx-auto">
-          <div className="flex flex-col relative p-1 border rounded-xl border-dark-custom-blue-stroke dark:border-dark-custom-blue-stroke bg-white dark:bg-dark-custom-blue">
-            <textarea
-              disabled={thinking}
-              ref={textareaRef}
-              value={inputMessage}
-              onChange={handleInputMessage}
-              onKeyDown={handleKeyPress}
-              className="w-full bg-white dark:bg-dark-custom-blue text-black dark:text-dark-primary-text p-3 outline-none resize-none overflow-y-scroll"
-              placeholder="Message PathAI"
-              rows={1}
-              style={{minHeight: "2.5rem"}}
-            />
-            <div
-              className={`text-sm text-red-500 ${remainingWords < 0 ? "absolute" : "hidden"} bottom-2 right-14 sm:right-20`}
-            >
-              Token limit reached: {remainingWords}/{allowedWords}
+      <div className="fixed bottom-0 left-0 right-0 max-w-xl lg:max-w-3xl mx-auto md:px-4 pb-2 lg:pb-6">
+        <div className="flex flex-col relative border rounded-xl border-dark-custom-blue-stroke dark:border-dark-custom-blue-stroke bg-white dark:bg-dark-custom-blue p-1 lg:p-2">
+          <textarea
+            disabled={thinking}
+            ref={textareaRef}
+            value={inputMessage}
+            onChange={handleInputMessage}
+            onKeyDown={handleKeyPress}
+            className="w-full bg-white dark:bg-dark-custom-blue text-black dark:text-dark-primary-text p-3 outline-none resize-none overflow-y-scroll"
+            placeholder="Message PathAI"
+            rows={1}
+            style={{minHeight: "2.5rem"}}
+          />
+          <div
+            className={`text-sm text-red-500 ${remainingWords < 0 ? "absolute" : "hidden"} bottom-2 right-14 sm:right-20`}
+          >
+            Token limit reached: {remainingWords}/{allowedWords}
+          </div>
+          <div className="flex justify-between items-center pt-2">
+            <div className="left flex">
+              <Tooltip title="Visualize response" placement="top">
+                <button
+                  disabled={thinking}
+                  onClick={handleVisualizer}
+                  className="chatIconButton group"
+                  aria-label="Visualize button"
+                >
+                  <WandSparkles className="chatIcon" />
+                  <span className="chatSpan">Visualize</span>
+                </button>
+              </Tooltip>
+              <Tooltip title="Internet Search" placement="top">
+                <button
+                  disabled={thinking}
+                  onClick={handleVisualizer}
+                  className="chatIconButton group"
+                  aria-label="internet search"
+                >
+                  <GlobeIcon className="chatIcon" />
+                  <span className="chatSpan">Search Internet</span>
+                </button>
+              </Tooltip>
+              <Tooltip title="Clear Chat" placement="top">
+                <button
+                  disabled={thinking}
+                  onClick={handleDeleteChat}
+                  className="chatIconButton group"
+                  aria-label="clear chat"
+                >
+                  <Trash2Icon className="chatIcon" />
+                  <span className="chatSpan">Clear Chat</span>
+                </button>
+              </Tooltip>
             </div>
-            <div className="flex justify-between items-center pt-2">
-              <div className="left flex">
-                <Tooltip title="Visualize response" placement="top">
-                  <button
-                    disabled={thinking}
-                    onClick={handleVisualizer}
-                    className="chatIconButton group"
-                    aria-label="Visualize button"
-                  >
-                    <WandSparkles className="chatIcon" />
-                    <span className="chatSpan">Visualize</span>
-                  </button>
-                </Tooltip>
-                <Tooltip title="Internet Search" placement="top">
-                  <button
-                    disabled={thinking}
-                    onClick={handleVisualizer}
-                    className="chatIconButton group"
-                    aria-label="internet search"
-                  >
-                    <GlobeIcon className="chatIcon" />
-                    <span className="chatSpan">Search Internet</span>
-                  </button>
-                </Tooltip>
-              </div>
-              <div className="right">
-                <Tooltip title="Send Message" placement="top">
-                  <button
-                    disabled={thinking}
-                    onClick={handleSendMessage}
-                    className="chatIconButton group"
-                    aria-label="Send message"
-                  >
-                    <Send className="chatIcon" />
-                    <span className="chatSpan">Send</span>
-                  </button>
-                </Tooltip>
-              </div>
+            <div className="right">
+              <Tooltip title="Send Message" placement="top">
+                <button
+                  disabled={thinking}
+                  onClick={handleSendMessage}
+                  className="chatIconButton group"
+                  aria-label="Send message"
+                >
+                  <Send className="chatIcon" />
+                  <span className="chatSpan">Send</span>
+                </button>
+              </Tooltip>
             </div>
           </div>
         </div>
