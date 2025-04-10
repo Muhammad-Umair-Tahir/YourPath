@@ -2,7 +2,6 @@
 // Imports
 // ------------------------
 import {Metadata} from "next";
-import UserName from "./components/UserName";
 import ProfileSettings from "./components/ContentArea";
 
 // ------------------------
@@ -21,7 +20,6 @@ export default function UserProfile() {
   return (
     <>
       <section className="text-dark-primary-text bg-white dark:bg-dark-custom-dark-blue h-screen">
-        <UserName />
         <ProfileSettings />
       </section>
     </>

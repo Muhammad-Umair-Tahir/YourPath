@@ -3,11 +3,12 @@ import Image from "next/image";
 import {useState, useRef, useEffect, memo} from "react";
 import {ChatbotMessageType} from "@/types";
 import CustomMarkdown from "../../components/global/ReactMarkdown";
-import CopyButton from "../../components/CopyButton";
+import {CopyButton, ShareButton} from "../../components/CopyButton";
+import {ChevronDown} from "lucide-react";
 
-// ------------------------
-// Messages are being displayed here
-// ------------------------
+const ChatbotMessages = memo(
+  ({messages, thinking}: {messages: ChatbotMessageType[]; thinking: boolean}) => {
+    const [timer, setTimer] = useState<number>(0);
     const [isButtonVisible, setIsButtonVisible] = useState(false);
     const messagesEndRef = useRef<HTMLDivElement>(null);
     const scrollContainerRef = useRef<HTMLDivElement>(null);
@@ -18,12 +19,12 @@ import CopyButton from "../../components/CopyButton";
 
     useEffect(scrollToBottom, [messages]);
 
->>>>>>> 3720227 (auth structured)
     useEffect(() => {
       let startTime: number;
 
       if (thinking) {
         startTime = Date.now();
+        const interval = setInterval(() => {
           const elapsedSeconds = Math.floor((Date.now() - startTime) / 1000);
           setTimer(elapsedSeconds);
         }, 1000);

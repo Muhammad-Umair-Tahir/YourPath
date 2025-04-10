@@ -6,13 +6,13 @@ import {useMainAppStore} from "../../store/mainAppStore";
 import NewChat from "./NewChat";
 import ChatBotChat from "./ChatBotChat";
 // import ChatBotChat from "./ChatBotChat";
-// import NewUserModal from "../../components/Modal/NewUserModal";
+import NewUserModal from "../../components/Modal/NewUserModal";
 // ------------------------
 // Imports
 // ------------------------
 
 const ChatbotUI = () => {
-  //   const [newUser, checkNewUser] = useState<boolean>(true);
+  // const [newUser, checkNewUser] = useState<boolean>(true);
   const {showChatHistory, setShowChatHistory} = useMainAppStore();
 
   const path = usePathname().split("/")[3];

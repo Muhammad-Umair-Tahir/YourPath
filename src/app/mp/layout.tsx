@@ -2,8 +2,7 @@
 // Imports
 // ----------------------
 import "./mp.css";
-import Sidebar from "./components/global/Sidebar";
-import ProfileDropdown from "./components/Profile/ProfileDropdown";
+
 import {Poppins} from "next/font/google";
 import Navbar from "./components/global/Navbar";
 
@@ -24,7 +23,6 @@ export default function RootLayout({
   return (
     <>
       <div className="">
-        {/* <Sidebar /> */}
         <Navbar />
         <main className={`flex-1 relative ${poppins.className}`}>{children}</main>
       </div>
