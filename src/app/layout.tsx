@@ -1,11 +1,11 @@
-import { Outfit } from "next/font/google";
-const outfit = Outfit({ subsets: ["latin"] });
-import type { Metadata } from "next";
+import {Outfit} from "next/font/google";
+const outfit = Outfit({subsets: ["latin"]});
+import type {Metadata} from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import { Analytics } from "@vercel/analytics/react";
+import {Analytics} from "@vercel/analytics/react";
 
 const geistSans = localFont({
   src: "./fonts/GeistVF.woff",
@@ -67,8 +67,7 @@ export default function RootLayout({
       <body suppressHydrationWarning={true} className={`${outfit.className}`}>
         <Analytics />
         <Navbar />
-        {/* in most scenarios each section should have a px of 7 and on mobile px-5 */}
-        <div className="md:px-7 px-5">{children}</div>
+        <div className="">{children}</div>
         <Footer />
       </body>
     </html>

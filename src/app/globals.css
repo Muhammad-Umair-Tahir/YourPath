@@ -35,7 +35,7 @@
     @apply sm:px-32 md:px-40 lg:px-64 xl:px-[30%] 2xl:px-[35%];
   }
   .carousel-heading {
-    @apply text-white text-3xl font-semibold;
+    @apply text-white text-3xl font-semibold font-poppins;
   }
   .carousel-desc {
     @apply text-white text-4xl font-bold;

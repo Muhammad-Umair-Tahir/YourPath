@@ -53,6 +53,12 @@ export default function Footer() {
 
         </div>
 
+<<<<<<< HEAD
+=======
+        <div className="mt-8 pt-8 border-t border-gray-800 text-center text-sm text-gray-400">
+          &copy; {new Date().getFullYear()} MyPath AI. All rights reserved.
+        </div>
+>>>>>>> 3720227 (auth structured)
       </div>
     </footer>
   )

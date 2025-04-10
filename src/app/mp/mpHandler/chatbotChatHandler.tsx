@@ -53,9 +53,9 @@ export const chatbotChat = async (message: ChatbotMessageType, store: StateType)
   //     role: "PathAI",
   //     content: "You have reached your request limit",
   //   };
-
   //   return botMessage;
   // }
+
   const response = await fetch("/api/chatbot", {
     method: "POST",
     headers: {
@@ -65,45 +65,45 @@ export const chatbotChat = async (message: ChatbotMessageType, store: StateType)
   });
   const responseMessage = await response.json();
 
-  // -----------------------
-  // If response is ok, formatting the response to be displayed
-  // -----------------------
-  if (responseMessage.status === 200) {
-    const botMessage: ChatbotMessageType = {
-      role: responseMessage.message.role,
-      content: responseMessage.message.gemini_response,
-    };
-
-    return botMessage;
-    // -----------------------
-    // If token is expired
-    // -----------------------
-  } else if (responseMessage.status === 401) {
+  // Handle token expiration (keeps the same behavior)
+  if (responseMessage.status === 401) {
     Cookies.remove("serviceToken");
     setTimeout(() => location.reload(), 3000);
     const botMessage: ChatbotMessageType = {
       role: "PathAI",
+      category: message.category,
       content: "Session expired. Logging you in again.",
-    }; // Return a fallback message
-    return botMessage;
-  } else if (responseMessage.status === 429) {
-    const botMessage: ChatbotMessageType = {
-      role: "PathAI",
-      content: "Resource Exhausted!. Please try after some time",
-    }; // Return a fallback message
-    return botMessage;
-  }
-  // -----------------------
-  // In case of an error occurs
-  // -----------------------
-  else {
-    const botMessage: ChatbotMessageType = {
-      role: "PathAI",
-      content: "Please Try Sending Message Again",
     };
-
     return botMessage;
   }
+
+  // Handle rate limiting (keeps the same behavior)
+  if (responseMessage.status === 429) {
+    const botMessage: ChatbotMessageType = {
+      role: "PathAI",
+      category: message.category,
+      content: "Resource Exhausted! Please try after some time",
+    };
+    return botMessage;
+  }
+
+  // Successful response with category handling
+  if (responseMessage.status === 200) {
+    const botMessage: ChatbotMessageType = {
+      role: responseMessage.message.role,
+      category: message.category, // Use original category
+      content: responseMessage.message.gemini_response,
+    };
+    return botMessage;
+  }
+
+  // Fallback error message
+  const botMessage: ChatbotMessageType = {
+    role: "PathAI",
+    category: message.category, // Preserve original category
+    content: "Please Try Sending Message Again",
+  };
+  return botMessage;
 };
 
 // -----------------------
@@ -127,6 +127,7 @@ export const visualizer = async (store: StateType) => {
   if (resp.status === 200) {
     const botMessage: ChatbotMessageType = {
       role: "PathAI",
+      category: "visualize",
       visualization: resp.data.message,
     };
     return botMessage;
@@ -135,18 +136,21 @@ export const visualizer = async (store: StateType) => {
     setTimeout(() => location.reload(), 6000);
     const botMessage: ChatbotMessageType = {
       role: "PathAI",
+      category: "visualize",
       content: "Session expired. Logging you in again.",
     }; // Return a fallback message
     return botMessage;
   } else if (resp.status === 429) {
     const botMessage: ChatbotMessageType = {
       role: "PathAI",
+      category: "visualize",
       content: "Resource Exhausted!. Please try after some time",
     }; // Return a fallback message
     return botMessage;
   } else {
     const botMessage: ChatbotMessageType = {
       role: "PathAI",
+      category: "visualize",
       content: "Please Try Generating Visualization Again",
     };
 

@@ -2,90 +2,64 @@
 // ------------------------
 // Imports
 // ------------------------
-import {useRef, useEffect, useState} from "react";
-import {fetchChatHistory} from "../../mpHandler/chatbotChatHandler";
-import {ChatbotMessageType} from "@/types";
+import {useRef, useEffect} from "react";
 import {HighlightPopover} from "@omsimos/react-highlight-popover";
 import renderPopover from "./Popover";
 import ChatbotMessages from "./Messages";
-import stateStore from "@/store/zuStore";
 import {socket} from "@/lib/socketClient";
-import ChatbotInputField from "./ChatbotInput";
 import {useChatbotStore} from "../../store/chatbotStore";
-import {ChevronDown} from "lucide-react";
-
-// ------------------------
+import {oneChabotMessage} from "../../components/global/constants";
+import {ChatbotMessageType} from "@/types";
+import {fetchChatHistory} from "../../mpHandler/chatbotChatHandler";
+import ChatbotInputField from "./ChatbotInput";
 // Chatbot chat code starts here
 // ------------------------
 const ChatBotChat = () => {
-  const store = stateStore();
-  const [isButtonVisible, setIsButtonVisible] = useState(false);
-  const messagesEndRef = useRef<HTMLDivElement>(null);
-  const {thinking, messages, setMessages, setThinking} = useChatbotStore();
-
-  const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const {newChat, thinking, messages, fetchChat, setMessages} = useChatbotStore();
 
   // ------------------------
-  // Focus the input field when the screen is first loaded
+  // Fetching chat  here
   // ------------------------
 
   useEffect(() => {
-    textareaRef.current?.focus();
-  }, []);
+    if (!newChat && fetchChat) {
+      const fetchChats = async () => {
+        try {
+          const message: ChatbotMessageType = oneChabotMessage(
+            "PathAI",
+            "chat",
+            "Just Wait! Fetching your chats; if any...",
+          ) as ChatbotMessageType;
+          setMessages([message]);
+          const resp = await fetchChatHistory();
 
-  // ------------------------
-  // Focus the input field whenever the chatbot receives a response
-  // Commenting to increase the performance
-  // ------------------------
-  // useEffect(() => {
-  //   if (!thinking) {
-  //     textareaRef.current?.focus();
-  //   }
-  // }, [thinking]);
-
-  // ------------------------
-  // Fetching chat history here
-  // ------------------------
-  useEffect(() => {
-    const fetchChats = async () => {
-      try {
-        setMessages([
-          {
-            role: "PathAI",
-            content: "Just Wait! Fetching your chats; if any...",
-          },
-        ]);
-        const resp = await fetchChatHistory();
-        if (resp.length <= 0) {
-          setMessages([
-            {
-              role: "PathAI",
-              content: "Hi there! Up for something new.",
-            },
-          ]);
-        } else {
-          const initialMessage: ChatbotMessageType[] = [
-            {
-              role: "PathAI",
-              content: "Hi there! Up for something new.",
-            },
-          ];
-          setMessages([...initialMessage, ...resp]);
+          const greetMessage: ChatbotMessageType = oneChabotMessage(
+            "PathAI",
+            "chat",
+            "Hi there! Up for something new.",
+          ) as ChatbotMessageType;
+          if (resp.length <= 0) {
+            setMessages([greetMessage]);
+          } else {
+            const initialMessage: ChatbotMessageType[] = [greetMessage];
+            setMessages([...initialMessage, ...resp]);
+          }
+        } catch (error) {
+          const message: ChatbotMessageType = oneChabotMessage(
+            "PathAI",
+            "chat",
+            "The chatbot got chills🥶 while fetching your chats! Please try refreshing the page!",
+          ) as ChatbotMessageType;
+          setMessages([message]);
         }
-      } catch (error) {
-        setMessages([
-          {
-            role: "PathAI",
-            content: `The chatbot got chills🥶 while fetching your chats! Please try refreshing the page!`,
-          },
-        ]);
-      }
-    };
-    // ------------------------
-    // Function call here: Fetching chat history
-    // ------------------------
-    fetchChats();
-  }, []);
+      };
+
+      // ------------------------
+      // Function call here: Fetching chat history
+      // ------------------------
+      fetchChats();
+    }
+  }, [newChat]);
 
   // useEffect(() => {
   //   if (!socket.connected) {
@@ -114,72 +88,28 @@ const ChatBotChat = () => {
   //     socket.disconnect();
   //   };
   // }, []);
-  // ------------------------
-  // Handle scroll event to show/hide the button
-  // ------------------------
-  const handleScroll = () => {
-    const scrollContainer = document.querySelector(".scroll-container");
-    if (scrollContainer) {
-      const isNearBottom =
-        scrollContainer.scrollHeight - scrollContainer.scrollTop - scrollContainer.clientHeight <
-        100;
-      setIsButtonVisible(!isNearBottom);
-    }
-  };
-
-  useEffect(() => {
-    console.log(`working?`);
-    const scrollContainer = document.querySelector(".scroll-container");
-    scrollContainer?.addEventListener("scroll", handleScroll);
-    return () => {
-      scrollContainer?.removeEventListener("scroll", handleScroll);
-    };
-  }, []);
-  // ------------------------
-  // Scroll to bottom function
-  // ------------------------
-  const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({behavior: "smooth"});
-  };
+  const chatContainerRef = useRef<HTMLDivElement>(null);
   return (
     <>
-      <div className="sm:mx-4 md:mx-20 lg:mx-28 md:w-[35rem] lg:w-[47rem] xl:w-[47rem] max-w-3xl xl:mx-auto pt-10 overflow-hidden">
-        <div className="flex flex-col">
-          {/* 
+      <div className="sm:mx-4 md:mx-20 lg:mx-28 md:w-[35rem] lg:w-[47rem] xl:w-[47rem] max-w-3xl xl:mx-auto pt-10">
+        {/* 
           // ------------------
           // Chatbot message display field
           // ------------------
           */}
 
-          <HighlightPopover renderPopover={renderPopover}>
-            <ChatbotMessages
-              messages={messages}
-              thinking={thinking}
-              scrollToBottom={scrollToBottom}
-              messagesEndRef={messagesEndRef}
-            />
-          </HighlightPopover>
-          {/* 
+        <HighlightPopover renderPopover={renderPopover}>
+          <div className="flex flex-col h-[95vh]" ref={chatContainerRef}>
+            <ChatbotMessages messages={messages} thinking={thinking} />
+          </div>
+        </HighlightPopover>
+        {/* 
           // -----------------------
           // Chatbot input field
           // -----------------------
           */}
-          <ChatbotInputField />
-        </div>
+        <ChatbotInputField />
       </div>
-      {/*
-      // ------------------------ 
-      // Scroll to Bottom Button 
-      // ------------------------
-      */}
-      {isButtonVisible && (
-        <button
-          className="fixed bottom-[9rem] left-1/2 lg:left-[60%] xl:left-[58%] transform -translate-x-1/2 bg-dark-logo-primary text-white rounded-full p-2 shadow-lg hover:scale-110 transition-transform"
-          onClick={scrollToBottom}
-        >
-          <ChevronDown />
-        </button>
-      )}
     </>
   );
 };
