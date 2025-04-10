@@ -1,3 +1,6 @@
+// ------------------------
+// Imports
+// ------------------------
 "use client";
 import {usePathname} from "next/navigation";
 import ChatHistoryModal from "../../components/Modal/ChatHistoryModal";
@@ -7,9 +10,6 @@ import NewChat from "./NewChat";
 import ChatBotChat from "./ChatBotChat";
 // import ChatBotChat from "./ChatBotChat";
 import NewUserModal from "../../components/Modal/NewUserModal";
-// ------------------------
-// Imports
-// ------------------------
 
 const ChatbotUI = () => {
   // const [newUser, checkNewUser] = useState<boolean>(true);
