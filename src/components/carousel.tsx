@@ -1,17 +1,17 @@
 "use client";
 
-import {useEffect, useState} from "react";
-import useEmblaCarousel from "embla-carousel-react";
+import { useEffect, useState, useRef } from "react";
 import Image from "next/image";
 import Button from "./Button/button";
-import {motion} from "framer-motion";
-import {slider} from "@/data/constants";
+import { motion, AnimatePresence } from "framer-motion";
+import { slider } from "@/data/constants";
 
 const Carousel = () => {
-  const [emblaRef, emblaApi] = useEmblaCarousel({loop: true});
-  // const [selectedIndex, setSelectedIndex] = useState(0);
   const [isHovered, setIsHovered] = useState(false);
   const [isTabActive, setIsTabActive] = useState(true);
+  const [currentSlideIndex, setCurrentSlideIndex] = useState(0);
+  const [isAnimating, setIsAnimating] = useState(false);
+  const currentSlide = slider[currentSlideIndex];
 
   useEffect(() => {
     const handleVisibilityChange = () => {
@@ -22,90 +22,30 @@ const Carousel = () => {
   }, []);
 
   useEffect(() => {
-    if (!emblaApi) return;
-
     let autoplayInterval: NodeJS.Timeout | null = null;
 
     const autoplay = () => {
       if (!isHovered && isTabActive) {
-        emblaApi.scrollNext();
+        setIsAnimating(true);
+        setTimeout(() => {
+          setCurrentSlideIndex((prevIndex) => (prevIndex + 1) % slider.length);
+          setIsAnimating(false);
+        }, 250); // Animation duration
       }
     };
 
     const startAutoplay = () => {
-      autoplayInterval = setInterval(autoplay, 10000);
+      autoplayInterval = setInterval(autoplay, 4000); // Change subject every 1.5 seconds
     };
 
     if (isTabActive) {
       startAutoplay();
     }
 
-    // const onSelect = () => {
-    //   setSelectedIndex(emblaApi.selectedScrollSnap());
-    // };
-
-    // emblaApi.on("select", onSelect);
-    // onSelect();
-
     return () => {
-      // emblaApi.off("select", onSelect);
       if (autoplayInterval) clearInterval(autoplayInterval);
     };
-  }, [emblaApi, isHovered, isTabActive]);
-
-  // Create an array of different float animations
-  //   const createFloatVariants = () => [
-  //     // Float 1: Up and down
-  //     {
-  //       y: [0, -15, 0],
-  //       transition: {
-  //         duration: 2,
-  //         repeat: Infinity,
-  //         ease: "easeInOut",
-  //         repeatDelay: 0.2,
-  //       },
-  //     },
-  //     // Float 2: Slower, higher
-  //     {
-  //       y: [0, -20, 0],
-  //       transition: {
-  //         duration: 3.5,
-  //         repeat: Infinity,
-  //         ease: "easeInOut",
-  //       },
-  //     },
-  //     // Float 3: Quick, short
-  //     {
-  //       y: [0, -8, 0],
-  //       transition: {
-  //         duration: 1.5,
-  //         repeat: Infinity,
-  //         ease: "easeInOut",
-  //         repeatDelay: 0.5,
-  //       },
-  //     },
-  //     // Float 4: Side to side
-  //     {
-  //       y: [0, 8, 0, -8, 0],
-  //       transition: {
-  //         duration: 3,
-  //         repeat: Infinity,
-  //         ease: "easeInOut",
-  //       },
-  //     },
-  //     // Float 5: Circle-ish motion
-  //     {
-  //       x: [0, 8, 0, -8, 0],
-  //       y: [0, -8, -16, -8, 0],
-  //       transition: {
-  //         duration: 4,
-  //         repeat: Infinity,
-  //         ease: "easeInOut",
-  //       },
-  //     },
-  //   ];
-
-  //   const floatVariants = createFloatVariants();
+  }, [isHovered, isTabActive]);
 
   // Base animation for shooting from bottom
   const createShootingAnimation = (index: any) => ({
@@ -131,73 +71,71 @@ const Carousel = () => {
 
   return (
     <div
-      className="relative overflow-hidden h-fit lg:p-5"
+      className="relative overflow-hidden h-full md:px-5 px-3"
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
-      <div className="embla overflow-hidden" ref={emblaRef}>
-        <div className="flex">
-          {slider.map((slide, slideIndex) => (
-            <div key={slideIndex} className="flex-[0_0_100%] min-w-0">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-start lg:p-5">
-                {/* Text Section */}
-                <div className="space-y-6 mt-10 p-4">
-                  <h1 className="carousel-heading">{slide.title}</h1>
-                  <p className="carousel-desc">{slide.description}</p>
-                  <Button title={slide.buttonText} place={"Carousel"} />
-                </div>
+      <div className="overflow-hidden">
+        <div>
+          <div className="grid grid-cols-1 md:grid-cols-2 md:gap-2 gap-5 items-start">
+            {/* Text Section */}
+            <div className="md:space-y-10 space-y-5 mt-10 md:p-4 p-2 md:py-16">
+              <div className="space-y-5">
+                <h1 className="md:text-6xl text-4xl font-medium text-white relative overflow-hidden md:text-nowrap h-fit pb-2 ">
+                  Struggling with
+                  <AnimatePresence mode="wait">
+                    <motion.span
+                      key={currentSlideIndex}
+                      initial={{ y: -50, opacity: 0 }}
+                      animate={{ y: 0, opacity: 1 }}
+                      exit={{ y: 50, opacity: 0 }}
+                      transition={{ duration: 0.5 }}
+                      className="inline-block ml-3"
+                    >
+                      {currentSlide.key}?
+                    </motion.span>
+                  </AnimatePresence>
+                  <br />
+                </h1>
+                <span className="md:text-6xl text-4xl font-medium text-white">
+                  Koi nahi, we got you!
+                </span>
+                <p className="text-white text-xl font-light">Experience personalized AI tutoring with interactive lessons, real-time quizzes, and dynamic visualizations to boost your understanding.</p>
+              </div>
+              <Button title={currentSlide.buttonText} place={"Carousel"} />
+            </div>
 
-                {/* Image Section with Random Floating Animation */}
-                <div className="flex items-end justify-center h-full">
-                  <div className="flex gap-4">
-                    {slide.images.map((imageSrc, imgIndex) => {
-                      // Get a random float animation for each image
-                      //   const randomFloatIndex = Math.floor(Math.random() * floatVariants.length);
-                      //   const floatAnimation = floatVariants[randomFloatIndex];
-                      const shootingAnimation = createShootingAnimation(imgIndex);
+            {/* Image Section with Random Floating Animation */}
+            <div className="flex items-end self-end justify-end h-full">
+              <div className="flex gap-0">
+                {currentSlide.images.map((imageSrc, imgIndex) => {
+                  const shootingAnimation = createShootingAnimation(imgIndex);
 
-                      return (
-                        <motion.div
-                          key={`image-${slideIndex}-${imgIndex}`}
-                          initial="hidden"
-                          animate="visible"
-                          variants={shootingAnimation}
-                          className="relative"
-                        >
-                          {/* Star trail effect */}
-                          <motion.div
-                            className="absolute inset-0 z-0"
-                            initial={{opacity: 0.8}}
-                            animate={{
-                              opacity: 0,
-                              y: -30,
-                              scale: 1.1,
-                              transition: {duration: 0.5},
-                            }}
-                          >
-                            <div className="w-full h-full bg-blue-300 blur-md rounded-full" />
-                          </motion.div>
-
-                          {/* Image with custom floating animation */}
-                          {/* animate={floatAnimation} */}
-                          <motion.div className="relative z-10">
-                            <Image
-                              src={imageSrc}
-                              alt={`Carousel Image ${imgIndex + 1}`}
-                              width={100}
-                              height={100}
-                              className="carousel-icons"
-                              priority={false}
-                            />
-                          </motion.div>
-                        </motion.div>
-                      );
-                    })}
-                  </div>
-                </div>
+                  return (
+                    <motion.div
+                      key={`image-${currentSlideIndex}-${imgIndex}`}
+                      initial="hidden"
+                      animate="visible"
+                      variants={shootingAnimation}
+                      className="relative"
+                    >
+                      {/* Image with custom floating animation */}
+                      <motion.div className="relative">
+                        <Image
+                          src={imageSrc}
+                          alt={`Carousel Image ${imgIndex + 1}`}
+                          width={100}
+                          height={100}
+                          className="size-64 object-contain"
+                          priority={false}
+                        />
+                      </motion.div>
+                    </motion.div>
+                  );
+                })}
               </div>
             </div>
-          ))}
+          </div>
         </div>
       </div>
     </div>

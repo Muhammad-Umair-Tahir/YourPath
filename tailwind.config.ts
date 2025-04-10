@@ -1,4 +1,4 @@
-import type {Config} from "tailwindcss";
+import type { Config } from "tailwindcss";
 
 const config: Config = {
   content: [
@@ -12,6 +12,8 @@ const config: Config = {
         poppins: "var(--font-poppins)",
       },
       colors: {
+        "logo-primary": "#1D68FF",
+        "logo-primary-gradient": "#1E4AA1",
         light: {
           "light-white": "#E6EFFF",
           "golden-white": "#d3ffff",
@@ -36,7 +38,7 @@ const config: Config = {
       },
       keyframes: {
         border: {
-          to: {"--border-angle": "360deg"},
+          to: { "--border-angle": "360deg" },
         },
       },
     },

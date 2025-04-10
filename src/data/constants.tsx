@@ -286,9 +286,10 @@ export const BannerContent = [
 ];
 export const slider = [
   {
+    key: "Maths",
     title: "What's the best way to teach someone about momentum?",
     description: "Give them a push 🫸! Similarly, let MyPath give your studies a little push.",
-    buttonText: "Push them with MyPath",
+    buttonText: "Try MyPath!",
     images: [
       "/assets/images/hero/physics/PI.svg",
       "/assets/images/hero/physics/ALPHA.svg",
@@ -297,6 +298,7 @@ export const slider = [
     ],
   },
   {
+    key: "Physics",
     title: "π π ka hisaab loun ga",
     description: "Hisaab seekhny ky baad😉",
     buttonText: "Try MyPath!",
@@ -308,18 +310,7 @@ export const slider = [
     ],
   },
   {
-    title: "Why did the student bring a ladder to math class?",
-    description:
-      "Because they heard the class was going to be over their head! Don't let that happen; use MyPath to stay on top of things!",
-    buttonText: "Try MyPath!",
-    images: [
-      "/assets/images/hero/physics/PI.svg",
-      "/assets/images/hero/physics/ALPHA.svg",
-      "/assets/images/hero/physics/LAMBDA.svg",
-      "/assets/images/hero/physics/SIGMA.svg",
-    ],
-  },
-  {
+    key: "CompSci",
     title: "HTML, CSS seekh kr khud ko Web Developer samajhnay walon!",
     description: "MyPath pr ao, aur actual mein Web Development seekho!",
     buttonText: "Try MyPath!",
@@ -339,20 +330,20 @@ export const cards: Card[] = [
     content:
       "This is the content for card one. When selected, this card expands to take more space.",
     description:
-      "Our AI chatbot adapts to your learning style, providing personalized assistance and answering your questions 24/7. It helps you master concepts at your own pace and provides targeted feedback to enhance your learning experience.",
+      "Meet your always-available study buddy! Whether you're stuck on a tricky equation or need a step-by-step breakdown, our AI tutor adapts to your learning style and explains concepts in a way that makes sense to you. No more confusion, no more wasted time—just instant, expert help whenever you need it.",
   },
   {
     id: 2,
     title: "Visualization",
     content: "This is the content for card two. Click to select this card.",
     description:
-      "Complex concepts become simple with our interactive visualizations. See abstract ideas come to life through dynamic diagrams, charts, and models that make learning intuitive and engaging, helping you understand complex topics effortlessly.",
+      "Some things are just easier to grasp when you can see them. That’s why our AI brings your learning to life with interactive visualizations, diagrams, and step-by-step animations. Whether it’s a tricky physics concept or a complex math problem, see it unfold right in front of you for deeper understanding.",
   },
   {
     id: 3,
     title: "Interactive Quizzes",
     content: "This is the content for card three. Click to select this card.",
     description:
-      "Test your knowledge and reinforce learning with our adaptive quizzes. These interactive assessments adjust to your skill level, providing just the right challenge to maximize retention and help you identify areas that need additional focus.",
+      "Forget generic quizzes that don’t match what you actually need to practice! Our AI chatbot generates personalized quizzes based on your progress, helping you reinforce weak areas and build confidence. Get real-time feedback and watch yourself improve with every question!",
   },
 ];

@@ -18,11 +18,10 @@ const Button = ({title, place}: {title: string; place: string}) => {
       ) : (
         <button
           onClick={handleClick}
-          className="group flex items-center gap-2 overflow-hidden rounded-full border border-dark-logo-primary 
-      bg-white px-4 py-2 font-poppins font-semibold text-dark-logo-primary transition-colors"
+          className="group flex items-center justify-center gap-2 md:w-fit w-full overflow-hidden rounded-full border border-dark-logo-primary 
+      bg-white px-6 py-3 font-poppins text-xl font-semibold text-dark-logo-primary transition-colors"
         >
           {title}
-          <Send className="size-5 hidden group-hover:flex" />
         </button>
       )}
     </>

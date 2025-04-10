@@ -3,6 +3,7 @@ import HomeHero from "@/components/ui/HomeHero";
 import MeetOurTeam from "../components/MeetOurTeam";
 import About from "../components/About";
 import Features from "@/components/ui/Features";
+import FounderMessage from "@/components/FounderMessage";
 
 export default function Home() {
   return (
@@ -10,8 +11,9 @@ export default function Home() {
       <HomeHero />
       {/* <Affilation /> */}
       <Features />
-      <About />
-      <MeetOurTeam />
+      {/* <About /> */}
+      <FounderMessage />
+      {/* <MeetOurTeam /> */}
     </>
   );
 }
