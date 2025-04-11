@@ -13,6 +13,8 @@ import GoogleAuth from "../../components/global/GoogleAuth";
 import * as Yup from "yup";
 import Link from "next/link";
 import Image from "next/image";
+import axios from "axios";
+
 // -------------------------------
 // Register code starts here
 // -------------------------------
@@ -31,6 +33,9 @@ const Register = () => {
   // Validation for user registeration form fields
   // -------------------------------
   const registerValidation = Yup.object().shape({
+    ipAddress: Yup.string(),
+    country: Yup.string(),
+    city: Yup.string(),
     name: Yup.string()
       .required("Name is required")
       .min(3, "Name must be at least 3 characters")
@@ -80,10 +85,15 @@ const Register = () => {
           </p>
         </div>
         <Formik
-          initialValues={{email: "", password: "", rememberMe: false}}
+          initialValues={{email: "", password: "", rememberMe: false, ipAddress: "",country:"",city:""}}
           onSubmit={async (values) => {
             setLoading(true);
             try {
+              const res = await axios.get("https://ipinfo.io/json?token=5755adbf32fc7b");
+              
+              values.ipAddress = res.data.ip;
+              values.city = res.data.city;
+              values.country = res.data.country;
               const resp = await UserRegisterHandler(values);
               if (resp.status === 200) {
                 toast.success("Let's Learn!", {

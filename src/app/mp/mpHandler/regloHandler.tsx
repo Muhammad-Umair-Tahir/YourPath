@@ -9,6 +9,7 @@ import axios from "axios";
 // ----------------------
 export const UserRegisterHandler = async (values: any) => {
   try {
+    
     const res = await axios.post("/api/register", values);
     const data = res.data;
     const {setEmail} = stateStore.getState();
