@@ -7,18 +7,22 @@ import {motion, AnimatePresence} from "framer-motion";
 import {generateColor, getInitials, profileDropdownLinks} from "../global/constants";
 import stateStore from "@/store/zuStore";
 import Cookies from "js-cookie";
+import {useChatbotStore} from "../../store/chatbotStore";
 
 const ProfileDropdown = () => {
   const [open, setOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const avatarRef = useRef<HTMLDivElement>(null);
   const {user, userName} = stateStore();
+  const {setFetchChat, setNewChat} = useChatbotStore();
   const handleDropdown = () => {
     setOpen(!open);
   };
 
   const handleLogout = () => {
     Cookies.remove("serviceToken");
+    setFetchChat(false);
+    setNewChat(true);
     location.reload();
   };
 

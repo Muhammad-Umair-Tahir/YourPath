@@ -6,16 +6,25 @@ import Button from "../Buttons/button";
 import {usePathname} from "next/navigation";
 import {navLinks} from "./constants";
 import {useMainAppStore} from "../../store/mainAppStore";
+import {useChatbotStore} from "../../store/chatbotStore";
+
 const Navbar = () => {
   const path = usePathname();
+  const {setNewChat, setFetchChat, setSessionID} = useChatbotStore();
   const {dark, setDark} = useMainAppStore();
   if (path.match("/mp/login")) return null;
   const toggleDarkMode = () => setDark(!dark);
+  const handleLogoClick = () => {
+    setNewChat(true);
+    setFetchChat(false);
+    setSessionID(undefined);
+    window.location.href = "/mp/chatbot";
+  };
   return (
-    <header className="fixed w-full z-10 bg-white dark:bg-dark-text-hover lg:bg-transparent dark:lg:bg-transparent flex justify-between items-center p-2 shadow-md md:shadow-none">
+    <header className="fixed w-full z-10 bg-white dark:bg-dark-text-hover lg:bg-transparent dark:lg:bg-transparent flex justify-between items-center p-2 lg:p-4 shadow-md md:shadow-none">
       {/* Left side - MyPath logo */}
       <div className="flex-shrink-0">
-        <Link href={path} className="flex items-center gap-2">
+        <button onClick={handleLogoClick} className="flex items-center gap-2">
           <Image
             src={"/Logo/logo1.svg"}
             width={40}
@@ -26,7 +35,7 @@ const Navbar = () => {
           <h1 className="hidden md:flex text-xl font-bold text-dark-logo-primary dark:text-light-light-white">
             MyPath
           </h1>
-        </Link>
+        </button>
       </div>
 
       {/* Right side - About link */}

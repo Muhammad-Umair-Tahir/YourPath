@@ -1,19 +1,10 @@
 "use client";
 
 import {useState, useEffect, useRef} from "react";
-import {
-  Search,
-  Plus,
-  X,
-  MessageSquare,
-  ExternalLink,
-  Clock,
-  Calendar,
-  History,
-  Trash2,
-} from "lucide-react";
+import {Search, X, MessageSquare, Clock, Calendar, History} from "lucide-react";
 import {motion, AnimatePresence} from "framer-motion";
 import {DeleteButton, MoreButton, ShareButton} from "../CopyButton";
+import axios from "axios";
 
 interface ChatItem {
   id: string;
@@ -27,7 +18,18 @@ const ChatHistoryModal = ({setShowChatHistory}: {setShowChatHistory: (value: boo
   const [selectedChat, setSelectedChat] = useState<string | null>(null);
   const modalRef = useRef<HTMLDivElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const [oldChats, setOldChats] = useState<any>([]);
 
+  useEffect(() => {
+    const fetchOlderChats = async () => {
+      const resp = await axios.get("/api/chatbot");
+      if (resp.status === 200) {
+        setOldChats(resp.data.message);
+      }
+    };
+    fetchOlderChats();
+  }, []);
+  console.log(`older chats: ${JSON.stringify(oldChats)}`);
   // Sample chat data
   const recentChats: ChatItem[] = [
     {

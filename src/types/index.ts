@@ -132,10 +132,15 @@ type QuizType = {
 };
 // Define the Message interface for chatbot and user messages
 type ChatbotMessageType = {
-  role?: Role;
+  conversation_id: string | undefined;
   category: string;
+  newChat?: boolean;
+  role?: Role;
+  type?: string;
   content?: string | {quiz: QuizType[]};
-  prompt?: string;
+  agentName?: string;
+  internet?: boolean;
+
   visualization?: string;
 };
 
@@ -149,15 +154,19 @@ type StateQuizType = {
 };
 
 type ChatbotChatType = {
+  sessionID: string | undefined;
   newChat: boolean;
   fetchChat: boolean;
   agentName: string;
   thinking: boolean;
+  deepThink: string;
   remainingWords: number;
   messages: ChatbotMessageType[];
   inputMessage: string;
   allowedWords: number;
+  setSessionID: (sessionID: string | undefined) => void;
   setAgentName: (name: string) => void;
+  setDeepThink: (deepThink: string) => void;
   setNewChat: (newChat: boolean) => void;
   setFetchChat: (fetchChat: boolean) => void;
   setThinking: (thinking: boolean) => void;

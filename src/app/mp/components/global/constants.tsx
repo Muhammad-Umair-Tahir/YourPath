@@ -94,14 +94,14 @@ export const agents = [
     desc: "There to help you with your Physics stuff!",
   },
   {
-    title: "Entropy AI",
+    title: "Code AI",
     icon: BotIcon,
-    desc: "There to help you with your Chemistry stuff!",
+    desc: "There to help you with your Coding stuff!",
   },
   {
-    title: "Socrates AI",
+    title: "SAT AI",
     icon: BotIcon,
-    desc: "There to help you with your History stuff!",
+    desc: "There to help you with your SAT stuff!",
   },
 ];
 
@@ -190,16 +190,24 @@ export const generateSessionId = () => {
 };
 
 export const oneChabotMessage = (
+  newChat: boolean,
+  conversation_id: string | undefined,
   role: Role,
   category: string,
+  agentName?: string,
   content?: string,
+  internet?: boolean,
   visualization?: string,
 ) => {
   const date = new Date();
   const message = {
+    newChat: newChat,
+    conversation_id: conversation_id,
     role: role,
-    content: content,
     category: category,
+    agentName: agentName,
+    content: content,
+    internet: internet,
     visualization: visualization,
     createdAt: date,
     updatedAt: date,

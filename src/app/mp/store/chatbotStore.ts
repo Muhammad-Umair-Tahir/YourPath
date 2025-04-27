@@ -5,16 +5,19 @@ import {persist} from "zustand/middleware";
 export const useChatbotStore = create<ChatbotChatType>()(
   persist(
     (set) => ({
+      sessionID: undefined,
       newChat: true,
       fetchChat: false,
       agentName: "",
       thinking: false,
+      deepThink: "",
       allowedWords: 600,
       remainingWords: 600,
       messages: [],
       inputMessage: "",
-
+      setSessionID: (sessionId) => set({sessionID: sessionId}),
       setAgentName: (name) => set({agentName: name}),
+      setDeepThink: (deepThink) => set({deepThink}),
       setNewChat: (value: boolean) => set({newChat: value}),
       setFetchChat: (value: boolean) => set({fetchChat: value}),
       setThinking: (thinking) => set({thinking}),

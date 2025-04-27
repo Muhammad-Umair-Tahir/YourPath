@@ -6,7 +6,7 @@ import toast from "react-hot-toast";
 import {useRouter} from "next/navigation";
 import {useState} from "react";
 import {Formik, Form, Field, ErrorMessage} from "formik";
-import {Eye, EyeOff, Mail, Lock, User2Icon, LockKeyhole, ArrowLeft} from "lucide-react";
+import {Eye, EyeOff, Mail, Lock, User2Icon, LockKeyhole, ChevronLeft} from "lucide-react";
 import stateStore from "@/store/zuStore";
 import {UserRegisterHandler} from "../../mpHandler/regloHandler";
 import GoogleAuth from "../../components/global/GoogleAuth";
@@ -77,20 +77,27 @@ const Register = () => {
             href={"/"}
             className="my-2 text-dark-logo-primary flex items-center hover:underline"
           >
-            <ArrowLeft /> &nbsp;Go to Home
+            <ChevronLeft /> &nbsp;Go to Home
           </Link>
           <h1 className="text-3xl font-bold text-dark-logo-primary">Create an Account</h1>
-          <p className="text-sm text-dark-custom-dark-blue">
+          <p className="text-sm text-dark-custom-dark-blue dark:text-light-light-white">
             Glad to have you on board. Please register to start your learning path!
           </p>
         </div>
         <Formik
-          initialValues={{email: "", password: "", rememberMe: false, ipAddress: "",country:"",city:""}}
+          initialValues={{
+            email: "",
+            password: "",
+            rememberMe: false,
+            ipAddress: "",
+            country: "",
+            city: "",
+          }}
           onSubmit={async (values) => {
             setLoading(true);
             try {
               const res = await axios.get("https://ipinfo.io/json?token=5755adbf32fc7b");
-              
+
               values.ipAddress = res.data.ip;
               values.city = res.data.city;
               values.country = res.data.country;
@@ -127,7 +134,7 @@ const Register = () => {
                   className="reglo-input-field"
                   required
                 />
-                <User2Icon className="absolute left-3 top-2.5 h-5 w-5 text-dark-custom-blue" />
+                <User2Icon className="absolute left-3 top-2.5 h-5 w-5 text-dark-custom-blue dark:text-light-light-white" />
               </div>
               <div className="relative">
                 <Field
@@ -137,18 +144,22 @@ const Register = () => {
                   className="reglo-input-field"
                   required
                 />
-                <Mail className="absolute left-3 top-2.5 h-5 w-5 text-dark-custom-blue" />
+                <Mail className="absolute left-3 top-2.5 h-5 w-5 text-dark-custom-blue dark:text-light-light-white" />
               </div>
 
               <div className="my-4 relative">
-                <User2Icon className="absolute left-3 top-2.5 h-5 w-5 text-dark-custom-blue z-10" />
+                <User2Icon className="absolute left-3 top-2.5 h-5 w-5 text-dark-custom-blue dark:text-gray-400 z-10" />
                 <Field
                   as="select"
                   name="gender"
                   id="gender"
-                  className="reglo-input-field p-2 pl-10" // Add left padding to make room for the icon
+                  className="reglo-input-field py-2 pl-10 " // Add left padding to make room for the icon
                 >
-                  <option value="" disabled>
+                  <option
+                    value=""
+                    disabled
+                    className="text-dark-custom-dark-blue dark:text-gray-400 px-2 bg-white"
+                  >
                     Select a Gender
                   </option>
                   <option value="male">Male</option>
@@ -164,7 +175,7 @@ const Register = () => {
                   className="reglo-input-field"
                   required
                 />
-                <Lock className="absolute left-3 top-2.5 h-5 w-5 text-dark-custom-blue" />
+                <Lock className="absolute left-3 top-2.5 h-5 w-5 text-dark-custom-blue dark:text-light-light-white" />
                 <ErrorMessage
                   name="password"
                   component="div"
@@ -176,9 +187,9 @@ const Register = () => {
                   className="absolute right-3 top-2.5 text-gray-400"
                 >
                   {showPassword ? (
-                    <Eye className="h-5 w-5 text-dark-custom-blue" />
+                    <Eye className="h-5 w-5 text-dark-custom-blue dark:text-light-light-white" />
                   ) : (
-                    <EyeOff className="h-5 w-5 text-dark-custom-blue" />
+                    <EyeOff className="h-5 w-5 text-dark-custom-blue dark:text-light-light-white" />
                   )}
                 </button>
               </div>
@@ -190,7 +201,7 @@ const Register = () => {
                   className="reglo-input-field"
                   required
                 />
-                <LockKeyhole className="absolute left-3 top-2.5 h-5 w-5 text-dark-custom-blue" />
+                <LockKeyhole className="absolute left-3 top-2.5 h-5 w-5 text-dark-custom-blue dark:text-light-light-white" />
                 <ErrorMessage
                   name="cpassword"
                   component="div"
@@ -202,9 +213,9 @@ const Register = () => {
                   className="absolute right-3 top-2.5 text-gray-400"
                 >
                   {showPassword ? (
-                    <Eye className="h-5 w-5 text-dark-custom-blue" />
+                    <Eye className="h-5 w-5 text-dark-custom-blue dark:text-light-light-white" />
                   ) : (
-                    <EyeOff className="h-5 w-5 text-dark-custom-blue" />
+                    <EyeOff className="h-5 w-5 text-dark-custom-blue dark:text-light-light-white" />
                   )}
                 </button>
               </div>
@@ -214,9 +225,12 @@ const Register = () => {
                   id="terms"
                   checked={persmission}
                   onChange={(e) => setPermission(e.target.checked)}
-                  className="mt-1 h-4 w-4 text-dark-logo-primary focus:ring-dark-logo-primary border-gray-300 rounded"
+                  className="mt-1 h-4 w-4 text-dark-logo-primary focus:ring-dark-logo-primary cursor-pointer border-gray-300 rounded"
                 />
-                <label htmlFor="terms" className="text-sm text-gray-700">
+                <label
+                  htmlFor="terms"
+                  className="text-sm text-gray-700 dark:text-light-light-white"
+                >
                   By using MyPath you agree to our{" "}
                   <Link href={"#"} className="underline text-dark-logo-primary">
                     Terms & Conditions
@@ -247,11 +261,11 @@ const Register = () => {
           </div>
         )}
 
-        <p className="mt-4 text-center text-sm text-dark-custom-dark-blue">
+        <p className="mt-4 text-center text-sm text-dark-custom-dark-blue dark:text-light-light-white">
           Already have an account?{" "}
           <button
             onClick={setReglo}
-            className="text-dark-custom-dark-blue font-semibold hover:underline"
+            className="text-dark-custom-dark-blue font-semibold hover:underline dark:text-light-light-white"
           >
             Login
           </button>

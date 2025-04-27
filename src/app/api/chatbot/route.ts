@@ -5,11 +5,10 @@ import {cookies} from "next/headers";
 // ------------------------
 // Chatbots server URL
 // ------------------------
-const apiUrl = process.env.PRODUCTION_CHATBOT_API_URL;
-
-// process.env.NODE_ENV === "development"
-// ? process.env.DEVELOPMENT_CHATBOT_API_URL
-// :
+const apiUrl =
+  process.env.NODE_ENV === "development"
+    ? process.env.DEVELOPMENT_CHATBOT_API_URL
+    : process.env.PRODUCTION_CHATBOT_API_URL;
 
 // ------------------------
 // Extracting jwt token from cookies
@@ -37,14 +36,14 @@ async function fetchChatbotData(url: string, method: string, body?: any) {
 
 export async function POST(request: NextRequest) {
   const data = await request.json();
-
   try {
     const chatbotData = await fetchChatbotData(`${apiUrl}/chat`, "POST", data);
+
     if (chatbotData.detail != undefined && chatbotData.detail.status === 401) {
       return NextResponse.json({message: chatbotData.detail.message, status: 401}, {status: 401});
     }
 
-    return NextResponse.json({message: chatbotData.message, status: 200}, {status: 200});
+    return NextResponse.json({message: "Connection Successful!"}, {status: 200});
   } catch (error: any) {
     console.error("Error in chatbot API request:", error);
     return NextResponse.json({message: "Chatbot request failed.", status: 500}, {status: 500});
@@ -57,7 +56,7 @@ export async function POST(request: NextRequest) {
 export async function GET() {
   try {
     const token = await getToken();
-    const chatbotDat = await fetch(`${apiUrl}/get_conversation_history`, {
+    const chatbotDat = await fetch(`${apiUrl}/list_chats`, {
       method: "GET",
       headers: {
         "Content-Type": "application/json",
@@ -68,7 +67,7 @@ export async function GET() {
     if (chatbotData.detail != undefined && chatbotData.detail.status === 401) {
       return NextResponse.json({message: chatbotData.detail.message, status: 401}, {status: 401});
     }
-
+    console.log(`chatbotdata: ${JSON.stringify(chatbotData)}`);
     return NextResponse.json(
       {message: chatbotData.conversation_history, status: 200},
       {status: 200},

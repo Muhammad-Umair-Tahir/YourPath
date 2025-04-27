@@ -6,7 +6,6 @@ import {useRef, useEffect} from "react";
 import {HighlightPopover} from "@omsimos/react-highlight-popover";
 import renderPopover from "./Popover";
 import ChatbotMessages from "./Messages";
-import {socket} from "@/lib/socketClient";
 import {useChatbotStore} from "../../store/chatbotStore";
 import {oneChabotMessage} from "../../components/global/constants";
 import {ChatbotMessageType} from "@/types";
@@ -15,7 +14,7 @@ import ChatbotInputField from "./ChatbotInput";
 // Chatbot chat code starts here
 // ------------------------
 const ChatBotChat = () => {
-  const {newChat, thinking, messages, fetchChat, setMessages} = useChatbotStore();
+  const {newChat, fetchChat, sessionID, setMessages} = useChatbotStore();
 
   // ------------------------
   // Fetching chat  here
@@ -26,14 +25,18 @@ const ChatBotChat = () => {
       const fetchChats = async () => {
         try {
           const message: ChatbotMessageType = oneChabotMessage(
+            newChat,
+            sessionID,
             "PathAI",
             "chat",
             "Just Wait! Fetching your chats; if any...",
           ) as ChatbotMessageType;
           setMessages([message]);
-          const resp = await fetchChatHistory();
+          const resp = await fetchChatHistory(sessionID);
 
           const greetMessage: ChatbotMessageType = oneChabotMessage(
+            newChat,
+            sessionID,
             "PathAI",
             "chat",
             "Hi there! Up for something new.",
@@ -46,6 +49,8 @@ const ChatBotChat = () => {
           }
         } catch (error) {
           const message: ChatbotMessageType = oneChabotMessage(
+            newChat,
+            sessionID,
             "PathAI",
             "chat",
             "The chatbot got chills🥶 while fetching your chats! Please try refreshing the page!",
@@ -100,7 +105,7 @@ const ChatBotChat = () => {
 
         <HighlightPopover renderPopover={renderPopover}>
           <div className="flex flex-col h-[95vh]" ref={chatContainerRef}>
-            <ChatbotMessages messages={messages} thinking={thinking} />
+            <ChatbotMessages />
           </div>
         </HighlightPopover>
         {/* 

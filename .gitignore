@@ -31,7 +31,6 @@ package-lock.json
 
 # local env files
 .env*.local
-.env
 
 # Auto Generated PWA files
 **/public/sw.js

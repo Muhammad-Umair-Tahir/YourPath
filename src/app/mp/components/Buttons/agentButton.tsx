@@ -53,7 +53,7 @@ const AgentButton = ({
       hover:bg-gradient-to-r hover:from-blue-500 hover:to-blue-600 
       hover:text-white dark:hover:text-white
       hover:border-transparent
-      active:bg-gradient-to-r active:from-blue-600 active:to-blue-700
+      active:bg-gradient-to-r active:from-blue-600 active:text-white active:to-blue-700
       ${active ? "bg-gradient-to-r from-blue-500 to-blue-600 text-white border-transparent" : ""}
     `,
     secondary:
@@ -110,6 +110,7 @@ const AgentButton = ({
           focus:ring-opacity-50
           active:scale-95
           transform
+          
           shadow-sm hover:shadow-md
         `}
         whileHover={{scale: 1.02}}
@@ -117,10 +118,16 @@ const AgentButton = ({
         aria-label={title}
       >
         <div className="flex items-center justify-center gap-2 leading-none">
-          <span className={`${iconSizes[size]} flex-shrink-0 flex items-center justify-center`}>
+          <span
+            className={`${iconSizes[size]} flex-shrink-0 flex items-center justify-center ${active ? "text-white" : "text-dark-logo-primary dark:text-blue-400"}`}
+          >
             {icon}
           </span>
-          <span className="inline-flex items-center">{title}</span>
+          <span
+            className={`inline-flex items-center ${active ? "text-white" : "text-dark-logo-primary dark:text-blue-400"}`}
+          >
+            {title}
+          </span>
         </div>
       </motion.button>
     </Tooltip>

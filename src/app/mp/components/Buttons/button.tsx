@@ -4,7 +4,7 @@ import {useMainAppStore} from "../../store/mainAppStore";
 import {useChatbotStore} from "../../store/chatbotStore";
 const Button = ({title, icon}: {title: string; icon: any}) => {
   const {showChatHistory, setShowChatHistory} = useMainAppStore();
-  const {setNewChat, setFetchChat} = useChatbotStore();
+  const {setNewChat, setFetchChat, setSessionID} = useChatbotStore();
   const handleButton = () => {
     switch (title) {
       case "Chat History":
@@ -15,7 +15,7 @@ const Button = ({title, icon}: {title: string; icon: any}) => {
       case "New Chat":
         setNewChat(true);
         setFetchChat(false);
-
+        setSessionID(undefined);
         window.location.href = "/mp/chatbot";
         break;
       default:

@@ -21,11 +21,13 @@ import {useRouter} from "next/navigation";
 const ChatbotInputField = () => {
   const store = stateStore();
   const {
+    sessionID,
     thinking,
     remainingWords,
     allowedWords,
     inputMessage,
     newChat,
+    setSessionID,
     setNewChat,
     setFetchChat,
     setInputMessage,
@@ -54,11 +56,11 @@ const ChatbotInputField = () => {
   // Focus the input field whenever the chatbot receives a response
   // Commenting to increase the performance
   // ------------------------
-  // useEffect(() => {
-  //   if (!thinking) {
-  //     textareaRef.current?.focus();
-  //   }
-  // }, [thinking]);
+  useEffect(() => {
+    if (!thinking) {
+      textareaRef.current?.focus();
+    }
+  }, [thinking]);
 
   // ------------------------
   // Setting dynamic height for the user input field
@@ -85,58 +87,36 @@ const ChatbotInputField = () => {
     // -----------------------
     const trimmedMessage = inputMessage.trim();
     if (trimmedMessage === "") return;
-    let sessionID: string = path.split("/")[3];
     let newMessage: ChatbotMessageType; // Declare with type but don't initialize yet
 
-    // Handle new chat session
+    newMessage = {
+      newChat: newChat,
+      conversation_id: sessionID,
+      role: store.user?.role,
+      category: "chat",
+      internet: internet,
+      content: trimmedMessage,
+    };
+    if (inputMessage.startsWith("@visualize") || inputMessage.startsWith("visualize"))
+      newMessage.category = "visualize";
+    if (inputMessage.startsWith("@quiz") || inputMessage.startsWith("quiz"))
+      newMessage.category = "quiz";
     if (newChat) {
-      console.log(`New chat session`);
-      setNewChat(true);
-      sessionID = generateSessionId();
-      route.replace(`${path}/${sessionID}`);
-      setMessages([]); // Clear messages for new chat
-
-      // Create initial message for new chat
-      newMessage = {
-        role: "user",
-        category: "chat",
-        content: trimmedMessage,
-      };
-    }
-    // Handle existing chat session
-    else {
-      if (inputMessage.startsWith("@quiz") || inputMessage.startsWith("quiz")) {
-        newMessage = {
-          role: "user",
-          category: "quiz",
-          content: inputMessage,
-        };
-      } else {
-        console.log(`Continuing existing chat`);
-
-        newMessage = {
-          role: "user",
-          category: "chat",
-          content: trimmedMessage,
-        };
-      }
+      // sessionID = generateSessionId();
+      // newMessage.conversation_id = sessionID;
+      // route.replace(`${path}/${sessionID}`);
+      setMessages([]);
     }
 
     setMessages((prevMessages) => [...prevMessages, newMessage]);
 
-    const thinkingMessage: ChatbotMessageType = {
-      role: "PathAI",
-      category: "chat",
-      content: "Thinking",
-    };
-
     // -----------------------
     // pre-requisites starts here
     // -----------------------
-    setMessages((prevMessages) => [...prevMessages, thinkingMessage]);
+
     setThinking(true);
     setInputMessage("");
-    setRemainingWords(3000);
+    setRemainingWords(600);
     // -----------------------
     // pre-requisites ends here
     // -----------------------
@@ -144,23 +124,20 @@ const ChatbotInputField = () => {
     try {
       const botResponse = await chatbotChat(newMessage, store);
 
-      if (
-        botResponse.category === "quiz" &&
-        typeof botResponse.content === "object" &&
-        "quiz" in botResponse.content
-      ) {
-        setQuiz(botResponse.content.quiz); // Access quiz data safely
-        setShowQuiz(); // Make the quiz visible
-      }
-
-      setMessages((prevMessages) => [
-        ...prevMessages.filter((msg) => msg.content !== "Thinking"),
-        botResponse,
-      ]);
+      // if (
+      //   botResponse.category === "quiz" &&
+      //   typeof botResponse.content === "object" &&
+      //   "quiz" in botResponse.content
+      // ) {
+      //   setQuiz(botResponse.content.quiz); // Access quiz data safely
+      //   setShowQuiz(); // Make the quiz visible
+      // }
     } catch (error) {
       setMessages((prevMessages) => [
         ...prevMessages.filter((msg) => msg.content !== "Thinking"),
         {
+          newChat: newChat,
+          conversation_id: sessionID,
           role: "PathAI",
           category: "chat",
           content: "Sorry, an error occurred. Please try again.",
@@ -217,6 +194,8 @@ const ChatbotInputField = () => {
   const handleVisualizer = async () => {
     try {
       const thinkingMessage: ChatbotMessageType = {
+        newChat: newChat,
+        conversation_id: sessionID,
         role: "PathAI",
         category: "visualization",
         content: "Visualizing",
@@ -233,6 +212,8 @@ const ChatbotInputField = () => {
       ]);
     } catch (error) {
       const errorMessage: ChatbotMessageType = oneChabotMessage(
+        newChat,
+        sessionID,
         "PathAI",
         "visualize",
         "Sorry, an error occurred while trying to visualize. Please try again.",
@@ -257,6 +238,8 @@ const ChatbotInputField = () => {
   const handleClearChat = async () => {
     try {
       const message: ChatbotMessageType = oneChabotMessage(
+        newChat,
+        sessionID,
         "PathAI",
         "chat",
         "Erasing...",

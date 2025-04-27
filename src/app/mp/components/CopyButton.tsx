@@ -1,6 +1,14 @@
 "use client";
 import {useState} from "react";
-import {Copy, Check, Share2Icon, Trash2, MoreVertical} from "lucide-react";
+import {
+  Copy,
+  Check,
+  Share2Icon,
+  Trash2,
+  MoreVertical,
+  ThumbsUpIcon,
+  ThumbsDownIcon,
+} from "lucide-react";
 import {Tooltip} from "@mui/material";
 import Image from "next/image";
 export const CopyButton = ({selection, color = undefined}: {selection: string; color?: string}) => {
@@ -101,6 +109,37 @@ export const MoreButton = () => {
           }}
         >
           <MoreVertical className={`size-4 text-dark-custom-dark-blue dark:text-white`} />
+        </button>
+      </Tooltip>
+    </>
+  );
+};
+
+export const ThumbsUp = () => {
+  return (
+    <>
+      <Tooltip arrow={true} title={"Thank You!"} placement="bottom">
+        <button
+          onClick={() => {
+            console.log("Thank You!");
+          }}
+        >
+          <ThumbsUpIcon className={`size-4 text-dark-custom-dark-blue dark:text-white`} />
+        </button>
+      </Tooltip>
+    </>
+  );
+};
+export const ThumbsDown = () => {
+  return (
+    <>
+      <Tooltip arrow={true} title={"No Thank You!"} placement="bottom">
+        <button
+          onClick={() => {
+            console.log("No Thank You!");
+          }}
+        >
+          <ThumbsDownIcon className={`size-4 text-dark-custom-dark-blue dark:text-white`} />
         </button>
       </Tooltip>
     </>

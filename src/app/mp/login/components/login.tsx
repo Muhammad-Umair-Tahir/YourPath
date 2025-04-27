@@ -4,7 +4,7 @@
 "use client";
 import {useRouter} from "next/navigation";
 import {Formik, Form, Field} from "formik";
-import {Eye, EyeOff, Mail, Lock, ArrowLeft} from "lucide-react";
+import {Eye, EyeOff, Mail, Lock, ChevronLeft} from "lucide-react";
 import {useState} from "react";
 import stateStore from "@/store/zuStore";
 import {UserLoginHandler} from "../../mpHandler/regloHandler";
@@ -29,7 +29,7 @@ const Login = () => {
       <div className="img hidden lg:flex">
         <div className="box w-[51vw] h-screen bg-gradient-to-b from-dark-logo-primary-gradient to-dark-logo-primary">
           <Image
-            src={"/assets/images/auth/login.png"}
+            src={"/assets/images/auth/login.jpeg"}
             alt="login"
             width={500}
             height={500}
@@ -43,10 +43,10 @@ const Login = () => {
             href={"/"}
             className="my-2 text-dark-logo-primary flex items-center hover:underline"
           >
-            <ArrowLeft /> &nbsp;Go to Home
+            <ChevronLeft /> &nbsp;Go to Home
           </Link>
           <h1 className="text-3xl font-bold text-dark-logo-primary">Welcome back!</h1>
-          <p className="text-sm text-dark-custom-dark-blue">
+          <p className="text-sm text-dark-custom-dark-blue dark:text-light-light-white">
             Glad to have you back. Please login to continue your learning path!
           </p>
         </div>
@@ -88,7 +88,7 @@ const Login = () => {
                   className="reglo-input-field"
                   required
                 />
-                <Mail className="absolute left-3 top-2.5 h-5 w-5 text-dark-custom-blue" />
+                <Mail className="absolute left-3 top-2.5 h-5 w-5 text-dark-custom-blue dark:text-light-light-white" />
               </div>
 
               <div className="relative">
@@ -99,7 +99,7 @@ const Login = () => {
                   className="reglo-input-field"
                   required
                 />
-                <Lock className="absolute left-3 top-2.5 h-5 w-5 text-dark-custom-blue" />
+                <Lock className="absolute left-3 top-2.5 h-5 w-5 text-dark-custom-blue dark:text-light-light-white" />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
@@ -120,7 +120,7 @@ const Login = () => {
               </label> */}
                 <Link
                   href="/mp/login/forgot_password"
-                  className="text-sm text-blue-600 hover:underline"
+                  className="text-sm text-dark-logo-primary hover:underline"
                 >
                   Forgot Password?
                 </Link>
@@ -144,11 +144,11 @@ const Login = () => {
           </div>
         )}
 
-        <p className="text-center text-sm mt-4 text-dark-custom-dark-blue lg:mt-5">
+        <p className="text-center text-sm mt-4 text-dark-custom-dark-blue dark:text-light-light-white lg:mt-5">
           Don't have an account?{" "}
           <button
             onClick={setReglo}
-            className="text-dark-custom-dark-blue font-semibold hover:underline"
+            className="text-dark-custom-dark-blue dark:text-light-light-white font-semibold hover:underline"
           >
             Register
           </button>

@@ -3,10 +3,12 @@ import AgentButton from "../../components/Buttons/agentButton";
 import {agents} from "../../components/global/constants";
 import ChatbotInputField from "./ChatbotInput";
 import {useChatbotStore} from "../../store/chatbotStore";
-
+import {createChatbotChat} from "../../mpHandler/chatbotChatHandler";
+import {socket} from "@/lib/socketClient";
+import Cookies from "js-cookie";
 const NewChat = () => {
-  const {agentName, setAgentName} = useChatbotStore();
-
+  const {agentName, setAgentName, setSessionID, setMessages} = useChatbotStore();
+  const token = Cookies.get("serviceToken");
   return (
     <div className="h-screen mx-auto text-center w-full grid items-center justify-center text-dark-custom-dark-blue dark:text-white">
       <div className="intro">
@@ -30,7 +32,23 @@ const NewChat = () => {
           </ul>
         </div>
       </div>
-      <ChatbotInputField />
+      <div className="btn">
+        <button
+          className="bg-dark-logo-primary text-white px-4 py-2 rounded"
+          onClick={async () => {
+            const sessionID = await createChatbotChat();
+            setMessages([]);
+            setSessionID(sessionID.message);
+            socket.emit("join_room", {
+              user_id: token,
+              chat_id: sessionID.message,
+            });
+          }}
+        >
+          Start Chat
+        </button>
+      </div>
+      {/* <ChatbotInputField /> */}
     </div>
   );
 };
