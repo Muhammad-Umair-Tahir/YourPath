@@ -47,7 +47,7 @@ export const NavItems = [
   },
   {
     label: "Meet Our Team",
-    href: "/#team",
+    href: "/team",
   },
 ];
 
