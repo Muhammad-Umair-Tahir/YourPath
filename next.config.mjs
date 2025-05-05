@@ -1,15 +1,5 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  images: {
-    remotePatterns: [
-      {
-        hostname: "res.cloudinary.com",
-      },
-      {
-        hostname: "admin.umt.edu.pk",
-      },
-    ],
-  },
   async rewrites() {
     return [
       {

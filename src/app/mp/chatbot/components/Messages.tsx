@@ -1,7 +1,7 @@
 "use client";
 import Image from "next/image";
-import {useState, useRef, useEffect, memo} from "react";
-import {ChatbotMessageType, Role} from "@/types";
+import {useState, useRef, useEffect, memo, useCallback} from "react";
+import {Role} from "@/types";
 import CustomMarkdown from "../../components/global/ReactMarkdown";
 import {CopyButton, ShareButton, ThumbsDown, ThumbsUp} from "../../components/CopyButton";
 import {ChevronDown} from "lucide-react";
@@ -11,15 +11,16 @@ import Cookies from "js-cookie";
 const ChatbotMessages = memo(() => {
   // const [timer, setTimer] = useState<number>(0);
   const token = Cookies.get("serviceToken");
-  const {messages, setMessages, sessionID} = useChatbotStore();
+  const messages = useChatbotStore(useCallback((state) => state.messages, []));
+  const sessionID = useChatbotStore(useCallback((state) => state.sessionID, []));
+  const setMessages = useChatbotStore(useCallback((state) => state.setMessages, []));
   const [isButtonVisible, setIsButtonVisible] = useState(false);
+  const [thinking, setThinking] = useState<string | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({behavior: "smooth"});
   };
-
-  useEffect(scrollToBottom, [messages]);
 
   // useEffect(() => {
   //   let startTime: number;
@@ -60,42 +61,48 @@ const ChatbotMessages = memo(() => {
       socket.connect();
     }
 
-    const handleRoomJoined = (room: string) => {
-      console.log(`Joined room: ${JSON.stringify(room)}`);
-    };
-
-    const handleResponseChunk = (data: {role: Role; chunk: string}) => {
-      setMessages((prev) => {
+    const handleResponseChunk = (data: {type: string; role: Role; chunk: string}) => {
+      setMessages((prev: any) => {
         const lastMessage = prev[prev.length - 1];
-
         const newMessage = {
+          type: data.type,
           content: data.chunk,
           role: data.role,
           conversation_id: sessionID,
           category: "chat",
         };
 
-        if (lastMessage?.role === "PathAI") {
-          // Append the new chunk to the last message's content
-          return prev.map((msg, index) =>
-            index === prev.length - 1 ? {...msg, content: msg.content + newMessage.content} : msg,
-          );
-        }
+        if (data.type === "thinking_content") {
+          setThinking(data.chunk);
+          return prev; // Don't modify messages during thinking
+        } else if (data.type === "thinking_end") {
+          setThinking(null); // Clear thinking state
+          return prev;
+        } else {
+          if (lastMessage?.role === "PathAI") {
+            // Append the new chunk to the last message's content
+            return prev.map((msg: any, index: any) =>
+              index === prev.length - 1 ? {...msg, content: msg.content + newMessage.content} : msg,
+            );
+          }
 
-        // If there's no previous PathAI message, add as a new message
-        return [...prev, newMessage];
+          // If there's no previous PathAI message, add as a new message
+          return [...prev, newMessage];
+        }
       });
     };
     socket.emit("join_room", {
       user_id: token,
       chat_id: sessionID,
     });
-    socket.on("room_joined", handleRoomJoined);
+    socket.on("reconnect", () => {
+      socket.emit("join_room", {user_id: token, chat_id: sessionID});
+    });
+
     socket.on("response_chunk", handleResponseChunk);
 
     // Cleanup: Remove event listeners when the effect re-runs or component unmounts
     return () => {
-      socket.off("room_joined", handleRoomJoined);
       socket.off("response_chunk", handleResponseChunk);
     };
   }, [sessionID]);
@@ -105,6 +112,16 @@ const ChatbotMessages = memo(() => {
         className="flex-1 py-8 lg:px-8 xl:pr-14 xl:pl-0 space-y-6 mx-auto mb-20 md:mb-32 sm:w-[35rem] md:w-[39rem] lg:w-[50rem] scroll-container"
         ref={scrollContainerRef}
       >
+        {thinking && (
+          <div className="flex justify-start">
+            <div className="inline-block rounded-xl break-words max-w-xs sm:max-w-xl lg:max-w-3xl p-1">
+              <div className="flex items-center space-x-2 p-4">
+                <div className="loader animate-spin rounded-full h-6 w-6 border-t-2 border-b-2 border-blue-500"></div>
+                <span className="text-gray-500 dark:text-gray-300">{thinking}</span>
+              </div>
+            </div>
+          </div>
+        )}
         {messages.map((message: any, index: number) => (
           <div
             key={index}
@@ -130,16 +147,11 @@ const ChatbotMessages = memo(() => {
                   </div>
                 </div>
               ) : (
-                // : message.content === "Thinking" && thinking ? (
+                <>
+                  {/* // : message.content === "Erasing" && thinking ? (
                 //   // Thinking Spinner
                 //   <div className="flex items-center space-x-2">
-                //     <div className="loader animate-spin rounded-full h-6 w-6 border-t-2 border-b-2 border-blue-500"></div>
-                //     <span className="text-gray-500 dark:text-gray-300">Thinking... {timer}s</span>
-                //   </div>
-                // ) : message.content === "Erasing" && thinking ? (
-                //   // Thinking Spinner
-                //   <div className="flex items-center space-x-2">
-                //     <Image
+                //     <Image 
                 //       src={"/assets/images/widget/trash/trash.gif"}
                 //       width={150}
                 //       height={150}
@@ -155,8 +167,7 @@ const ChatbotMessages = memo(() => {
                 //       Generating Visualization... {timer}s
                 //     </span>
                 //   </div>
-                // )
-                <>
+                // )*/}
                   <div className="flex items-center gap-1">
                     <Image
                       src="/Logo/logo.svg"
@@ -168,7 +179,6 @@ const ChatbotMessages = memo(() => {
                     />
                     <p className="text-lg font-sans">PathAI</p>
                   </div>
-
                   <div className={`grid gap-3 px-1 max-w-full group`}>
                     {/* Display both text content and visualization if available */}
                     {message.content && (

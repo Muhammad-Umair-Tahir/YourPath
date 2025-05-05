@@ -27,6 +27,5 @@ export async function GET() {
     },
   });
   const responseMessage = await response.json();
-  console.log(`responseMessage: ${JSON.stringify(responseMessage)}`);
   return NextResponse.json({message: responseMessage.chat_id, status: response.status});
 }

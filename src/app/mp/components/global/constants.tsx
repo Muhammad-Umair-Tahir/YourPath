@@ -189,16 +189,25 @@ export const generateSessionId = () => {
   return `${Date.now()}-${Math.floor(Math.random() * 10000)}`;
 };
 
-export const oneChabotMessage = (
-  newChat: boolean,
-  conversation_id: string | undefined,
-  role: Role,
-  category: string,
-  agentName?: string,
-  content?: string,
-  internet?: boolean,
-  visualization?: string,
-) => {
+export const oneChabotMessage = ({
+  newChat,
+  conversation_id,
+  role,
+  category,
+  agentName,
+  content,
+  internet,
+  visualization,
+}: {
+  newChat: boolean;
+  conversation_id: string | undefined;
+  role: Role;
+  category: string;
+  agentName?: string;
+  content?: string;
+  internet?: boolean;
+  visualization?: string;
+}) => {
   const date = new Date();
   const message = {
     newChat: newChat,

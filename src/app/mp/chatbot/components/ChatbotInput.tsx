@@ -1,7 +1,7 @@
 "use client";
 import {Tooltip} from "@mui/material";
 import {GlobeIcon, Paperclip, Send, Trash2Icon, WandSparkles} from "lucide-react";
-import {useCallback, useEffect, useRef, useState} from "react";
+import {memo, useCallback, useEffect, useRef, useState} from "react";
 import {useChatbotStore} from "../../store/chatbotStore";
 import {ChatbotMessageType} from "@/types";
 import {socket} from "@/lib/socketClient";
@@ -18,7 +18,7 @@ import quizStore from "@/app/mp/store/quizStore";
 import QuizModal from "../../components/Quiz/quiz";
 import {usePathname} from "next/navigation";
 import {useRouter} from "next/navigation";
-const ChatbotInputField = () => {
+const ChatbotInputField = memo(() => {
   const store = stateStore();
   const {
     sessionID,
@@ -116,7 +116,7 @@ const ChatbotInputField = () => {
 
     setThinking(true);
     setInputMessage("");
-    setRemainingWords(600);
+    setRemainingWords(allowedWords);
     // -----------------------
     // pre-requisites ends here
     // -----------------------
@@ -211,13 +211,13 @@ const ChatbotInputField = () => {
         visualizationResponse,
       ]);
     } catch (error) {
-      const errorMessage: ChatbotMessageType = oneChabotMessage(
+      const errorMessage: ChatbotMessageType = oneChabotMessage({
         newChat,
-        sessionID,
-        "PathAI",
-        "visualize",
-        "Sorry, an error occurred while trying to visualize. Please try again.",
-      );
+        conversation_id: sessionID,
+        role: "PathAI",
+        category: "visualize",
+        content: "Sorry, an error occurred while trying to visualize. Please try again.",
+      });
       setMessages((prevMessages) => [
         ...prevMessages.filter((msg) => msg.content !== "Visualizing"),
         errorMessage,
@@ -237,13 +237,13 @@ const ChatbotInputField = () => {
   // ------------------
   const handleClearChat = async () => {
     try {
-      const message: ChatbotMessageType = oneChabotMessage(
+      const message: ChatbotMessageType = oneChabotMessage({
         newChat,
-        sessionID,
-        "PathAI",
-        "chat",
-        "Erasing...",
-      ) as ChatbotMessageType;
+        conversation_id: sessionID,
+        role: "PathAI",
+        category: "chat",
+        content: "Erasing...",
+      }) as ChatbotMessageType;
       setThinking(true);
       setMessages((prevMessages) => [
         ...prevMessages.filter((msg) => msg.content !== "Erasing"),
@@ -370,6 +370,6 @@ const ChatbotInputField = () => {
       )}
     </>
   );
-};
+});
 
 export default ChatbotInputField;

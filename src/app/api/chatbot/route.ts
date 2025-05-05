@@ -67,7 +67,6 @@ export async function GET() {
     if (chatbotData.detail != undefined && chatbotData.detail.status === 401) {
       return NextResponse.json({message: chatbotData.detail.message, status: 401}, {status: 401});
     }
-    console.log(`chatbotdata: ${JSON.stringify(chatbotData)}`);
     return NextResponse.json(
       {message: chatbotData.conversation_history, status: 200},
       {status: 200},

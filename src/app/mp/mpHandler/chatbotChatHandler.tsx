@@ -21,35 +21,34 @@ export const fetchChatHistory = async (sessionID: string | undefined) => {
   });
 
   const responseData = await response.json();
-
-  if (!response.ok) {
+  if (responseData.status !== 200) {
     if (response.status === 401) {
       Cookies.remove("serviceToken");
       setTimeout(() => location.reload(), 3000);
     }
     throw new Error(responseData.message || "Failed to fetch chat history");
   }
-
   // Transform the conversation history
-  const normalizedMessages: ChatbotMessageType[] = responseData.conversation_history.flatMap(
-    (entry: any) => [
-      {
-        role: "user",
-        content: entry.user_prompt,
-        conversation_id: sessionID,
-        category: "chat",
-      },
-      ...entry.turn_events.map((event: any) => ({
-        role: "PathAI",
-        content: event.content,
-        conversation_id: sessionID,
-        category: "chat",
-        // Add visualization if available in your data
-        visualization: event.visualization,
-      })),
-    ],
-  );
 
+  const normalizedMessages: ChatbotMessageType[] = responseData.message.flatMap((entry: any) => [
+    // User message
+    {
+      conversation_id: sessionID,
+      category: "chat",
+      role: "user",
+      type: "user_message",
+      content: entry.user_prompt,
+    },
+    // AI responses
+    ...entry.turn_events.map((event: any) => ({
+      conversation_id: sessionID,
+      category: event.type === "thinking_process" ? "thinking" : "chat",
+      role: event.role,
+      type: event.type,
+      content: event.content,
+      ...(event.visualization && {visualization: event.visualization}),
+    })),
+  ]);
   return normalizedMessages;
 };
 
@@ -87,7 +86,6 @@ export const chatbotChat = async (message: ChatbotMessageType, store: StateType)
     body: JSON.stringify(message),
   });
   const responseMessage = await response.json();
-  console.log(`responseMessage: ${JSON.stringify(responseMessage)}`);
   // Handle token expiration (keeps the same behavior)
   if (responseMessage.status === 401) {
     Cookies.remove("serviceToken");

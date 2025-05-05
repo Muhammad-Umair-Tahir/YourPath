@@ -19,7 +19,6 @@ async function getToken() {
 export async function GET(request: NextRequest) {
   const token = await getToken();
   const sessionID = request.nextUrl.searchParams.get("sessionID");
-
   if (!sessionID) {
     return NextResponse.json({error: "sessionID is required"}, {status: 400});
   }
@@ -32,8 +31,11 @@ export async function GET(request: NextRequest) {
     },
   });
   const responseMessage = await response.json();
-  if (responseMessage.status === 200) {
-    return NextResponse.json({message: responseMessage.message, status: 200}, {status: 200});
+  if (response.status === 200) {
+    return NextResponse.json(
+      {message: responseMessage.conversation_history, status: 200},
+      {status: 200},
+    );
   }
   if (responseMessage.status === 401) {
     return NextResponse.json({message: responseMessage.message, status: 401}, {status: 401});

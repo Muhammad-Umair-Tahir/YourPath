@@ -24,23 +24,22 @@ const ChatBotChat = () => {
     if (!newChat && fetchChat) {
       const fetchChats = async () => {
         try {
-          const message: ChatbotMessageType = oneChabotMessage(
+          const message: ChatbotMessageType = oneChabotMessage({
             newChat,
-            sessionID,
-            "PathAI",
-            "chat",
-            "Just Wait! Fetching your chats; if any...",
-          ) as ChatbotMessageType;
+            conversation_id: sessionID,
+            role: "PathAI",
+            category: "chat",
+            content: "Just Wait! Fetching your chats; if any...",
+          }) as ChatbotMessageType;
           setMessages([message]);
           const resp = await fetchChatHistory(sessionID);
-
-          const greetMessage: ChatbotMessageType = oneChabotMessage(
+          const greetMessage: ChatbotMessageType = oneChabotMessage({
             newChat,
-            sessionID,
-            "PathAI",
-            "chat",
-            "Hi there! Up for something new.",
-          ) as ChatbotMessageType;
+            conversation_id: sessionID,
+            role: "PathAI",
+            category: "chat",
+            content: "Hi there! Up for something new.",
+          }) as ChatbotMessageType;
           if (resp.length <= 0) {
             setMessages([greetMessage]);
           } else {
@@ -48,13 +47,14 @@ const ChatBotChat = () => {
             setMessages([...initialMessage, ...resp]);
           }
         } catch (error) {
-          const message: ChatbotMessageType = oneChabotMessage(
+          const message: ChatbotMessageType = oneChabotMessage({
             newChat,
-            sessionID,
-            "PathAI",
-            "chat",
-            "The chatbot got chills🥶 while fetching your chats! Please try refreshing the page!",
-          ) as ChatbotMessageType;
+            conversation_id: sessionID,
+            role: "PathAI",
+            category: "chat",
+            content:
+              "The chatbot got chills🥶 while fetching your chats! Please try refreshing the page!",
+          }) as ChatbotMessageType;
           setMessages([message]);
         }
       };

@@ -10,11 +10,18 @@ import ChatBotChat from "./ChatBotChat";
 // import ChatBotChat from "./ChatBotChat";
 import NewUserModal from "../../components/Modal/NewUserModal";
 import {useChatbotStore} from "../../store/chatbotStore";
+import {useEffect} from "react";
+import {socket} from "@/lib/socketClient";
 
 const ChatbotUI = () => {
   // const [newUser, checkNewUser] = useState<boolean>(true);
   const {showChatHistory, setShowChatHistory} = useMainAppStore();
   const {sessionID} = useChatbotStore();
+  useEffect(() => {
+    if (!socket.connected) {
+      socket.connect();
+    }
+  });
   return (
     <>
       <div className="grid">
