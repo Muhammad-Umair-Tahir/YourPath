@@ -5,14 +5,12 @@
 import {ChatHistoryCardProps, ChatHistoryType, StateType} from "@/types";
 import {fetchChatMessages, markAsRead} from "@/app/mp/mpHandler/chat/ChatHandler";
 import stateStore from "@/store/zuStore";
-import {useRouter} from "next/navigation";
 import UserImage from "../../UserImage";
 // -------------------------
 // Chat History code starts here
 // -------------------------
 const ChatHistoryCard = ({chat}: ChatHistoryCardProps) => {
-  const router = useRouter();
-  const {selectedChat,setSelectedChat,setMessages} = stateStore();
+  const {selectedChat, setSelectedChat, setMessages} = stateStore();
 
   // -----------------------------
   // Fetch chat messages
@@ -22,22 +20,19 @@ const ChatHistoryCard = ({chat}: ChatHistoryCardProps) => {
     try {
       const res = await fetchChatMessages(chat.friendId);
       if (res) {
-      setMessages(res);
+        setMessages(res);
+      }
+      // Reorder the chat array to bring the selected chat to the top
+      stateStore.setState((prevState: StateType) => {
+        const updatedChats = prevState.chats.filter(
+          (c: ChatHistoryType) => c.friendId !== chat.friendId,
+        );
+        return {chats: [chat, ...updatedChats]};
+      });
+      await markAsRead(chat.friendId);
+    } catch (error) {
+      console.error(`Error: ${error}`);
     }
-    // Reorder the chat array to bring the selected chat to the top
-    stateStore.setState((prevState:StateType) => {
-      const updatedChats = prevState.chats.filter(
-        (c: ChatHistoryType) => c.friendId !== chat.friendId
-      );
-      return { chats: [chat, ...updatedChats] };
-    });
-    await markAsRead(chat.friendId);
-    } 
-    
-    catch (error) {
-      console.error(`Error: ${error}`) 
-    }
-    
   };
 
   // -------------------------
@@ -54,10 +49,10 @@ const ChatHistoryCard = ({chat}: ChatHistoryCardProps) => {
     // Check if the message is from today
     // ------------------------
     const isToday =
-    now.getDate() === messageTime.getDate() &&
-    now.getMonth() === messageTime.getMonth() &&
-    now.getFullYear() === messageTime.getFullYear();
-    
+      now.getDate() === messageTime.getDate() &&
+      now.getMonth() === messageTime.getMonth() &&
+      now.getFullYear() === messageTime.getFullYear();
+
     if (isToday) {
       // ------------------------
       // Format time in 12-hour format with AM/PM
@@ -80,7 +75,7 @@ const ChatHistoryCard = ({chat}: ChatHistoryCardProps) => {
   return (
     <div
       onClick={handleSelectChat}
-      className={`flex items-center gap-3 pl-2 py-4 hover:bg-dark-primary-text hover:dark:bg-dark-text-hover ${selectedChat==chat && 'bg-dark-primary-text dark:bg-dark-text-hover'}  cursor-pointer border-b dark:border-slate-700 rounded transition-all`}
+      className={`flex items-center gap-3 pl-2 py-4 hover:bg-dark-primary-text hover:dark:bg-dark-text-hover ${selectedChat == chat && "bg-dark-primary-text dark:bg-dark-text-hover"}  cursor-pointer border-b dark:border-slate-700 rounded transition-all`}
     >
       <UserImage {...Object(chat)} />
       <div className="flex-1 min-w-0">
@@ -94,15 +89,16 @@ const ChatHistoryCard = ({chat}: ChatHistoryCardProps) => {
                 {chat.unreadCount}
               </div>
             ) : (
-              <span className={`fixed 
+              <span
+                className={`fixed 
               ${
                 getTimeAgo(chat.lastMessageTime).includes("AM") ||
-                getTimeAgo(chat.lastMessageTime).includes("PM") ?
-                '-ml-14'
-                :
-                '-ml-8'
+                getTimeAgo(chat.lastMessageTime).includes("PM")
+                  ? "-ml-14"
+                  : "-ml-8"
               } 
-               mt-5 text-xs text-gray-400`}>
+               mt-5 text-xs text-gray-400`}
+              >
                 {getTimeAgo(chat.lastMessageTime) || ""}
               </span>
             )}

@@ -5,7 +5,7 @@ import {useState} from "react";
 import {Prism as SyntaxHighlighter} from "react-syntax-highlighter";
 import {dracula} from "react-syntax-highlighter/dist/esm/styles/prism";
 import {Check, Copy, Code, Terminal, FileCode} from "lucide-react";
-import {useMainAppStore} from "../store/mainAppStore";
+// import {useMainAppStore} from "../store/mainAppStore";
 
 interface CodeBlockProps {
   language: string;
@@ -65,7 +65,7 @@ export const CodeBlock: React.FC<CodeBlockProps> = ({
   fileName,
 }) => {
   const [copied, setCopied] = useState(false);
-  const {dark} = useMainAppStore();
+  // const {dark} = useMainAppStore();
   const handleCopy = async () => {
     try {
       await navigator.clipboard.writeText(value);

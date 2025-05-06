@@ -8,7 +8,7 @@ import {Eye, EyeOff, Mail, Lock, ChevronLeft} from "lucide-react";
 import {useState} from "react";
 import stateStore from "@/store/zuStore";
 import {UserLoginHandler} from "../../mpHandler/regloHandler";
-import GoogleAuth from "../../components/global/GoogleAuth";
+// import GoogleAuth from "../../components/global/GoogleAuth";
 import toast from "react-hot-toast";
 import Link from "next/link";
 import Image from "next/image";
@@ -145,7 +145,7 @@ const Login = () => {
         )}
 
         <p className="text-center text-sm mt-4 text-dark-custom-dark-blue dark:text-light-light-white lg:mt-5">
-          Don't have an account?{" "}
+          Don&apos;t have an account?{" "}
           <button
             onClick={setReglo}
             className="text-dark-custom-dark-blue dark:text-light-light-white font-semibold hover:underline"

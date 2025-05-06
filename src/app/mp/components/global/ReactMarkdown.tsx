@@ -3,10 +3,10 @@
 // Imports
 // ----------------------------
 import ReactMarkdown from "react-markdown";
-// import remarkMath from "remark-math";
-// import remarkGfm from "remark-gfm";
-// import rehypeMathjax from "rehype-mathjax";
-// import rehypeRaw from "rehype-raw";
+import remarkMath from "remark-math";
+import rehypeKatex from "rehype-katex";
+import remarkGfm from "remark-gfm";
+import rehypeSanitize from "rehype-sanitize";
 import {CodeBlock} from "../CodeBlock";
 
 // ----------------------------
@@ -18,8 +18,8 @@ const CustomMarkdown = ({content}: {content: string | undefined}) => {
       <div className="overflow-hidden">
         <ReactMarkdown
           children={content?.toString()}
-          // remarkPlugins={[remarkMath, remarkGfm]} // Enable LaTeX syntax in Markdown
-          // rehypePlugins={[rehypeMathjax, rehypeRaw]}
+          remarkPlugins={[remarkMath, remarkGfm]} // Enable LaTeX syntax in Markdown
+          rehypePlugins={[rehypeKatex, rehypeSanitize]}
           components={{
             // ----------------------------
             // Code starts here

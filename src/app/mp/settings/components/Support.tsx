@@ -29,7 +29,7 @@ const SupportForm = () => {
     subject: "",
     description: "",
   };
-  
+
   // ----------------------
   // Submitting user's support form
   // ----------------------
@@ -51,7 +51,7 @@ const SupportForm = () => {
           validationSchema={validationSchema}
           onSubmit={handleSubmit}
         >
-          {({values, errors, touched, isSubmitting}) => (
+          {({isSubmitting}) => (
             <Form className="space-y-4">
               <div className="mb-10">
                 <label

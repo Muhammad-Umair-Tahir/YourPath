@@ -1,7 +1,6 @@
 // -------------------
 // Imports
 // -------------------
-import Link from "next/link";
 import {pricingPlans} from "@/data/constants";
 
 // -------------------

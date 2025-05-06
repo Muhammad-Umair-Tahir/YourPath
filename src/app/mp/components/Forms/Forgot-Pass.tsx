@@ -56,7 +56,7 @@ const ForgotPassword = () => {
               </div>
               <h2 className="text-2xl font-bold text-gray-900 mb-2">Check your email</h2>
               <p className="text-gray-600 mb-6">
-                We've sent a password reset link to
+                We&apos;ve sent a password reset link to
                 <br />
                 <span className="font-medium text-gray-900">{submittedEmail}</span>
               </p>
@@ -68,7 +68,7 @@ const ForgotPassword = () => {
                   Back to reset password
                 </button>
                 <p className="text-sm text-gray-500">
-                  Didn't receive the email? Check your spam folder or{" "}
+                  Didn&apos;t receive the email? Check your spam folder or{" "}
                   <button
                     onClick={handleResend}
                     className={`${resend ? "text-gray-500" : "text-blue-500"} hover:underline text-sm `}

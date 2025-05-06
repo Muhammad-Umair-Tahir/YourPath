@@ -8,6 +8,7 @@ import {generateColor, getInitials, profileDropdownLinks} from "../global/consta
 import stateStore from "@/store/zuStore";
 import Cookies from "js-cookie";
 import {useChatbotStore} from "../../store/chatbotStore";
+import Image from "next/image";
 
 const ProfileDropdown = () => {
   const [open, setOpen] = useState(false);
@@ -94,7 +95,9 @@ const ProfileDropdown = () => {
         `}
         >
           {user?.img ? (
-            <img
+            <Image
+              width={100}
+              height={100}
               src={user?.img || "/Logo/logo.svg"}
               alt={userName}
               className="size-full rounded-full object-cover"

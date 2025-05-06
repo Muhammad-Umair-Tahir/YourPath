@@ -4,11 +4,11 @@
 import {Metadata} from "next";
 import {Toaster} from "react-hot-toast";
 import FriendRadar from "./components/FriendRadar";
-import SearchRecommendedPeople from "./components/SearchPeople";
+// import SearchRecommendedPeople from "./components/SearchPeople";
 import RecommendedPeople from "./components/Recommended";
 
 // ---------------------
-// Interest page details 
+// Interest page details
 // ---------------------
 export const metadata: Metadata = {
   title: "Student Matching Platform | MyPath AI",

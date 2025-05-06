@@ -67,6 +67,7 @@ export const createChatbotChat = async () => {
 // Sending message to chatbot
 // -----------------------
 export const chatbotChat = async (message: ChatbotMessageType, store: StateType) => {
+  console.log(`store: ${store}`);
   // code to check for paid users
   // const allowUser:boolean = getUserType(store,"chat");
   // console.log(`allowUser: ${JSON.stringify(allowUser)}`)
@@ -130,6 +131,7 @@ export const chatbotChat = async (message: ChatbotMessageType, store: StateType)
 // -----------------------
 
 export const visualizer = async (store: StateType) => {
+  console.log(`store: ${store}`);
   const sessionID = useChatbotStore().sessionID;
   // code to check for paid users
   // const allowUser:boolean = getUserType(store,"visualize");
@@ -142,6 +144,7 @@ export const visualizer = async (store: StateType) => {
 
   //   return botMessage;
   // }
+
   const resp = await axios.get("/api/visualize");
 
   if (resp.status === 200) {

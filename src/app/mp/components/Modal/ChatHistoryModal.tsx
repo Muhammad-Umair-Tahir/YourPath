@@ -292,7 +292,7 @@ const ChatHistoryModal = ({setShowChatHistory}: {setShowChatHistory: (value: boo
                       No conversations found
                     </p>
                     <p className="text-sm text-gray-500 dark:text-gray-400 mt-1 max-w-xs">
-                      We couldn't find any conversations matching "{searchQuery}"
+                      We couldn&apos;t find any conversations matching &dquo;{searchQuery}&dquo;
                     </p>
                     <button
                       onClick={() => setSearchQuery("")}
@@ -350,7 +350,8 @@ const ChatHistoryModal = ({setShowChatHistory}: {setShowChatHistory: (value: boo
                     <div className="flex items-start gap-3 justify-start flex-row-reverse">
                       <div className="bg-blue-500 dark:bg-blue-600 rounded-2xl rounded-tr-none px-4 py-3 max-w-md">
                         <p className="text-white">
-                          I can help you implement that feature. Let's break it down into steps...
+                          I can help you implement that feature. Let&apos;s break it down into
+                          steps...
                         </p>
                       </div>
                       <div className="w-8 h-8 rounded-full bg-blue-600 dark:bg-blue-700 flex items-center justify-center flex-shrink-0">

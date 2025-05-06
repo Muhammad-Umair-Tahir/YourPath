@@ -19,7 +19,6 @@ export const fetchChats = async () => {
 
     return res.data;
   } catch (error: any) {
-    
     if (error.response.status == 401) {
       removingToken();
     } else {
@@ -34,7 +33,7 @@ export const fetchChats = async () => {
 // -----------------------
 export const markAsRead = async (friendId: string) => {
   try {
-    const res = await axios.put(
+    await axios.put(
       `https://campuscompanionserver.fly.dev/v1/messages/read/${friendId}`,
       {},
       {
@@ -44,7 +43,6 @@ export const markAsRead = async (friendId: string) => {
       },
     );
   } catch (error: any) {
-    
     if (error.response.status == 401) {
       removingToken();
     }

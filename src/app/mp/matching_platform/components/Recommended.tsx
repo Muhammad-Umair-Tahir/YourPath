@@ -7,7 +7,6 @@ import {fetchRecommendedPeople, sendFriendRequest} from "../../mpHandler/friends
 import {UserType} from "@/types";
 import InterestCard from "../../components/Cards/Interests/InterestCard";
 import InterestCardLoader from "../../components/Loaders/Skeletons/InterestCardLoader";
-import {useRouter} from "next/navigation";
 // --------------------------
 // Recommended People code starts here
 // --------------------------
@@ -17,8 +16,7 @@ const RecommendedPeople = () => {
   // --------------------------
   const [loading, setLoading] = useState<boolean>(false);
   const [users, setUsers] = useState<UserType[]>([]);
-  const router = useRouter();
-  
+
   // --------------------------
   // Getting recommended people
   // --------------------------
@@ -33,7 +31,7 @@ const RecommendedPeople = () => {
       setLoading(false);
     }
   };
-  
+
   // --------------------------
   // Sending friend requests
   // --------------------------
@@ -43,7 +41,7 @@ const RecommendedPeople = () => {
       await handleFetchRecommendedPeople();
     }
   };
-  
+
   // --------------------------
   // Function call: Fetching recommended people
   // --------------------------

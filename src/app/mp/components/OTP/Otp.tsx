@@ -19,7 +19,6 @@ const Otp = () => {
   const setReglo = stateStore((state) => state.setReglo);
   const [timer, setTimer] = useState<number>(0);
   const [resend, setResend] = useState<boolean>(false);
-  const [submitting, setSubmitting] = useState<boolean>(false);
   const route = useRouter();
 
   useEffect(() => {
@@ -71,7 +70,6 @@ const Otp = () => {
           initialValues={{otp: ""}}
           validationSchema={otpSchema}
           onSubmit={async (values) => {
-            setSubmitting(true);
             const payload = {email, otp: values.otp};
             try {
               const resp = await validateOTP(payload);
@@ -93,8 +91,6 @@ const Otp = () => {
                 duration: 3000,
                 position: "top-center",
               });
-            } finally {
-              setSubmitting(false);
             }
           }}
         >

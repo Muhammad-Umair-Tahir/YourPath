@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useState, useRef } from "react";
+import {useEffect, useState} from "react";
 import Image from "next/image";
 import Button from "./Button/button";
-import { motion, AnimatePresence } from "framer-motion";
-import { slider } from "@/data/constants";
+import {motion, AnimatePresence} from "framer-motion";
+import {slider} from "@/data/constants";
 
 const Carousel = () => {
   const [isHovered, setIsHovered] = useState(false);
@@ -86,10 +86,10 @@ const Carousel = () => {
                   <AnimatePresence mode="wait">
                     <motion.span
                       key={currentSlideIndex}
-                      initial={{ y: -50, opacity: 0 }}
-                      animate={{ y: 0, opacity: 1 }}
-                      exit={{ y: 50, opacity: 0 }}
-                      transition={{ duration: 0.5 }}
+                      initial={{y: -50, opacity: 0}}
+                      animate={{y: 0, opacity: 1}}
+                      exit={{y: 50, opacity: 0}}
+                      transition={{duration: 0.5}}
                       className="inline-block ml-3"
                     >
                       {currentSlide.key}?
@@ -100,7 +100,10 @@ const Carousel = () => {
                 <span className="md:text-6xl text-4xl font-medium text-white">
                   Koi nahi, we got you!
                 </span>
-                <p className="text-white text-xl font-light">Experience personalized AI tutoring with interactive lessons, real-time quizzes, and dynamic visualizations to boost your understanding.</p>
+                <p className="text-white text-xl font-light">
+                  Experience personalized AI tutoring with interactive lessons, real-time quizzes,
+                  and dynamic visualizations to boost your understanding.
+                </p>
               </div>
               <Button title={currentSlide.buttonText} place={"Carousel"} />
             </div>

@@ -2,7 +2,7 @@
 // ------------------------
 // Imports
 // ------------------------
-import {useRef, useEffect} from "react";
+import {useRef, useEffect, useCallback} from "react";
 import {HighlightPopover} from "@omsimos/react-highlight-popover";
 import renderPopover from "./Popover";
 import ChatbotMessages from "./Messages";
@@ -19,52 +19,53 @@ const ChatBotChat = () => {
   // ------------------------
   // Fetching chat  here
   // ------------------------
-
+  const fetchChats = useCallback(async () => {
+    const fetchChats = async () => {
+      try {
+        const message: ChatbotMessageType = oneChabotMessage({
+          newChat,
+          conversation_id: sessionID,
+          role: "PathAI",
+          category: "chat",
+          content: "Just Wait! Fetching your chats; if any...",
+        }) as ChatbotMessageType;
+        setMessages([message]);
+        const resp = await fetchChatHistory(sessionID);
+        const greetMessage: ChatbotMessageType = oneChabotMessage({
+          newChat,
+          conversation_id: sessionID,
+          role: "PathAI",
+          category: "chat",
+          content: "Hi there! Up for something new.",
+        }) as ChatbotMessageType;
+        if (resp.length <= 0) {
+          setMessages([greetMessage]);
+        } else {
+          const initialMessage: ChatbotMessageType[] = [greetMessage];
+          setMessages([...initialMessage, ...resp]);
+        }
+      } catch (error) {
+        console.error(`Error fetching chat history: ${error}`);
+        const message: ChatbotMessageType = oneChabotMessage({
+          newChat,
+          conversation_id: sessionID,
+          role: "PathAI",
+          category: "chat",
+          content:
+            "The chatbot got chills🥶 while fetching your chats! Please try refreshing the page!",
+        }) as ChatbotMessageType;
+        setMessages([message]);
+      }
+    };
+  }, [sessionID, newChat, setMessages]);
   useEffect(() => {
     if (!newChat && fetchChat) {
-      const fetchChats = async () => {
-        try {
-          const message: ChatbotMessageType = oneChabotMessage({
-            newChat,
-            conversation_id: sessionID,
-            role: "PathAI",
-            category: "chat",
-            content: "Just Wait! Fetching your chats; if any...",
-          }) as ChatbotMessageType;
-          setMessages([message]);
-          const resp = await fetchChatHistory(sessionID);
-          const greetMessage: ChatbotMessageType = oneChabotMessage({
-            newChat,
-            conversation_id: sessionID,
-            role: "PathAI",
-            category: "chat",
-            content: "Hi there! Up for something new.",
-          }) as ChatbotMessageType;
-          if (resp.length <= 0) {
-            setMessages([greetMessage]);
-          } else {
-            const initialMessage: ChatbotMessageType[] = [greetMessage];
-            setMessages([...initialMessage, ...resp]);
-          }
-        } catch (error) {
-          const message: ChatbotMessageType = oneChabotMessage({
-            newChat,
-            conversation_id: sessionID,
-            role: "PathAI",
-            category: "chat",
-            content:
-              "The chatbot got chills🥶 while fetching your chats! Please try refreshing the page!",
-          }) as ChatbotMessageType;
-          setMessages([message]);
-        }
-      };
-
       // ------------------------
       // Function call here: Fetching chat history
       // ------------------------
       fetchChats();
     }
-  }, [newChat]);
+  }, [newChat, fetchChat, fetchChats]);
 
   // useEffect(() => {
   //   if (!socket.connected) {

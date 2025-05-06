@@ -15,7 +15,9 @@ const ChatbotMessages = memo(() => {
   const sessionID = useChatbotStore(useCallback((state) => state.sessionID, []));
   const setMessages = useChatbotStore(useCallback((state) => state.setMessages, []));
   const [isButtonVisible, setIsButtonVisible] = useState(false);
-  const [thinking, setThinking] = useState<string | null>(null);
+  const [thinkingMessage, setThinkingMessage] = useState<string | null>(null);
+  const [thinkingMode, setThinkingMode] = useState<boolean>(false);
+  const [isDropdown, setIsDropdown] = useState<boolean>(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const scrollToBottom = () => {
@@ -57,11 +59,10 @@ const ChatbotMessages = memo(() => {
     }
   }, []);
   useEffect(() => {
-    if (!socket.connected) {
-      socket.connect();
-    }
+    if (!socket.connected) socket.connect();
 
     const handleResponseChunk = (data: {type: string; role: Role; chunk: string}) => {
+      console.log(`data: ${JSON.stringify(data)}`);
       setMessages((prev: any) => {
         const lastMessage = prev[prev.length - 1];
         const newMessage = {
@@ -73,10 +74,13 @@ const ChatbotMessages = memo(() => {
         };
 
         if (data.type === "thinking_content") {
-          setThinking(data.chunk);
+          setThinkingMessage(data.chunk);
           return prev; // Don't modify messages during thinking
+        } else if (data.type === "thinking_start") {
+          setThinkingMode(true);
+          return prev;
         } else if (data.type === "thinking_end") {
-          setThinking(null); // Clear thinking state
+          setThinkingMode(false); // Clear thinking state
           return prev;
         } else {
           if (lastMessage?.role === "PathAI") {
@@ -112,16 +116,6 @@ const ChatbotMessages = memo(() => {
         className="flex-1 py-8 lg:px-8 xl:pr-14 xl:pl-0 space-y-6 mx-auto mb-20 md:mb-32 sm:w-[35rem] md:w-[39rem] lg:w-[50rem] scroll-container"
         ref={scrollContainerRef}
       >
-        {thinking && (
-          <div className="flex justify-start">
-            <div className="inline-block rounded-xl break-words max-w-xs sm:max-w-xl lg:max-w-3xl p-1">
-              <div className="flex items-center space-x-2 p-4">
-                <div className="loader animate-spin rounded-full h-6 w-6 border-t-2 border-b-2 border-blue-500"></div>
-                <span className="text-gray-500 dark:text-gray-300">{thinking}</span>
-              </div>
-            </div>
-          </div>
-        )}
         {messages.map((message: any, index: number) => (
           <div
             key={index}
@@ -219,6 +213,23 @@ const ChatbotMessages = memo(() => {
             </div>
           </div>
         ))}
+        {thinkingMode && (
+          <div className="flex justify-start my-20">
+            <div className="inline-block h-[20vh] overflow-y-auto rounded-xl break-words max-w-xs sm:max-w-xl lg:max-w-3xl p-1">
+              <div className="flex items-center space-x-2 p-4">
+                <div className="loader animate-spin rounded-full h-6 w-6 border-t-2 border-b-2 border-blue-500"></div>
+                {isDropdown ? (
+                  <span className="text-gray-500 dark:text-gray-300">{thinkingMessage}</span>
+                ) : (
+                  <div className="flex justify-between">
+                    <ChevronDown />
+                    <span className="text-gray-500 dark:text-gray-300">{"Thinking"}</span>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
         <div ref={messagesEndRef} />
       </div>
       {/*
@@ -237,5 +248,6 @@ const ChatbotMessages = memo(() => {
     </>
   );
 });
+ChatbotMessages.displayName = "ChatbotMessages";
 
 export default ChatbotMessages;

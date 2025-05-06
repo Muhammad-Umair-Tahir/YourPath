@@ -3,7 +3,6 @@
 // -------------------------------
 import {ChatHistoryType} from "@/types";
 import {UserMinus, X} from "lucide-react";
-import Image from "next/image";
 import {removeFriend} from "../../mpHandler/friendsHandler";
 import UserImage from "../../components/UserImage";
 // -------------------------------
@@ -66,7 +65,6 @@ const FriendProfile = ({
               {/* Add more friend information here */}
               <div className="space-y-4 text-center">
                 {/* <p className="text-gray-600 dark:text-gray-300">{bio}</p> */}
-                
               </div>
             </div>
 

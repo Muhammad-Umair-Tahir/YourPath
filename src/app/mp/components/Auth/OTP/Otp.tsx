@@ -26,7 +26,6 @@ const Otp = () => {
   const [timer, setTimer] = useState<number>(0);
   const [resend, setResend] = useState<boolean>(false);
   const inputRefs = useRef<(HTMLInputElement | null)[]>([]); // Refs for multiple inputs
-  const [submitting, setSubmitting] = useState<boolean>(false); // Keep local submitting state if needed
   const router = useRouter(); // Corrected: useRouter import used as router
 
   const OTP_LENGTH = 6; // Define OTP length constant
@@ -210,7 +209,7 @@ const Otp = () => {
           validationSchema={otpSchema}
           onSubmit={async (values, {setSubmitting: formikSetSubmitting}) => {
             formikSetSubmitting(true);
-            setSubmitting(true); // Use local state if needed elsewhere
+
             const dataToSend = {
               email: email,
               otp: values.otp, // Send the combined OTP string
@@ -241,12 +240,11 @@ const Otp = () => {
               });
             } finally {
               formikSetSubmitting(false);
-              setSubmitting(false); // Update local state
             }
           }}
         >
           {/* Get Formik helpers */}
-          {({setFieldValue, isSubmitting, errors, touched, values: formikValues}) => {
+          {({setFieldValue, isSubmitting, errors, touched}) => {
             // Local state to manage the value of each individual input box
             const [inputValues, setInputValues] = useState<string[]>(Array(OTP_LENGTH).fill(""));
 

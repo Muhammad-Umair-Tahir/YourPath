@@ -1,7 +1,7 @@
 "use client";
 import AgentButton from "../../components/Buttons/agentButton";
 import {agents} from "../../components/global/constants";
-import ChatbotInputField from "./ChatbotInput";
+// import ChatbotInputField from "./ChatbotInput";
 import {useChatbotStore} from "../../store/chatbotStore";
 import {createChatbotChat} from "../../mpHandler/chatbotChatHandler";
 import {socket} from "@/lib/socketClient";
@@ -17,7 +17,7 @@ const NewChat = () => {
           <p>Connect with our AI-powered chatbot to get personalized guidance and support.</p>
         </div>
         <div className="agents">
-          <ul className="flex items-center justify-center m-4 gap-4">
+          <ul className="grid grid-cols-2 sm:flex items-center justify-center m-4 gap-4">
             {agents.map((link, index) => (
               <li key={index} className="flex items-center gap-2">
                 <AgentButton

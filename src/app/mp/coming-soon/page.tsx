@@ -22,7 +22,7 @@ export default function ComingSoon() {
         />
         <h1 className="text-4xl font-bold mb-2 text-gray-800 dark:text-white">Coming Soon</h1>
         <p className="text-xl text-gray-600 dark:text-gray-300 mb-8">
-          We're working hard to bring you something amazing. Stay tuned!
+          We&apos;re working hard to bring you something amazing. Stay tuned!
         </p>
       </div>
 

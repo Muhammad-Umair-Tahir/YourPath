@@ -2,7 +2,7 @@
 // -------------------------------
 // Imports
 // -------------------------------
-import { useEffect, useState } from "react";
+import {useEffect, useState} from "react";
 import {
   fetchFriendRequests,
   acceptFriendRequest,
@@ -10,18 +10,19 @@ import {
 } from "../../mpHandler/friendsHandler";
 import FriendRequestCard from "../../components/Cards/Interests/FriendRequestCard";
 import FriendRequestCardLoader from "../../components/Loaders/Skeletons/FriendRequestCardLoader";
-import { FriendRequestType } from "@/types";
-import { useRouter } from "next/navigation";
+import {FriendRequestType} from "@/types";
+import {useRouter} from "next/navigation";
 
 // -------------------------------
 // Friend radar component starts here
 // -------------------------------
 const FriendRadar = () => {
   const [isLoading, setIsLoading] = useState<boolean>(true);
-  const [loadingMap, setLoadingMap] = useState<{ [id: string]: boolean }>({});
+  const [loadingMap, setLoadingMap] = useState<{[id: string]: boolean}>({});
   const [friendRequests, setFriendRequests] = useState<FriendRequestType[]>([]);
   const router = useRouter();
-  
+  console.log(`loadingMap: ${loadingMap}`);
+
   // -------------------------------
   // Getting all the friend requests
   // -------------------------------
@@ -37,14 +38,14 @@ const FriendRadar = () => {
       setIsLoading(false);
     }
   };
-  
+
   // -------------------------------
   // Getting all the friend requests
   // -------------------------------
   const setLoadingForRequest = (requestId: string, isLoading: boolean) => {
-    setLoadingMap((prev) => ({ ...prev, [requestId]: isLoading }));
+    setLoadingMap((prev) => ({...prev, [requestId]: isLoading}));
   };
-  
+
   // -------------------------------
   // Accepting friend request
   // -------------------------------
@@ -60,7 +61,7 @@ const FriendRadar = () => {
       setLoadingForRequest(requestId, false);
     }
   };
-  
+
   // -------------------------------
   // Rejecting friend request
   // -------------------------------
@@ -76,7 +77,7 @@ const FriendRadar = () => {
       setLoadingForRequest(requestId, false);
     }
   };
-  
+
   // -------------------------------
   // Function call: Getting friend requests
   // -------------------------------
@@ -89,14 +90,14 @@ const FriendRadar = () => {
       <h2 className="text-dark-secondary-text text-2xl my-5">Friend Radar</h2>
       <div className="w-full grid lg:grid-cols-2 xl:grid-cols-3 gap-3">
         {isLoading ? (
-          Array.from({ length: 3 }, (_, index) => <FriendRequestCardLoader key={index} />)
+          Array.from({length: 3}, (_, index) => <FriendRequestCardLoader key={index} />)
         ) : friendRequests.length > 0 ? (
           friendRequests.map((request) => (
             <FriendRequestCard
-            key={request.id}
-            handleReject={handleRejectFriendRequest}
-            handleAccept={handleAcceptFriendRequest}
-            friendRequest={request}
+              key={request.id}
+              handleReject={handleRejectFriendRequest}
+              handleAccept={handleAcceptFriendRequest}
+              friendRequest={request}
             />
           ))
         ) : (

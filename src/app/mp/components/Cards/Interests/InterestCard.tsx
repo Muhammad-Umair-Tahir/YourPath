@@ -3,7 +3,6 @@
 // Imports
 // ------------------------
 import {useState} from "react";
-import Image from "next/image";
 import {UserPlus} from "lucide-react";
 import Loader from "@/app/mp/components/Loaders/Loader";
 import {InterestCardProps} from "@/types";
@@ -13,13 +12,12 @@ import UserImage from "../../UserImage";
 // Interest Card starts here
 // ------------------------
 const InterestCard = ({user, sendFriendRequest}: InterestCardProps) => {
-  
   // ------------------------
   // Setting vars
   // ------------------------
   const [loading, setLoading] = useState<boolean>(false);
   const [isFriend, setIsFriend] = useState<boolean>(false);
-  
+
   // ------------------------
   // Add Friend
   // ------------------------

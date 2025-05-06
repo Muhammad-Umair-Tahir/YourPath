@@ -16,7 +16,7 @@ import UserImage from "../../components/UserImage";
 // -------------------------------
 // Main user chat code starts here
 // -------------------------------
-const MainChat = ({ updateLastMessage }:MainChatProps) => {
+const MainChat = ({updateLastMessage}: MainChatProps) => {
   const {
     user, // Current user data
     selectedChat, // Zustand state for selected chat
@@ -30,6 +30,7 @@ const MainChat = ({ updateLastMessage }:MainChatProps) => {
   const socketRef = useRef<WebSocket | null>(null);
   const [isSocketOpen, setIsSocketOpen] = useState(false);
   const [isEmojiOpen, setIsEmojiOpen] = useState(false);
+  console.log(`object : ${isSocketOpen} -- ${setChatLoading}`);
 
   // -------------------------------
   // Connecting web socket
@@ -46,7 +47,7 @@ const MainChat = ({ updateLastMessage }:MainChatProps) => {
     ws.onopen = () => {
       setIsSocketOpen(true);
     };
-    
+
     ws.onmessage = (event) => {
       try {
         const parsedData = JSON.parse(event.data);
@@ -68,10 +69,10 @@ const MainChat = ({ updateLastMessage }:MainChatProps) => {
     ws.onclose = () => {
       setIsSocketOpen(false);
     };
-    
+
     return ws;
   };
-  
+
   // -------------------------------
   // Call Function: Connecting web socket here
   // -------------------------------
@@ -81,8 +82,8 @@ const MainChat = ({ updateLastMessage }:MainChatProps) => {
       if (socketRef.current) socketRef.current.close();
     };
   }, []);
-  
-   // -------------------------------
+
+  // -------------------------------
   // Handling message submission
   // -------------------------------
   const handleSubmit = async (e: React.FormEvent) => {
@@ -152,15 +153,10 @@ const MainChat = ({ updateLastMessage }:MainChatProps) => {
               >
                 <ArrowLeft size={24} />
               </button>
-              <div
-                className="cursor-pointer"
-                onClick={handleFriendClick}
-              >
+              <div className="cursor-pointer" onClick={handleFriendClick}>
                 <UserImage {...selectedChat} />
               </div>
-              <div
-              onClick={handleFriendClick}
-              >
+              <div onClick={handleFriendClick}>
                 <h2 className="font-medium text-dark-custom-dark-blue dark:text-light-light-white cursor-pointer">
                   {selectedChat?.friendName || ""}
                 </h2>

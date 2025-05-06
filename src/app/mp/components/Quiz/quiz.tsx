@@ -4,7 +4,7 @@ import {useState} from "react";
 import quizStore from "@/app/mp/store/quizStore";
 
 const QuizModal = () => {
-  const {quiz, setShowQuiz, totalScore, setTotalScore} = quizStore();
+  const {quiz, setShowQuiz, setTotalScore} = quizStore();
   const [isClosing, setIsClosing] = useState(false);
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [selectedAnswer, setSelectedAnswer] = useState<number | null>(null);

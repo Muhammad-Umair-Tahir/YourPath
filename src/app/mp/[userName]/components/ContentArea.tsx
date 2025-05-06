@@ -2,7 +2,6 @@
 // ------------------------
 // Imports
 // ------------------------
-import Image from "next/image";
 import {useState} from "react";
 import stateStore from "@/store/zuStore";
 import {Formik, Form, Field, ErrorMessage} from "formik";
@@ -27,8 +26,8 @@ const validationSchema = Yup.object().shape({
 // ------------------------
 const ProfileSettings = () => {
   const [loading, setLoading] = useState(false);
-  const [successMessage,setSuccessMessage] = useState<string>("");
-  const [errorMessage,setErrorMessage] = useState<string>("");
+  const [successMessage, setSuccessMessage] = useState<string>("");
+  const [errorMessage, setErrorMessage] = useState<string>("");
   const {user, userName} = stateStore();
 
   return (
@@ -49,13 +48,13 @@ const ProfileSettings = () => {
             <p className="text-gray-500">{user?.email}</p>
           </div>
         </div>
-            {/* 
+        {/* 
             // ------------------------
             // Profile Section ends here
             // ------------------------
             */}
 
-            {/* 
+        {/* 
             // ------------------------
             // User Profile Form starts here
             // ------------------------
@@ -74,7 +73,7 @@ const ProfileSettings = () => {
             setLoading(true);
             try {
               const res = await userProfileHandler(values);
-              if (res.status === 200){
+              if (res.status === 200) {
                 setSuccessMessage(res.message);
               }
             } catch (error: any) {
@@ -83,7 +82,7 @@ const ProfileSettings = () => {
               setLoading(false);
             }
           }}
-          >
+        >
           {() => (
             // ------------------------
             // Form starts here
@@ -151,7 +150,7 @@ const ProfileSettings = () => {
                   name="department"
                   placeholder="Enter your department"
                   className="profile-input-field mt-1"
-                  />
+                />
                 <ErrorMessage
                   name="department"
                   component="div"
@@ -183,7 +182,7 @@ const ProfileSettings = () => {
                   name="institution"
                   component="div"
                   className="text-sm text-red-600 mt-1"
-                  />
+                />
               </div>
 
               {/* 
@@ -192,42 +191,37 @@ const ProfileSettings = () => {
               // ------------------------
               */}
               <div className="relative m-3 col-span-2 md:col-span-1">
-  <label
-    htmlFor="sim"
-    className="block text-sm font-medium text-dark-custom-dark-blue dark:text-light-light-white"
-  >
-    You are
-  </label>
-  <Field name="sim">
-    {({ field, form }: { field: any; form: any }) => (
-      <div className="relative">
-        {/* Input field */}
-        <input
-          {...field}
-          list="options"
-          id="sim"
-          className="profile-input-field mt-1 w-full"
-          placeholder="You are"
-          onChange={(e) => {
-            form.setFieldValue("sim", e.target.value); // Update formik value
-          }}
-        />
-        {/* Datalist for dropdown options */}
-        <datalist id="options">
-          <option value="Student" />
-          <option value="Instructor" />
-          <option value="Mentor" />
-        </datalist>
-      </div>
-    )}
-  </Field>
-  <ErrorMessage
-    name="sim"
-    component="div"
-    className="text-red-500 text-sm mt-1"
-  />
-</div>
-
+                <label
+                  htmlFor="sim"
+                  className="block text-sm font-medium text-dark-custom-dark-blue dark:text-light-light-white"
+                >
+                  You are
+                </label>
+                <Field name="sim">
+                  {({field, form}: {field: any; form: any}) => (
+                    <div className="relative">
+                      {/* Input field */}
+                      <input
+                        {...field}
+                        list="options"
+                        id="sim"
+                        className="profile-input-field mt-1 w-full"
+                        placeholder="You are"
+                        onChange={(e) => {
+                          form.setFieldValue("sim", e.target.value); // Update formik value
+                        }}
+                      />
+                      {/* Datalist for dropdown options */}
+                      <datalist id="options">
+                        <option value="Student" />
+                        <option value="Instructor" />
+                        <option value="Mentor" />
+                      </datalist>
+                    </div>
+                  )}
+                </Field>
+                <ErrorMessage name="sim" component="div" className="text-red-500 text-sm mt-1" />
+              </div>
 
               {/* 
               // ------------------------
@@ -246,9 +240,9 @@ const ProfileSettings = () => {
                 </button>
               </div>
             </Form>
-        // ------------------------
-        // Form ends here
-        // ------------------------
+            // ------------------------
+            // Form ends here
+            // ------------------------
           )}
         </Formik>
         {/* 

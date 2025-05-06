@@ -135,7 +135,7 @@ const optionalLabelStyles = {
 
 const isDarkMode = () => window.matchMedia?.("(prefers-color-scheme: dark)").matches;
 
-const EducationForm = ({formik, prevStep, loading, checkNewUser}: EducationFormProps) => {
+const EducationForm = ({formik, prevStep, loading}: EducationFormProps) => {
   const [customInputs, setCustomInputs] = useState<{
     [key: number]: {institution?: string; degree?: string; fieldOfStudy?: string};
   }>({});

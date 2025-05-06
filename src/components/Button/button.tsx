@@ -1,5 +1,3 @@
-import {Send} from "lucide-react";
-
 const Button = ({title, place}: {title: string; place: string}) => {
   const handleClick = () => (window.location.href = "/mp/login");
   return (

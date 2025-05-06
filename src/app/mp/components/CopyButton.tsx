@@ -1,16 +1,7 @@
 "use client";
 import {useState} from "react";
-import {
-  Copy,
-  Check,
-  Share2Icon,
-  Trash2,
-  MoreVertical,
-  ThumbsUpIcon,
-  ThumbsDownIcon,
-} from "lucide-react";
+import {Copy, Check, Trash2, MoreVertical, ThumbsUpIcon, ThumbsDownIcon} from "lucide-react";
 import {Tooltip} from "@mui/material";
-import Image from "next/image";
 export const CopyButton = ({selection, color = undefined}: {selection: string; color?: string}) => {
   const [copied, setCopied] = useState<boolean>(false);
   // -----------------------

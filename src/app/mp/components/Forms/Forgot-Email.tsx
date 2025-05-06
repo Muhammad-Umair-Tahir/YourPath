@@ -52,7 +52,9 @@ const ForgotEmail = ({
             <Mail className="h-6 w-6 text-white" />
           </div>
           <h1 className="text-2xl font-bold text-center">Forgot Password?</h1>
-          <p className="text-blue-100 mt-2 text-center">No worries, we'll send you reset link.</p>
+          <p className="text-blue-100 mt-2 text-center">
+            No worries, we&apos;ll send you reset link.
+          </p>
         </div>
 
         {/* Form */}

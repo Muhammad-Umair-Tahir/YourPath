@@ -1,5 +1,5 @@
 export const maxDuration = 60; // this is for the chatbot api request timeout; It is because we are on the free plan of vercel.
-import {NextRequest, NextResponse} from "next/server";
+import {NextResponse} from "next/server";
 import {cookies} from "next/headers";
 
 // ------------------------

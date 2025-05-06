@@ -2,6 +2,7 @@
 // import {signIn,useSession} from "next-auth/react";
 
 const GoogleAuth = ({title}: {title: string}) => {
+  console.log(`title: ${title}`);
   //   const {data:session,status} = useSession();
   //   const handleGoogleSignIn = async () => {
   //     const data = await signIn("google",{redirect:false});

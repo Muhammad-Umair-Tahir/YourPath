@@ -1,23 +1,16 @@
 "use client";
 import {Tooltip} from "@mui/material";
-import {GlobeIcon, Paperclip, Send, Trash2Icon, WandSparkles} from "lucide-react";
+import {GlobeIcon, Paperclip, Send, Trash2Icon} from "lucide-react";
 import {memo, useCallback, useEffect, useRef, useState} from "react";
 import {useChatbotStore} from "../../store/chatbotStore";
 import {ChatbotMessageType} from "@/types";
-import {socket} from "@/lib/socketClient";
 import stateStore from "@/store/zuStore";
 import {chatbotChat, clearChat, visualizer} from "../../mpHandler/chatbotChatHandler";
-import {
-  dropUpOptions,
-  generateSessionId,
-  oneChabotMessage,
-} from "../../components/global/constants";
+import {dropUpOptions, oneChabotMessage} from "../../components/global/constants";
 import ConfirmationModal from "../../components/Modal/ConfirmationModal";
 import DropUp from "../../components/Dropdown/dropUp";
-import quizStore from "@/app/mp/store/quizStore";
-import QuizModal from "../../components/Quiz/quiz";
-import {usePathname} from "next/navigation";
-import {useRouter} from "next/navigation";
+// import quizStore from "@/app/mp/store/quizStore";
+// import QuizModal from "../../components/Quiz/quiz";
 const ChatbotInputField = memo(() => {
   const store = stateStore();
   const {
@@ -27,7 +20,7 @@ const ChatbotInputField = memo(() => {
     allowedWords,
     inputMessage,
     newChat,
-    setSessionID,
+    // setSessionID,
     setNewChat,
     setFetchChat,
     setInputMessage,
@@ -35,20 +28,19 @@ const ChatbotInputField = memo(() => {
     setMessages,
     setThinking,
   } = useChatbotStore();
-  const {showQuiz, setQuiz, setShowQuiz} = quizStore();
+  // const {showQuiz, setQuiz, setShowQuiz} = quizStore();
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const [internet, setInternet] = useState(false);
   const [atDropdown, setAtDropdown] = useState(false);
   const [deleteChat, setDeleteChat] = useState<boolean>(false);
   const [isQuiz, setIsQuiz] = useState<boolean>(false);
   const [selectedIndex, setSelectedIndex] = useState<number>(0);
-  const path = usePathname();
-  const route = useRouter();
   // ------------------------
   // Focus the input field when the screen is first loaded
   // ------------------------
 
   useEffect(() => {
+    setThinking(false);
     textareaRef.current?.focus();
   }, []);
 
@@ -56,11 +48,11 @@ const ChatbotInputField = memo(() => {
   // Focus the input field whenever the chatbot receives a response
   // Commenting to increase the performance
   // ------------------------
-  useEffect(() => {
-    if (!thinking) {
-      textareaRef.current?.focus();
-    }
-  }, [thinking]);
+  // useEffect(() => {
+  //   if (!thinking) {
+  //     textareaRef.current?.focus();
+  //   }
+  // }, [thinking]);
 
   // ------------------------
   // Setting dynamic height for the user input field
@@ -123,7 +115,7 @@ const ChatbotInputField = memo(() => {
 
     try {
       const botResponse = await chatbotChat(newMessage, store);
-
+      console.log(`botResponse: ${JSON.stringify(botResponse)}`);
       // if (
       //   botResponse.category === "quiz" &&
       //   typeof botResponse.content === "object" &&
@@ -133,6 +125,7 @@ const ChatbotInputField = memo(() => {
       //   setShowQuiz(); // Make the quiz visible
       // }
     } catch (error) {
+      console.error(`error: ${error}`);
       setMessages((prevMessages) => [
         ...prevMessages.filter((msg) => msg.content !== "Thinking"),
         {
@@ -150,20 +143,23 @@ const ChatbotInputField = memo(() => {
     }
   };
 
-  const handleInputMessage = useCallback((e: React.ChangeEvent<HTMLTextAreaElement>) => {
-    const value = e.target.value;
-    setInputMessage(value);
-    setSelectedIndex(0);
-    if (e.target.value === "@") {
-      setAtDropdown(true);
-      setIsQuiz(true);
-    }
-    // -----------------------
-    // Count words: Split by spaces and filter out empty entries
-    // -----------------------
-    const wordCount = value.trim().split(/\s+/).filter(Boolean).length;
-    setRemainingWords(allowedWords - wordCount);
-  }, []);
+  const handleInputMessage = useCallback(
+    (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+      const value = e.target.value;
+      setInputMessage(value);
+      setSelectedIndex(0);
+      if (e.target.value === "@") {
+        setAtDropdown(true);
+        setIsQuiz(true);
+      }
+      // -----------------------
+      // Count words: Split by spaces and filter out empty entries
+      // -----------------------
+      const wordCount = value.trim().split(/\s+/).filter(Boolean).length;
+      setRemainingWords(allowedWords - wordCount);
+    },
+    [allowedWords],
+  );
   // -----------------------
   // When the enter is pressed the message will be sent, else the cursor will be moved to the new line
   // -----------------------
@@ -211,6 +207,7 @@ const ChatbotInputField = memo(() => {
         visualizationResponse,
       ]);
     } catch (error) {
+      console.error(`Error visualizing: ${error}`);
       const errorMessage: ChatbotMessageType = oneChabotMessage({
         newChat,
         conversation_id: sessionID,
@@ -359,7 +356,7 @@ const ChatbotInputField = memo(() => {
           }}
         />
       )}
-      {showQuiz && <QuizModal />}
+      {/* {showQuiz && <QuizModal />} */}
       {atDropdown && (
         <DropUp
           dropUpOptions={dropUpOptions}
@@ -371,5 +368,7 @@ const ChatbotInputField = memo(() => {
     </>
   );
 });
+
+ChatbotInputField.displayName = "ChatbotInputField";
 
 export default ChatbotInputField;

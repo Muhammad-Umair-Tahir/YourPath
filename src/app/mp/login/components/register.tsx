@@ -9,7 +9,7 @@ import {Formik, Form, Field, ErrorMessage} from "formik";
 import {Eye, EyeOff, Mail, Lock, User2Icon, LockKeyhole, ChevronLeft} from "lucide-react";
 import stateStore from "@/store/zuStore";
 import {UserRegisterHandler} from "../../mpHandler/regloHandler";
-import GoogleAuth from "../../components/global/GoogleAuth";
+// import GoogleAuth from "../../components/global/GoogleAuth";
 import * as Yup from "yup";
 import Link from "next/link";
 import Image from "next/image";
@@ -93,6 +93,7 @@ const Register = () => {
             country: "",
             city: "",
           }}
+          validationSchema={registerValidation}
           onSubmit={async (values) => {
             setLoading(true);
             try {

@@ -1,10 +1,9 @@
 "use client";
 
-import { useState } from "react";
-import { motion, AnimatePresence, LayoutGroup } from "framer-motion";
-import { cards } from "@/data/constants";
-import { MessageSquare, BarChart2, BookOpen } from "lucide-react";
-import { Button } from "@mui/material";
+import {useState} from "react";
+import {motion, AnimatePresence, LayoutGroup} from "framer-motion";
+import {cards} from "@/data/constants";
+import {MessageSquare, BarChart2, BookOpen} from "lucide-react";
 import Link from "next/link";
 
 const Features = () => {
@@ -15,7 +14,7 @@ const Features = () => {
   const cardIcons = {
     1: <MessageSquare size={80} strokeWidth={1.5} className="text-white/90" />,
     2: <BarChart2 size={80} strokeWidth={1.5} className="text-white/90" />,
-    3: <BookOpen size={80} strokeWidth={1.5} className="text-white/90" />
+    3: <BookOpen size={80} strokeWidth={1.5} className="text-white/90" />,
   };
 
   // Get the currently selected card
@@ -60,7 +59,6 @@ const Features = () => {
   // Get animation properties based on card state
   const getAnimationProps = (cardId: number) => {
     const isSelected = selectedCard === cardId;
-    const wasSelected = previousCard === cardId;
 
     // Base transition properties
     const transition = {
@@ -70,7 +68,7 @@ const Features = () => {
       mass: 1,
       duration: isSelected ? 1.2 : 1.0,
       ease: isSelected ? "easeOut" : "easeInOut",
-      layout: true
+      layout: true,
     };
 
     // Animation properties
@@ -82,7 +80,7 @@ const Features = () => {
     };
 
     // Mobile vs desktop sizing
-    if (typeof window !== 'undefined' && window.matchMedia('(min-width: 768px)').matches) {
+    if (typeof window !== "undefined" && window.matchMedia("(min-width: 768px)").matches) {
       if (isSelected) {
         // Selected card expands to fill its grid area
         // @ts-ignore
@@ -98,7 +96,7 @@ const Features = () => {
       }
     }
 
-    return { transition, animate };
+    return {transition, animate};
   };
 
   return (
@@ -110,7 +108,7 @@ const Features = () => {
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 md:grid-rows-2 gap-4 h-auto">
               <AnimatePresence mode="popLayout">
                 {cards.map((card) => {
-                  const { transition, animate } = getAnimationProps(card.id);
+                  const {transition, animate} = getAnimationProps(card.id);
                   return (
                     <motion.div
                       key={card.id}
@@ -118,24 +116,21 @@ const Features = () => {
                       layoutId={`card-${card.id}`}
                       transition={transition}
                       onClick={() => handleCardSelect(card.id)}
-                      initial={{ opacity: 0.9, scale: 0.95 }}
+                      initial={{opacity: 0.9, scale: 0.95}}
                       animate={animate}
                       exit={{
                         scale: 0.95,
                         opacity: 0.8,
-                        transition: { duration: 0.5 }
+                        transition: {duration: 0.5},
                       }}
                       whileHover={{
                         scale: 1.02,
                         boxShadow: "0px 5px 15px rgba(0, 0, 0, 0.08)",
-                        transition: { duration: 0.2 }
+                        transition: {duration: 0.2},
                       }}
-                      whileTap={{ scale: 0.98 }}
+                      whileTap={{scale: 0.98}}
                     >
-                      <motion.div
-                        className="p-6 h-full flex flex-col"
-                        layout
-                      >
+                      <motion.div className="p-6 h-full flex flex-col" layout>
                         <motion.h3
                           layout="position"
                           className={`text-xl font-bold mb-2 ${card.id === selectedCard ? "text-white" : "text-dark-logo-primary"}`}
@@ -154,17 +149,17 @@ const Features = () => {
                           {card.id === selectedCard && (
                             <motion.div
                               className="mt-4 overflow-hidden"
-                              initial={{ opacity: 0, height: 0 }}
-                              animate={{ opacity: 1, height: "auto" }}
-                              exit={{ opacity: 0, height: 0 }}
-                              transition={{ duration: 0.3, delay: 0.1 }}
+                              initial={{opacity: 0, height: 0}}
+                              animate={{opacity: 1, height: "auto"}}
+                              exit={{opacity: 0, height: 0}}
+                              transition={{duration: 0.3, delay: 0.1}}
                             >
                               <div className="flex flex-col items-center mt-6 mb-2">
                                 <motion.div
                                   className="flex justify-center items-center mb-6"
-                                  initial={{ scale: 0.8, opacity: 0 }}
-                                  animate={{ scale: 1, opacity: 1 }}
-                                  transition={{ delay: 0.2, duration: 0.4 }}
+                                  initial={{scale: 0.8, opacity: 0}}
+                                  animate={{scale: 1, opacity: 1}}
+                                  transition={{delay: 0.2, duration: 0.4}}
                                 >
                                   {cardIcons[card.id as keyof typeof cardIcons]}
                                 </motion.div>
@@ -186,23 +181,19 @@ const Features = () => {
             <motion.div
               className="text hidden md:grid text-left mx-auto"
               key={`text-section-${selectedCard}`}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -20 }}
-              transition={{ duration: 0.5 }}
+              initial={{opacity: 0, y: 20}}
+              animate={{opacity: 1, y: 0}}
+              exit={{opacity: 0, y: -20}}
+              transition={{duration: 0.5}}
             >
               <div className="title mb-4">
-                <h1 className="text-3xl font-medium text-black">
-                  {selectedCardData.title}
-                </h1>
+                <h1 className="text-3xl font-medium text-black">{selectedCardData.title}</h1>
               </div>
               <div className="desc">
                 <p className="text-neutral-900 text-xl">{selectedCardData.description}</p>
               </div>
-              <Link href={'/mp'}>
-                <button
-                  className="mt-5 bg-logo-primary text-white text-lg w-fit px-5 py-2 rounded-full"
-                >
+              <Link href={"/mp"}>
+                <button className="mt-5 bg-logo-primary text-white text-lg w-fit px-5 py-2 rounded-full">
                   Check it out
                 </button>
               </Link>

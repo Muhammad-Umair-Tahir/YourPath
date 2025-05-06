@@ -76,7 +76,7 @@ export const fetchFriends = async () => {
         Authorization: `Bearer ${Cookies.get("serviceToken")}`,
       },
     });
-    
+
     return res.data;
   } catch (error: any) {
     console.error("Error fetching users:", error?.response?.data?.error || error.message);
@@ -129,7 +129,7 @@ export const sendFriendRequest = async (userId: string): Promise<boolean> => {
 // -----------------------
 export const acceptFriendRequest = async (requestId: string, router: any) => {
   try {
-    const res = await axios.post(
+    await axios.post(
       "https://campuscompanionserver.fly.dev/v1/friends/accept",
       {
         requestId,
@@ -166,7 +166,7 @@ export const acceptFriendRequest = async (requestId: string, router: any) => {
 // -----------------------
 export const rejectFriendRequest = async (requestId: string) => {
   try {
-    const res = await axios.post(
+    await axios.post(
       "https://campuscompanionserver.fly.dev/v1/friends/reject",
       {
         requestId,
@@ -198,18 +198,15 @@ export const rejectFriendRequest = async (requestId: string) => {
 };
 
 // -----------------------
- // Unfriending a friend
- // -----------------------
+// Unfriending a friend
+// -----------------------
 export const removeFriend = async (friendId: string | undefined) => {
   try {
-    const res = await axios.delete(
-      `https://campuscompanionserver.fly.dev/v1/friends/remove/${friendId}`,
-      {
-        headers: {
-          Authorization: `Bearer ${Cookies.get("serviceToken")}`,
-        },
+    await axios.delete(`https://campuscompanionserver.fly.dev/v1/friends/remove/${friendId}`, {
+      headers: {
+        Authorization: `Bearer ${Cookies.get("serviceToken")}`,
       },
-    );
+    });
     toast.success("User unfriend successfully!", {
       duration: 3000,
       position: "bottom-right",
