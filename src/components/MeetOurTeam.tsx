@@ -50,7 +50,7 @@ const Team = () => {
       </Box>
       {/* Grid container with motion.div */}
       <motion.div
-        className="grid xl:grid-cols-4 lg:grid-cols-3 md:grid-cols-2 grid-cols-1 md:gap-y-20 xl:gap-x-16 lg:gap-x-16 md:gap-x-10 gap-y-12 md:mt-20 mt-10 place-items-center"
+        className="z-0 grid xl:grid-cols-4 lg:grid-cols-3 md:grid-cols-2 grid-cols-1 md:gap-y-20 xl:gap-x-16 lg:gap-x-16 md:gap-x-10 gap-y-12 md:mt-20 mt-10 place-items-center"
         variants={containerVariants}
         initial="hidden"
         animate="show"
