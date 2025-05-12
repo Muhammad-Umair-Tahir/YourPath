@@ -26,7 +26,7 @@ export default function Navbar() {
           ))}
         </div>
         <div className="try hidden md:flex gap-[11px]">
-          <Button title={"Try MyPath"} place={"Navbar"} />
+          <Button title={"Get Started"} place={"Navbar"} />
         </div>
 
         {/* Mobile Navigation */}

@@ -44,8 +44,11 @@ const Features = () => {
                 onClick={() => (window.location.href = "/mp")}
                 className="relative z-10 overflow-hidden rounded-full border border-[#1D68FF] bg-white px-6 py-2 text-base md:text-lg font-semibold text-[#1D68FF] transition-colors duration-300 group-hover:text-white"
               >
-                <span className="absolute inset-0 z-0 w-0 bg-[#1D68FF] transition-all duration-300 ease-out group-hover:w-full rounded-full"></span>
-                <span className="relative z-10">Check it out</span>
+                <span className="absolute inset-0 z-0 w-0 transition-all duration-300 ease-out group-hover:w-full rounded-full"
+                style={{
+                   background: "linear-gradient(180deg, #113E99, #1D68FF)"
+                }}></span>
+                <span className="relative z-10">Get Started</span>
               </button>
             </Link>
           </div>

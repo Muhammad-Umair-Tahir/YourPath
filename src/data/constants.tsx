@@ -39,7 +39,7 @@ export const NavItems = [
   },
   {
     label: "Pricing",
-    href: "/redirect",
+    href: "/pricing",
   },
   {
     label: "Blogs",
@@ -209,21 +209,21 @@ export const AboutContent = {
   // buttonText: "Learn More",
 };
 
-export const OurTeam = {
-  title: "Our Core Team",
-  subTitle:
-    "At our core, there is no Iron Man's nuclear reactor. These are the developers & designers whose hard work of day & night drives this AI Vision.",
-  team: [
-    {role: "Founder", img: "/Team/founder.webp", name: "Noor Ul Hassan"},
-    {role: "Co-founder", img: "/Team/cofounder.webp", name: "Athar Naveed"},
-    {role: "Gen AI Developer", img: "/Team/genai.webp", name: "Fahad Rashid"},
-    {role: "Backend Developer", img: "/Team/backend.webp", name: "Khawaja M. Bilal"},
-    {role: "Frontend Developer", img: "/Team/frontend.webp", name: "Hurr Ali"},
-    {role: "Quality Assurance", img: "/Team/tester.webp", name: "M. Umair Tahir"},
-    {role: "Graphic Designer", img: "/Team/uiux.webp", name: "Mohib Atif"},
-    {role: "Social Media Manager", img: "/Team/ladies.webp", name: "Zunaira Maalik"},
-  ],
-};
+// export const OurTeam = {
+//   title: "Our Core Team",
+//   subTitle:
+//     "At our core, there is no Iron Man's nuclear reactor. These are the developers & designers whose hard work of day & night drives this AI Vision.",
+//   team: [
+//     {role: "Founder", img: "/Team/founder.webp", name: "Noor Ul Hassan",linkedin:"wwww.google.com"},
+//     {role: "Co-founder", img: "/Team/cofounder.webp", name: "Athar Naveed",linkedin:"wwww.google.com"},
+//     {role: "Gen AI Developer", img: "/Team/genai.webp", name: "Fahad Rashid",linkedin:"wwww.google.com"},
+//     {role: "Backend Developer", img: "/Team/backend.webp", name: "Khawaja M. Bilal",linkedin:"wwww.google.com"},
+//     {role: "Frontend Developer", img: "/Team/frontend.webp", name: "Hurr Ali",linkedin:"wwww.google.com"},
+//     {role: "Quality Assurance", img: "/Team/tester.webp", name: "M. Umair Tahir",linkedin:"wwww.google.com"},
+//     {role: "Graphic Designer", img: "/Team/uiux.webp", name: "Mohib Atif",linkedin:"wwww.google.com"},
+//     {role: "Social Media Manager", img: "/Team/ladies.webp", name: "Zunaira Maalik",linkedin:"wwww.google.com"},
+//   ],
+// };
 
 export const quickLinks = [
   {
@@ -244,13 +244,13 @@ export const pricingPlans = [
   {
     title: "Free",
     price: "Rs. 0",
-    features: ["ChatBot (30 requests/day)", "Student Matching Platform"],
+    features: ["ChatBot (30 requests/day)", "Student Matching Platform" ,"Flexible Trial"],
     buttonText: "Get Started",
   },
   {
     title: "Pro",
     price: "Rs. 1000",
-    features: ["Full access", "All the Features"],
+    features: ["Full access", "All the Features", "Flexible Trial"],
     buttonText: "Upgrade to Pro",
     highlighted: true,
     recommended: true,
@@ -258,8 +258,9 @@ export const pricingPlans = [
   {
     title: "Basic",
     price: "Rs. 600",
-    features: ["Customize your Plan", "Chatbot + Blog"],
+    features: ["Customize your Plan", "Chatbot + Blog" ,"Flexible Trial"],
     buttonText: "Choose Basic",
+    
   },
 ];
 export const BannerContent = [

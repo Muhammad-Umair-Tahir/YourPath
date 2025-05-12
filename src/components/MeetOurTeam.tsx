@@ -35,7 +35,7 @@ const Team = () => {
   const memoizedTeamData = useMemo(() => teamData, []);
 
   return (
-    <div className="md:p-20 p-5 mt-10  flex flex-col gap-1">
+    <div className="md:p-10 p-5 mt-10  flex flex-col gap-1">
       {/* Title and Subtitle */}
       <Box>
         <Box sx={styles.Title} className="font-promixa">
