@@ -66,7 +66,6 @@ const Team = () => {
 };
 
 export default Team;
-
 const styles = {
   container: {
     marginTop: 0,
@@ -81,7 +80,7 @@ const styles = {
     textTransform: "uppercase",
     lineHeight: "20px",
     fontFamily: "var(--font-promixa)",
-    textAlign: "left",
+    textAlign: "center",  // ← changed from 'left' to 'center'
   },
   mainHeading: {
     fontSize: "48px",
@@ -90,13 +89,13 @@ const styles = {
     letterSpacing: "-1px",
     lineHeight: "58px",
     mt: 3,
-    textAlign: "left",
+    textAlign: "center",  // ← changed from 'left' to 'center'
   },
   subTitle: {
     fontSize: "20px",
     fontWeight: 300,
     color: "gray",
-    textAlign: "left",
+    textAlign: "center",  // ← changed from 'left' to 'center'
     fontFamily: "var(--font-promixa)",
     mt: 2,
   },
