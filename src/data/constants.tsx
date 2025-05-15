@@ -41,10 +41,10 @@ export const NavItems = [
     label: "Pricing",
     href: "/pricing",
   },
-  {
-    label: "Blogs",
-    href: "/redirect",
-  },
+  // {
+  //   label: "Blogs",
+  //   href: "/redirect",
+  // },
   {
     label: "Meet Our Team",
     href: "/team",
