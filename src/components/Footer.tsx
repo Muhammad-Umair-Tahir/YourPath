@@ -12,12 +12,16 @@ export default function Footer() {
 
   if (path.includes("mp")) return null
 
+  const showSocialCard = path !== "/pricing"
+
   return (
-    <footer className="bg-gradient-to-t from-dark-logo-primary-gradient to-dark-logo-primary md:mx-7 rounded-md text-white mt-16 md:mb-5 mb-0">
-      <div className="relative bottom-20">
-        <SocialCard />
-      </div>
-      <div className="mx-auto px-7">
+    <footer className="bg-gradient-to-t from-dark-logo-primary-gradient to-dark-logo-primary md:mx-7  text-white md:mb-5 mb-0">
+      {showSocialCard && (
+        <div className="relative bottom-20">
+          <SocialCard />
+        </div>
+      )}
+      <div className="mx-0 px-7">
         <div className="flex md:flex-row flex-col gap-20">
           <Image src={logoWhite} alt="MyPath AI" className="mr-2 md:size-1/4 size-1/3 bottom-0 relative" />
           <div className="flex flex-col w-full">
@@ -27,13 +31,11 @@ export default function Footer() {
                 <nav>
                   <ul className="space-y-2">
                     {quickLinks.map((link, index) => (
-
                       <li key={index}>
                         <Link href={link.href} className="text-md font-light text-white hover:underline">
                           {link.title}
                         </Link>
                       </li>
-
                     ))}
                   </ul>
                 </nav>
@@ -50,7 +52,6 @@ export default function Footer() {
               &copy; {new Date().getFullYear()} MyPath AI. All rights reserved.
             </div>
           </div>
-
         </div>
 
         <div className="mt-8 pt-8 border-t border-gray-800 text-center text-sm text-gray-400">
@@ -60,4 +61,3 @@ export default function Footer() {
     </footer>
   )
 }
-

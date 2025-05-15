@@ -209,6 +209,46 @@ export const AboutContent = {
   // buttonText: "Learn More",
 };
 
+export const benchmarkContent = {
+  // featureTitle: "Benchmark",
+  mainHeading: "Compare with Other AI Tools",
+  subHeading: "See how we stack up again popular AI assistants in the markets.",
+  items: [
+    {
+      agent: "myPath",
+      pricing: "$5/month",
+      speed: "Fast",
+      accuracy: "High",
+      support: "24/7",
+      bestFor: "Students & Developers",
+    },
+    {
+      agent: "GPT-4",
+      pricing: "$20/month",
+      speed: "Fast",
+      accuracy: "Very High",
+      support: "Limited",
+      bestFor: "Advanced Users",
+    },
+    {
+      agent: "Claude 3",
+      pricing: "Free/Paid",
+      speed: "Moderate",
+      accuracy: "High",
+      support: "Basic",
+      bestFor: "Writers",
+    },
+    {
+      agent: "Gemini",
+      pricing: "Free",
+      speed: "High",
+      accuracy: "Premium",
+      support: "Google Help",
+      bestFor: "General Use",
+    },
+  ],
+};
+
 // export const OurTeam = {
 //   title: "Our Core Team",
 //   subTitle:
@@ -244,7 +284,7 @@ export const pricingPlans = [
   {
     title: "Free",
     price: "Rs. 0",
-    features: ["ChatBot (30 requests/day)", "Student Matching Platform" ,"Flexible Trial"],
+    features: ["ChatBot (30 requests/day)", "Student Matching Platform", "Flexible Trial"],
     buttonText: "Get Started",
   },
   {
@@ -258,9 +298,8 @@ export const pricingPlans = [
   {
     title: "Basic",
     price: "Rs. 600",
-    features: ["Customize your Plan", "Chatbot + Blog" ,"Flexible Trial"],
+    features: ["Customize your Plan", "Chatbot + Blog", "Flexible Trial"],
     buttonText: "Choose Basic",
-    
   },
 ];
 export const BannerContent = [

@@ -6,7 +6,7 @@ import Plans from "./Plans";
 export default function PricingTables() {
   return (
     <>
-      <section className="my-5 z-0">
+      <section className="my-0 z-0">
         <div className="heading my-6 text-center">
           <h1
             className="h1 text-4xl text-black dark:text-dark"

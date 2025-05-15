@@ -3,14 +3,14 @@ import {pricingPlans} from "@/data/constants";
 
 const Plans = () => {
   return (
-    <div className="relative z-0">
+    <div className="relative z-0 pb-20 md:mx-7">
       {/* Background Split (goes below cards) */}
       <div className="absolute top-0 left-0 w-full h-[60%] bg-white z-0"></div>
       <div
-        className="absolute bottom-0 left-0 w-full h-[60%] z-0"
-        style={{
-          background: "linear-gradient(180deg, #1D68FF, #113E99)",
-        }}
+        className="absolute bottom-0 left-0 w-full h-[60%] z-0 bg-gradient-to-t from-dark-logo-primary to-dark-logo-primary-gradient "
+        // style={{
+        //   background: "linear-gradient(180deg, #1D68FF, #113E99)",
+        // }}
       ></div>
 
       <div className="relative grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 px-0 md:px-10 xl:px-[11rem] py-11 z-10">
