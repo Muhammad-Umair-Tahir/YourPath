@@ -25,28 +25,26 @@ const Login = () => {
   const setReglo = stateStore((state) => state.setReglo);
   const route = useRouter();
   return (
-    <div className="flex flex-row-reverse gap-10 lg:gap-2 mx-2 lg:mx-0 h-screen items-center justify-between">
+    <div className="flex  gap-10 lg:gap-2 mx-2 lg:mx-0 h-screen items-center justify-between bg-white text-black">
       <div className="img hidden lg:flex">
-        <div className="box w-[51vw] h-screen bg-gradient-to-b from-dark-logo-primary-gradient to-dark-logo-primary">
-          <Image
-            src={"/assets/images/auth/login.jpeg"}
-            alt="login"
-            width={500}
-            height={500}
-            className="w-full h-full"
-          />
+        <div className="box w-[51vw] h-screen flex items-center justify-center">
+          <div className="relative w-[70%] h-[70%]">
+            <Image
+              src={"/assets/images/auth/login.png"}
+              alt="login"
+              fill
+              className="object-contain"
+            />
+          </div>
         </div>
       </div>
-      <div className="login-form mx-auto lg:mx-5 xl:mx-auto">
+      <div className="login-form w-full max-w-[500px] lg:max-w-[600px] xl:max-w-[700px] mx-auto lg:mx-5 xl:mx-auto">
         <div className="details my-4">
-          <Link
-            href={"/"}
-            className="my-2 text-dark-logo-primary flex items-center hover:underline"
-          >
+          <Link href={"/"} className="my-2 text-[#1D68FF] flex items-center hover:underline">
             <ChevronLeft /> &nbsp;Go to Home
           </Link>
-          <h1 className="text-3xl font-bold text-dark-logo-primary">Welcome back!</h1>
-          <p className="text-sm text-dark-custom-dark-blue dark:text-light-light-white">
+          <h1 className="text-3xl font-bold text-[#1D68FF] text-[40px] my-2" >Welcome back!</h1>
+          <p className="text-sm text-dark-custom-dark-blue dark:text-[#1D68FF]">
             Glad to have you back. Please login to continue your learning path!
           </p>
         </div>
@@ -88,7 +86,7 @@ const Login = () => {
                   className="reglo-input-field"
                   required
                 />
-                <Mail className="absolute left-3 top-2.5 h-5 w-5 text-dark-custom-blue dark:text-light-light-white" />
+                <Mail className="absolute left-3 top-2.5 h-5 w-5 text-dark-custom-blue dark:text-[#1D68FF]" />
               </div>
 
               <div className="relative">
@@ -99,7 +97,7 @@ const Login = () => {
                   className="reglo-input-field"
                   required
                 />
-                <Lock className="absolute left-3 top-2.5 h-5 w-5 text-dark-custom-blue dark:text-light-light-white" />
+                <Lock className="absolute left-3 top-2.5 h-5 w-5 text-dark-custom-blue dark:text-[#1D68FF]" />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
@@ -115,12 +113,12 @@ const Login = () => {
 
               <div className="flex items-center justify-end">
                 {/* <label className="flex items-center">
-                <Field type="checkbox" name="rememberMe" className="mr-2" />
-                <span className="text-sm text-gray-600">Keep me sign in</span>
-              </label> */}
+                  <Field type="checkbox" name="rememberMe" className="mr-2" />
+                  <span className="text-sm text-gray-600">Keep me sign in</span>
+                </label> */}
                 <Link
                   href="/mp/login/forgot_password"
-                  className="text-sm text-dark-logo-primary hover:underline"
+                  className="text-sm text-[#1D68FF] hover:underline"
                 >
                   Forgot Password?
                 </Link>
@@ -144,11 +142,11 @@ const Login = () => {
           </div>
         )}
 
-        <p className="text-center text-sm mt-4 text-dark-custom-dark-blue dark:text-light-light-white lg:mt-5">
+        <p className="text-center text-sm mt-4 text-dark-custom-dark-blue dark:text-[#1D68FF] lg:mt-5">
           Don't have an account?{" "}
           <button
             onClick={setReglo}
-            className="text-dark-custom-dark-blue dark:text-light-light-white font-semibold hover:underline"
+            className="text-dark-custom-dark-blue dark:text-[#1D68FF] font-semibold hover:underline"
           >
             Register
           </button>
