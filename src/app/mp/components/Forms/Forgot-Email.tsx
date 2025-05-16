@@ -65,7 +65,7 @@ const ForgotEmail = ({
             {({isSubmitting, errors, touched}) => (
               <Form className="space-y-6">
                 <div className="space-y-2">
-                  <label htmlFor="email" className="text-sm font-medium text-gray-700">
+                  <label htmlFor="email" className="text-sm font-medium text-[#1D68FF]">
                     Email Address
                   </label>
                   <div className="relative">
