@@ -14,7 +14,7 @@ export default function Home() {
       <Features />
       {/* <About /> */}
       <Benchmark />
-      <FounderMessage />
+      {/* <FounderMessage /> */}
       {/* <MeetOurTeam /> */}
     </>
   );

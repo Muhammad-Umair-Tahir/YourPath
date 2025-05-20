@@ -72,7 +72,7 @@ const ForgotPassword = () => {
         {!isSubmitted ? (
           <ForgotEmail setIsSubmitted={setIsSubmitted} setSubmittedEmail={setSubmittedEmail} />
         ) : (
-          <div className="bg-white rounded-2xl shadow-xl overflow-hidden transform transition-all animate-fade-in-up p-8 text-center">
+          <div className="bg-white rounded-2xl  border-2 border-[#1D68FF] shadow-xl overflow-hidden transform transition-all animate-fade-in-up p-8 text-center">
             <div className="flex items-center justify-center w-16 h-16 bg-green-100 rounded-full mb-6 mx-auto">
               <CheckCircle className="h-8 w-8 text-green-600" />
             </div>
@@ -80,12 +80,12 @@ const ForgotPassword = () => {
             <p className="text-gray-600 mb-6">
               We've sent a password reset link to
               <br />
-              <span className="font-medium text-gray-900">{submittedEmail}</span>
+              <span className="font-medium text-[#1D68FF]">{submittedEmail}</span>
             </p>
             <div className="space-y-4">
               <button
                 onClick={() => setIsSubmitted(false)}
-                className="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-3 px-4 rounded-lg transition-colors"
+                className="w-full bg-[#1D68FF] hover:bg-blue-700 text-white font-medium py-3 px-4 rounded-lg transition-colors"
               >
                 Back to reset password
               </button>

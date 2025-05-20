@@ -3,7 +3,7 @@ import React from 'react';
 
 export default function Benchmark() {
   return (
-    <section id="benchmark" className="pt-16">
+    <section id="benchmark" className="pt-16 pb-[7rem]">
       <div className="container mx-auto px-4 text-center">
         <h2 className="text-blue-600 text-sm font-semibold tracking-wide uppercase mb-2 ">
           {/* {benchmarkContent.featureTitle} */}

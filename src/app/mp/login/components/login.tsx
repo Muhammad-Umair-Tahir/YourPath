@@ -14,7 +14,7 @@ import Link from "next/link";
 import Image from "next/image";
 // ----------------------------
 // Login code starts here
-// ----------------------------
+// ----------------------------   
 const Login = () => {
   // ----------------------------
   // Setting vars
