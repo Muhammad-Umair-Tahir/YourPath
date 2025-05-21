@@ -1,10 +1,11 @@
 "use client";
-import {useEffect, useState} from "react";
-import {CheckCircle} from "lucide-react";
+import { useEffect, useState } from "react";
+import { CheckCircle, ChevronLeft } from "lucide-react";
 import ForgotEmail from "./Forgot-Email";
 import Link from "next/link";
+import Image from "next/image";
 import stateStore from "@/store/zuStore";
-import {forgotPasswordEmail} from "../../mpHandler/forgotPasswordHandler";
+import { forgotPasswordEmail } from "../../mpHandler/forgotPasswordHandler";
 import toast from "react-hot-toast";
 
 const ForgotPassword = () => {
@@ -12,10 +13,8 @@ const ForgotPassword = () => {
   const [submittedEmail, setSubmittedEmail] = useState("");
   const [timer, setTimer] = useState<number>(0);
   const [resend, setResend] = useState<boolean>(false);
-  const {email} = stateStore();
-  // ----------------------------
-  // Clock timer to put lock on the chat
-  // ----------------------------
+  const { email } = stateStore();
+
   useEffect(() => {
     const countdown = () => {
       if (timer < 30 && resend) {
@@ -28,6 +27,7 @@ const ForgotPassword = () => {
     const interval = setInterval(countdown, 1000);
     return () => clearInterval(interval);
   });
+
   const handleResend = async () => {
     try {
       setResend(true);
@@ -43,9 +43,32 @@ const ForgotPassword = () => {
       });
     }
   };
+
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-gray-50 to-gray-100 p-4 sm:p-6 md:p-8">
-      <div className="w-full max-w-md">
+    <div className="flex gap-10 lg:gap-2 mx-2 lg:mx-0 h-screen items-center justify-between bg-white text-black">
+      {/* Left Image side */}
+      <div className="img hidden lg:flex">
+        <div className="box w-[51vw] h-screen flex items-center justify-center">
+          <div className="relative w-[70%] h-[70%]">
+            <Image
+              src={"/assets/images/auth/login.png"}
+              alt="Forgot Password"
+              fill
+              className="object-contain"
+            />
+          </div>
+        </div>
+      </div>
+
+      {/* Right Form side */}
+      <div className="login-form w-full max-w-[500px] lg:max-w-[600px] xl:max-w-[700px] mx-auto lg:mx-5 xl:mx-auto">
+        <div className="details my-4">
+         <Link href={"/"} className="my-2 text-[#1D68FF] flex items-center hover:underline">
+            <ChevronLeft /> &nbsp;Go to Home
+          </Link>
+        </div>
+
+        {/* Form or Submitted state */}
         {!isSubmitted ? (
           <ForgotEmail setIsSubmitted={setIsSubmitted} setSubmittedEmail={setSubmittedEmail} />
         ) : (
@@ -85,11 +108,11 @@ const ForgotPassword = () => {
           </div>
         )}
 
-        <p className="text-center text-gray-500 text-sm mt-8">
+        <p className="text-center text-sm mt-8 text-dark-custom-dark-blue dark:text-[#1D68FF]">
           Need help?{" "}
           <Link
             href="mailto:info2mypath@gmail.com"
-            className="text-blue-600 hover:text-blue-800 font-medium"
+            className="text-[#1D68FF] hover:text-blue-800 font-medium"
           >
             Contact Support
           </Link>

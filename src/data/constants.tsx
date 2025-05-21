@@ -39,15 +39,15 @@ export const NavItems = [
   },
   {
     label: "Pricing",
-    href: "/redirect",
+    href: "/pricing",
   },
-  {
-    label: "Blogs",
-    href: "/redirect",
-  },
+  // {
+  //   label: "Blogs",
+  //   href: "/redirect",
+  // },
   {
     label: "Meet Our Team",
-    href: "/#team",
+    href: "/team",
   },
 ];
 
@@ -202,28 +202,67 @@ export const featureContent = {
 };
 
 export const AboutContent = {
-  featureTitle: "About",
-  mainHeading: "From Classroom to Career, MyPath is Your Guide",
+  featureTitle: "About Us",
+  mainHeading: "We are building AI powered learning platform to learn.",
   subHeading:
-    "MyPath is the world's first AI-powered unified, personalized learning platform made for students to learn, connect, and grow. Whether you want to study smarter, make friends, build a resume, find jobs, or discover local events, MyPath has it all in one place.",
-  // buttonText: "Learn More",
+    "MyPath is the world’s first AI powered unified, personalized learning platform made fro students to learn, connect, and grow. Whether you want to study smarter, make friends, build a resume, find jobs, or discover local events,MyPath has it all in one place",
 };
 
-export const OurTeam = {
-  title: "Our Core Team",
-  subTitle:
-    "At our core, there is no Iron Man's nuclear reactor. These are the developers & designers whose hard work of day & night drives this AI Vision.",
-  team: [
-    {role: "Founder", img: "/Team/founder.webp", name: "Noor Ul Hassan"},
-    {role: "Co-founder", img: "/Team/cofounder.webp", name: "Athar Naveed"},
-    {role: "Gen AI Developer", img: "/Team/genai.webp", name: "Fahad Rashid"},
-    {role: "Backend Developer", img: "/Team/backend.webp", name: "Khawaja M. Bilal"},
-    {role: "Frontend Developer", img: "/Team/frontend.webp", name: "Hurr Ali"},
-    {role: "Quality Assurance", img: "/Team/tester.webp", name: "M. Umair Tahir"},
-    {role: "Graphic Designer", img: "/Team/uiux.webp", name: "Mohib Atif"},
-    {role: "Social Media Manager", img: "/Team/ladies.webp", name: "Zunaira Maalik"},
+export const benchmarkContent = {
+  // featureTitle: "Benchmark",
+  mainHeading: "Compare with Other AI Tools",
+  subHeading: "See how we stack up again popular AI assistants in the markets.",
+  items: [
+    {
+      agent: "myPath",
+      pricing: "$5/month",
+      speed: "Fast",
+      accuracy: "High",
+      support: "24/7",
+      bestFor: "Students & Developers",
+    },
+    {
+      agent: "GPT-4",
+      pricing: "$20/month",
+      speed: "Fast",
+      accuracy: "Very High",
+      support: "Limited",
+      bestFor: "Advanced Users",
+    },
+    {
+      agent: "Claude 3",
+      pricing: "Free/Paid",
+      speed: "Moderate",
+      accuracy: "High",
+      support: "Basic",
+      bestFor: "Writers",
+    },
+    {
+      agent: "Gemini",
+      pricing: "Free",
+      speed: "High",
+      accuracy: "Premium",
+      support: "Google Help",
+      bestFor: "General Use",
+    },
   ],
 };
+
+// export const OurTeam = {
+//   title: "Our Core Team",
+//   subTitle:
+//     "At our core, there is no Iron Man's nuclear reactor. These are the developers & designers whose hard work of day & night drives this AI Vision.",
+//   team: [
+//     {role: "Founder", img: "/Team/founder.webp", name: "Noor Ul Hassan",linkedin:"wwww.google.com"},
+//     {role: "Co-founder", img: "/Team/cofounder.webp", name: "Athar Naveed",linkedin:"wwww.google.com"},
+//     {role: "Gen AI Developer", img: "/Team/genai.webp", name: "Fahad Rashid",linkedin:"wwww.google.com"},
+//     {role: "Backend Developer", img: "/Team/backend.webp", name: "Khawaja M. Bilal",linkedin:"wwww.google.com"},
+//     {role: "Frontend Developer", img: "/Team/frontend.webp", name: "Hurr Ali",linkedin:"wwww.google.com"},
+//     {role: "Quality Assurance", img: "/Team/tester.webp", name: "M. Umair Tahir",linkedin:"wwww.google.com"},
+//     {role: "Graphic Designer", img: "/Team/uiux.webp", name: "Mohib Atif",linkedin:"wwww.google.com"},
+//     {role: "Social Media Manager", img: "/Team/ladies.webp", name: "Zunaira Maalik",linkedin:"wwww.google.com"},
+//   ],
+// };
 
 export const quickLinks = [
   {
@@ -244,13 +283,13 @@ export const pricingPlans = [
   {
     title: "Free",
     price: "Rs. 0",
-    features: ["ChatBot (30 requests/day)", "Student Matching Platform"],
+    features: ["ChatBot (30 requests/day)", "Student Matching Platform", "Flexible Trial"],
     buttonText: "Get Started",
   },
   {
     title: "Pro",
     price: "Rs. 1000",
-    features: ["Full access", "All the Features"],
+    features: ["Full access", "All the Features", "Flexible Trial"],
     buttonText: "Upgrade to Pro",
     highlighted: true,
     recommended: true,
@@ -258,7 +297,7 @@ export const pricingPlans = [
   {
     title: "Basic",
     price: "Rs. 600",
-    features: ["Customize your Plan", "Chatbot + Blog"],
+    features: ["Customize your Plan", "Chatbot + Blog", "Flexible Trial"],
     buttonText: "Choose Basic",
   },
 ];

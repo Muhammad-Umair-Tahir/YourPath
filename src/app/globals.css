@@ -15,7 +15,7 @@
   }
 
   body {
-    @apply bg-white/60 font-poppins;
+    @apply font-poppins;
   }
 
   .formik-form input,

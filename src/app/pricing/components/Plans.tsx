@@ -1,60 +1,70 @@
-// -------------------
-// Imports
-// -------------------
+import Link from "next/link";
 import {pricingPlans} from "@/data/constants";
 
-// -------------------
-// Pricing plans
-// -------------------
 const Plans = () => {
   return (
-    <>
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 px-5 my-20">
+    <div className="relative z-0 pb-20 md:mx-7">
+      {/* Background Split (goes below cards) */}
+      <div className="absolute top-0 left-0 w-full h-[60%] bg-white z-0"></div>
+      <div
+        className="absolute bottom-0 left-0 w-full h-[60%] z-0 bg-gradient-to-t from-dark-logo-primary to-dark-logo-primary-gradient "
+        // style={{
+        //   background: "linear-gradient(180deg, #1D68FF, #113E99)",
+        // }}
+      ></div>
+
+      <div className="relative grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 px-0 md:px-10 xl:px-[11rem] py-11 z-10">
         {pricingPlans.map((plan, index) => (
           <div
             key={index}
-            className={`pricing-table dark:border dark:border-gray-500 text-center p-8 rounded-lg ${plan.recommended ? "shadow-xl mt-20 md:mt-0" : "shadow-lg"} transition-all duration-300 hover:shadow-xl`}
+            className={`relative mx-auto w-full max-w-md flex flex-col justify-between border bg-white text-center p-8 rounded-2xl h-[510px] transition-all duration-300 ${
+              plan.recommended ? "ring-2 ring-[#1D68FF] scale-105 z-10" : ""
+            }`}
           >
             {plan.recommended && (
-              <div className="absolute top-[920px] md:top-[520px] lg:top-[480px] left-1 md:left-auto sm:left-5 bg-blue-500 text-white font-bold py-3 px-6 rounded-bl-lg rounded-tr-lg">
+              <div
+                className="absolute -top-5 left-1/2 -translate-x-1/2 text-white font-semibold py-1 px-3 rounded-full shadow"
+                style={{
+                  fontSize: "12px",
+                  background: "linear-gradient(180deg, #113E99, #1D68FF)",
+                }}
+              >
                 Bhai ki mano, aur ye subscription lo!
               </div>
             )}
-            <div className="head border-b border-gray-200 pb-12 transition-all duration-500 hover:border-purple-600">
-              <h4 className="title text-xl font-bold mb-5 text-black dark:text-white">
-                {plan.title}
-              </h4>
-            </div>
-            <div className="content">
-              <div className="price relative w-24 h-24 mx-auto -mt-12 rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 shadow-md transition-all duration-500 hover:scale-110">
-                <h1 className="text-white text-2xl font-bold absolute inset-0 flex items-center justify-center">
-                  {plan.price}
-                </h1>
-              </div>
-              <ul className="list-none mb-5 pt-4">
-                {plan.features.map((feature, featureIndex) => (
-                  <li
-                    key={featureIndex}
-                    className={`my-5 text-sm text-gray-600 dark:text-gray-300 text-left`}
-                  >
-                    {feature}
-                  </li>
-                ))}
-              </ul>
-              {/* <div className="sign-up">
-              <Link
-              href="#"
-                className="btn inline-block py-3 px-10 text-sm font-semibold text-white bg-gradient-to-r from-blue-600 to-indigo-600 rounded-full transition-all duration-300 hover:shadow-lg relative overflow-hidden group"
-              >
-              <span className="absolute inset-0 w-full h-full transition-all duration-300 transform scale-0 group-hover:scale-100 group-hover:bg-white rounded-full"></span>
-                <span className="relative group-hover:text-blue-600">Signup Now</span>
-              </Link>
+
+            <h4 className="text-xl font-bold mb-5 text-black">{plan.title}</h4>
+
+            {/* <div className="relative w-24 h-24 mx-auto mb-6 rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 shadow-md flex items-center justify-center">
+              <span className="text-white text-3xl font-bold">{plan.price}</span>
             </div> */}
+            <div className="mb-6 text-3xl font-bold text-black">{plan.price}</div>
+
+            <ul className="list-disc list-inside space-y-6 text-black text-left marker:text-[#1D68FF]">
+              {plan.features.map((feature, featureIndex) => (
+                <li key={featureIndex} className="text-m">
+                  {feature}
+                </li>
+              ))}
+            </ul>
+
+            <div className="mt-8">
+              <button
+                disabled={!plan.recommended}
+                className={`w-full py-3 rounded-full text-sm font-semibold border border-transparent transition-all duration-300 ${
+                  plan.recommended
+                    ? "bg-gradient-to-r from-blue-600 to-indigo-600 text-white hover:bg-white hover:text-[#1D68FF] hover:border-[#1D68FF]"
+                    : "bg-gray-100 text-gray-400 cursor-not-allowed"
+                }`}
+              >
+                Create account
+              </button>
             </div>
           </div>
         ))}
       </div>
-    </>
+    </div>
   );
 };
+
 export default Plans;

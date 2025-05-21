@@ -1,6 +1,6 @@
 "use client";
 import {ErrorMessage, Field, Form, Formik} from "formik";
-import {AlertCircle, ArrowRight, Mail} from "lucide-react";
+import {AlertCircle, ArrowRight, LockKeyhole,Mail} from "lucide-react";
 import Link from "next/link";
 import * as Yup from "yup";
 import {forgotPasswordEmail} from "../../mpHandler/forgotPasswordHandler";
@@ -16,6 +16,7 @@ const ForgotPasswordSchema = Yup.object().shape({
 const ForgotEmail = ({
   setIsSubmitted,
   setSubmittedEmail,
+  
 }: {
   setIsSubmitted: (value: boolean) => void;
   setSubmittedEmail: (email: string) => void;
@@ -46,11 +47,11 @@ const ForgotEmail = ({
 
   return (
     <>
-      <div className="bg-white rounded-2xl shadow-xl overflow-hidden transform transition-all">
+      <div className="bg-white rounded-2xl shadow-xl overflow-hidden transform transition-all border-2 border-[#1D68FF] w-full">
         {/* Header */}
-        <div className="bg-gradient-to-r from-blue-500 to-blue-600 px-8 py-6 text-white">
-          <div className="flex items-center justify-center w-12 h-12 bg-white/20 rounded-full mb-4 mx-auto backdrop-blur-sm">
-            <Mail className="h-6 w-6 text-white" />
+        <div className="0 px-8 py-6 text-[#1D68FF]">
+          <div className="flex items-center justify-center w-12 h-12 bg-white/20 rounded-full mb-4 mx-auto backdrop-blur-sm border-2 border-[#1D68FF]">
+            <LockKeyhole className="h-6 w-6 text-[#1D68FF]" />
           </div>
           <h1 className="text-2xl font-bold text-center">Forgot Password?</h1>
           <p className="text-blue-100 mt-2 text-center">
@@ -68,7 +69,7 @@ const ForgotEmail = ({
             {({isSubmitting, errors, touched}) => (
               <Form className="space-y-6">
                 <div className="space-y-2">
-                  <label htmlFor="email" className="text-sm font-medium text-gray-700">
+                  <label htmlFor="email" className="text-sm font-medium text-[#1D68FF]">
                     Email Address
                   </label>
                   <div className="relative">

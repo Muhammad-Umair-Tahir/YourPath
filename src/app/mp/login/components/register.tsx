@@ -18,7 +18,6 @@ import {
 } from "lucide-react";
 import stateStore from "@/store/zuStore";
 import {UserRegisterHandler} from "../../mpHandler/regloHandler";
-// import GoogleAuth from "../../components/global/GoogleAuth";
 import * as Yup from "yup";
 import Link from "next/link";
 import Image from "next/image";
@@ -28,19 +27,14 @@ import axios from "axios";
 // Register code starts here
 // -------------------------------
 const Register = () => {
-  // -------------------------------
-  // Setting var
-  // -------------------------------
-  const [showPassword, setShowPassword] = useState<boolean>(false);
-  const [loading, setLoading] = useState<boolean>(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState<string | undefined>("");
-  const [persmission, setPermission] = useState<boolean>(false);
+  const [persmission, setPermission] = useState(false);
   const setReglo = stateStore((state) => state.setReglo);
 
   const route = useRouter();
-  // -------------------------------
-  // Validation for user registeration form fields
-  // -------------------------------
+
   const registerValidation = Yup.object().shape({
     ipAddress: Yup.string(),
     country: Yup.string(),
@@ -49,10 +43,7 @@ const Register = () => {
       .required("Name is required")
       .min(3, "Name must be at least 3 characters")
       .max(50, "Name must not exceed 50 characters")
-      .matches(
-        /^[a-zA-Z\s]*$/,
-        "Name must only contain alphabets and spaces. Special characters are not allowed.",
-      ),
+      .matches(/^[a-zA-Z\s]*$/, "Name must only contain alphabets and spaces."),
     email: Yup.string().email("Invalid email address").required("Email is required"),
     gender: Yup.string().required("Gender is required"),
     password: Yup.string()
@@ -60,37 +51,36 @@ const Register = () => {
       .min(8, "Password must be at least 8 characters")
       .matches(
         /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*#?&.])[A-Za-z\d@$!#%*?&.]{8,}$/,
-        "Password must contain at least one uppercase letter, one lowercase letter, one number, and one special character. \nAllowed special characters: @, $, !, %, *, #, ?, &, .",
+        "Password must contain uppercase, lowercase, number, and special character.",
       ),
     cpassword: Yup.string()
       .required("Confirm password is required")
-      .oneOf([Yup.ref("password"), ""], "Password & Confirm Password must match"),
+      .oneOf([Yup.ref("password"), ""], "Passwords must match"),
   });
 
   return (
-    <div className="flex gap-10 lg:gap-2 mx-2 lg:mx-0 h-screen items-center">
+    <div className="flex flex-row-reverse gap-10 lg:gap-2 mx-2 lg:mx-0 h-screen items-center justify-between bg-white text-black">
       <div className="img hidden lg:flex">
-        <div className="box w-[51vw] h-screen bg-gradient-to-b from-dark-logo-primary-gradient to-dark-logo-primary">
-          <Image
-            src={"/assets/images/auth/register.jpg"}
-            alt="login"
-            width={1500}
-            height={1500}
-            className="w-full h-full"
-          />
+        <div className="box w-[51vw] h-screen flex items-center justify-center">
+          <div className="relative w-[70%] h-[70%]">
+            <Image
+              src={"/assets/images/auth/login.png"}
+              alt="login"
+              fill
+              className="object-contain"
+            />
+          </div>
         </div>
       </div>
-      <div className="register-form mx-auto lg:mx-5">
+      <div className="register-form mx-auto lg:mx-5 xl:mx-auto">
         <div className="details my-4">
-          <Link
-            href={"/"}
-            className="my-2 text-dark-logo-primary flex items-center hover:underline"
-          >
+          <Link href={"/"} className="my-2 text-blue-600 flex items-center hover:underline">
             <ChevronLeft /> &nbsp;Go to Home
           </Link>
-          <h1 className="text-3xl font-bold text-dark-logo-primary">Create an Account</h1>
-          <p className="text-sm text-dark-custom-dark-blue dark:text-light-light-white">
-            Glad to have you on board. Please register to start your learning path!
+          <h1 className="text-3xl font-bold text-[#1D68FF] text-[40px] my-2">Create an Account</h1>
+          <p className="text-sm text-700 text-[#1D68FF]">
+            Start your journey with smarter learning. Sign up and take the first step toward
+            effortless understanding!
           </p>
         </div>
         <Formik
@@ -110,10 +100,10 @@ const Register = () => {
             setLoading(true);
             try {
               const res = await axios.get("https://ipinfo.io/json?token=5755adbf32fc7b");
-
               values.ipAddress = res.data.ip;
               values.city = res.data.city;
               values.country = res.data.country;
+
               const resp = await UserRegisterHandler(values);
 
               if (resp.status === 200) {
@@ -134,160 +124,130 @@ const Register = () => {
                 route.push("/mp/login/otp");
               }
             } catch (error: any) {
-              setMessage(error);
+              setMessage(error.message || "An error occurred");
+              setLoading(false);
             }
           }}
         >
-          {({errors, touched}) => (
-            <Form className="space-y-4 reglo-form lg:my-10">
+          {() => (
+            <Form className="space-y-4 lg:my-10">
+              {/* Name */}
               <div className="relative">
                 <Field
-                  type="name"
+                  type="text"
                   name="name"
                   placeholder="Your full name here"
-                  className="reglo-input-field"
-                  required
+                  className="w-full border border-gray-300 rounded-md py-2 pl-10 pr-3 text-black bg-white"
                 />
-                <User2Icon className="absolute left-3 top-2.5 h-5 w-5 text-dark-custom-blue dark:text-light-light-white" />
+                <User2Icon className="absolute left-3 top-2.5 h-5 w-5 text-blue-600" />
+                <ErrorMessage name="name" component="div" className="text-red-500 text-sm mt-1" />
               </div>
+
+              {/* Email */}
               <div className="relative">
                 <Field
                   type="email"
                   name="email"
                   placeholder="info@mypath.one"
-                  className="reglo-input-field"
-                  required
+                  className="w-full border border-gray-300 rounded-md py-2 pl-10 pr-3 text-black bg-white"
                 />
-                <Mail className="absolute left-3 top-2.5 h-5 w-5 text-dark-custom-blue dark:text-light-light-white" />
+                <Mail className="absolute left-3 top-2.5 h-5 w-5 text-blue-600" />
+                <ErrorMessage name="email" component="div" className="text-red-500 text-sm mt-1" />
               </div>
 
-              {/* Gender Field */}
-              <div className="space-y-2">
-                <div className="relative">
-                  <Field
-                    as="select"
-                    id="gender"
-                    name="gender"
-                    className={`w-full p-3 pr-10 rounded-lg border appearance-none ${
-                      errors.gender && touched.gender
-                        ? "border-rose-500 text-rose-500 dark:text-rose-400 focus:ring-rose-500 focus:border-rose-500"
-                        : "border-gray-300 dark:border-gray-600 text-gray-900 dark:text-light-light-white focus:ring-blue-500 focus:border-blue-500"
-                    } bg-transparent placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:ring-2 transition-all duration-200`}
-                  >
-                    <option disabled={true} value="" className="text-gray-500">
-                      Select Gender
-                    </option>
-                    <option value="male" className="text-gray-900">
-                      Male
-                    </option>
-                    <option value="female" className="text-gray-900">
-                      Female
-                    </option>
-                  </Field>
-
-                  {/* Custom dropdown icon */}
-                  <div className="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
-                    <ChevronDown
-                      className={`h-5 w-5 ${errors.gender && touched.gender ? "text-rose-500 dark:text-rose-400" : "text-gray-500 dark:text-gray-400"}`}
-                    />
-                  </div>
-                  <div className="px-2"></div>
-                  {errors.gender && touched.gender && (
-                    <div className="absolute inset-y-0 right-0 flex items-center pr-7 pointer-events-none">
-                      <svg
-                        className="h-5 w-5 text-rose-500"
-                        xmlns="http://www.w3.org/2000/svg"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      >
-                        <circle cx="12" cy="12" r="10"></circle>
-                        <line x1="12" y1="8" x2="12" y2="12"></line>
-                        <line x1="12" y1="16" x2="12.01" y2="16"></line>
-                      </svg>
-                    </div>
-                  )}
-                </div>
-                <ErrorMessage name="gender" component="p" className="mt-1 text-sm text-rose-500" />
+              {/* Gender */}
+              <div className="relative">
+                <User2Icon className="absolute left-3 top-2.5 h-5 w-5 text-blue-600" />
+                <Field
+                  as="select"
+                  name="gender"
+                  className="w-full border border-gray-300 rounded-md py-2 pl-10 pr-3 text-black bg-white"
+                >
+                  <option value="" disabled>
+                    Select a Gender
+                  </option>
+                  <option value="male">Male</option>
+                  <option value="female">Female</option>
+                </Field>
+                <ErrorMessage name="gender" component="div" className="text-red-500 text-sm mt-1" />
               </div>
+
+              {/* Password */}
               <div className="relative">
                 <Field
                   type={showPassword ? "text" : "password"}
                   name="password"
-                  placeholder="••••"
-                  className="reglo-input-field"
-                  required
+                  placeholder="••••••••"
+                  className="w-full border border-gray-300 rounded-md py-2 pl-10 pr-10 text-black bg-white"
                 />
-                <Lock className="absolute left-3 top-2.5 h-5 w-5 text-dark-custom-blue dark:text-light-light-white" />
+                <Lock className="absolute left-3 top-2.5 h-5 w-5 text-blue-600" />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute right-3 top-2.5 text-gray-500"
+                >
+                  {showPassword ? (
+                    <Eye className="h-5 w-5 text-blue-600" />
+                  ) : (
+                    <EyeOff className="h-5 w-5 text-blue-600" />
+                  )}
+                </button>
                 <ErrorMessage
                   name="password"
                   component="div"
                   className="text-red-500 text-sm mt-1"
                 />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-2.5 text-gray-400"
-                >
-                  {showPassword ? (
-                    <Eye className="h-5 w-5 text-dark-custom-blue dark:text-light-light-white" />
-                  ) : (
-                    <EyeOff className="h-5 w-5 text-dark-custom-blue dark:text-light-light-white" />
-                  )}
-                </button>
               </div>
+
+              {/* Confirm Password */}
               <div className="relative">
                 <Field
                   type={showPassword ? "text" : "password"}
                   name="cpassword"
-                  placeholder="••••"
-                  className="reglo-input-field"
-                  required
+                  placeholder="••••••••"
+                  className="w-full border border-gray-300 rounded-md py-2 pl-10 pr-10 text-black bg-white"
                 />
-                <LockKeyhole className="absolute left-3 top-2.5 h-5 w-5 text-dark-custom-blue dark:text-light-light-white" />
+                <LockKeyhole className="absolute left-3 top-2.5 h-5 w-5 text-blue-600" />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute right-3 top-2.5 text-gray-500"
+                >
+                  {showPassword ? (
+                    <Eye className="h-5 w-5 text-blue-600" />
+                  ) : (
+                    <EyeOff className="h-5 w-5 text-blue-600" />
+                  )}
+                </button>
                 <ErrorMessage
                   name="cpassword"
                   component="div"
                   className="text-red-500 text-sm mt-1"
                 />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-2.5 text-gray-400"
-                >
-                  {showPassword ? (
-                    <Eye className="h-5 w-5 text-dark-custom-blue dark:text-light-light-white" />
-                  ) : (
-                    <EyeOff className="h-5 w-5 text-dark-custom-blue dark:text-light-light-white" />
-                  )}
-                </button>
               </div>
+
+              {/* Terms & Conditions */}
               <div className="flex items-start gap-2">
                 <input
                   type="checkbox"
                   id="terms"
                   checked={persmission}
                   onChange={(e) => setPermission(e.target.checked)}
-                  className="mt-1 h-4 w-4 text-dark-logo-primary focus:ring-dark-logo-primary cursor-pointer border-gray-300 rounded"
+                  className="mt-1 h-4 w-4 text-blue-600 border-gray-300 rounded"
                 />
-                <label
-                  htmlFor="terms"
-                  className="text-sm text-gray-700 dark:text-light-light-white"
-                >
+                <label htmlFor="terms" className="text-sm text-[#1D68FF]">
                   By using MyPath you agree to our{" "}
-                  <Link href={"#"} className="underline text-dark-logo-primary">
+                  <Link href={"#"} className="underline text-blue-600">
                     Terms & Conditions
                   </Link>{" "}
                   and{" "}
-                  <Link href={"#"} className="underline text-dark-logo-primary">
+                  <Link href={"#"} className="underline text-blue-600">
                     Privacy Policy
                   </Link>
                 </label>
               </div>
 
+              {/* Submit Button */}
               <button
                 type="submit"
                 disabled={!persmission || loading}
@@ -299,20 +259,15 @@ const Register = () => {
           )}
         </Formik>
 
-        {/* <GoogleAuth title={"Sign in"} /> */}
-
         {message && (
-          <div className="bg-red-500 text-white text-center my-5 p-2">
+          <div className="bg-red-500 text-white text-center my-5 p-2 rounded-md">
             <p>{message}</p>
           </div>
         )}
 
-        <p className="mt-4 text-center text-sm text-dark-custom-dark-blue dark:text-light-light-white">
+        <p className="mt-4 text-center text-sm text-gray-700">
           Already have an account?{" "}
-          <button
-            onClick={setReglo}
-            className="text-dark-custom-dark-blue font-semibold hover:underline dark:text-light-light-white"
-          >
+          <button onClick={setReglo} className="text-blue-600 font-semibold hover:underline">
             Login
           </button>
         </p>
