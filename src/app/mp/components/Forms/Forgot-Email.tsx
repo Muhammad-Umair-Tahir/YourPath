@@ -29,6 +29,7 @@ const ForgotEmail = ({
   ) => {
     try {
       setEmail(values.email);
+
       const resp = await forgotPasswordEmail(values);
       if (resp.status === 200) {
         setIsSubmitted(true);

@@ -5,14 +5,23 @@ import {memo, useCallback, useEffect, useRef, useState} from "react";
 import {useChatbotStore} from "../../store/chatbotStore";
 import {ChatbotMessageType} from "@/types";
 import stateStore from "@/store/zuStore";
-import {chatbotChat, clearChat, visualizer} from "../../mpHandler/chatbotChatHandler";
+import {
+  chatbotChat,
+  clearChat,
+  createChatbotChat,
+  visualizer,
+} from "../../mpHandler/chatbotChatHandler";
 import {dropUpOptions, oneChabotMessage} from "../../components/global/constants";
 import ConfirmationModal from "../../components/Modal/ConfirmationModal";
 import DropUp from "../../components/Dropdown/dropUp";
-// import quizStore from "@/app/mp/store/quizStore";
-// import QuizModal from "../../components/Quiz/quiz";
+import quizStore from "@/app/mp/store/quizStore";
+import QuizModal from "../../components/Quiz/quiz";
+import {socket} from "@/lib/socketClient";
+import Cookies from "js-cookie";
+
 const ChatbotInputField = memo(() => {
   const store = stateStore();
+  const {showQuiz, setQuiz, setShowQuiz} = quizStore();
   const {
     sessionID,
     thinking,
@@ -20,7 +29,7 @@ const ChatbotInputField = memo(() => {
     allowedWords,
     inputMessage,
     newChat,
-    // setSessionID,
+    setSessionID,
     setNewChat,
     setFetchChat,
     setInputMessage,
@@ -28,13 +37,13 @@ const ChatbotInputField = memo(() => {
     setMessages,
     setThinking,
   } = useChatbotStore();
-  // const {showQuiz, setQuiz, setShowQuiz} = quizStore();
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const [internet, setInternet] = useState(false);
   const [atDropdown, setAtDropdown] = useState(false);
   const [deleteChat, setDeleteChat] = useState<boolean>(false);
   const [isQuiz, setIsQuiz] = useState<boolean>(false);
   const [selectedIndex, setSelectedIndex] = useState<number>(0);
+
   // ------------------------
   // Focus the input field when the screen is first loaded
   // ------------------------
@@ -63,7 +72,7 @@ const ChatbotInputField = memo(() => {
 
     const adjustHeight = () => {
       textarea.style.height = "auto";
-      textarea.style.height = `${Math.min(textarea.scrollHeight, 150)}px`;
+      textarea.style.height = `${Math.min(textarea.scrollHeight, 250)}px`;
     };
 
     const handleResize = () => requestAnimationFrame(adjustHeight);
@@ -93,12 +102,6 @@ const ChatbotInputField = memo(() => {
       newMessage.category = "visualize";
     if (inputMessage.startsWith("@quiz") || inputMessage.startsWith("quiz"))
       newMessage.category = "quiz";
-    if (newChat) {
-      // sessionID = generateSessionId();
-      // newMessage.conversation_id = sessionID;
-      // route.replace(`${path}/${sessionID}`);
-      setMessages([]);
-    }
 
     setMessages((prevMessages) => [...prevMessages, newMessage]);
 
@@ -114,16 +117,34 @@ const ChatbotInputField = memo(() => {
     // -----------------------
 
     try {
-      const botResponse = await chatbotChat(newMessage, store);
-      console.log(`botResponse: ${JSON.stringify(botResponse)}`);
-      // if (
-      //   botResponse.category === "quiz" &&
-      //   typeof botResponse.content === "object" &&
-      //   "quiz" in botResponse.content
-      // ) {
-      //   setQuiz(botResponse.content.quiz); // Access quiz data safely
-      //   setShowQuiz(); // Make the quiz visible
-      // }
+      if (newChat) {
+        const token = Cookies.get("serviceToken");
+        const session = await createChatbotChat();
+        setNewChat(false);
+        setSessionID(session.message);
+        await new Promise<void>((resolve) => {
+          socket.emit(
+            "join_room",
+            {
+              user_id: token,
+              chat_id: session.message,
+            },
+            () => {
+              resolve();
+            },
+          );
+        });
+      }
+      const botResponse = await chatbotChat(newMessage);
+
+      if (
+        botResponse.category === "quiz" &&
+        typeof botResponse.content === "object" &&
+        "quiz" in botResponse.content
+      ) {
+        setQuiz(botResponse.content.quiz); // Access the quiz array from the content object
+        setShowQuiz(); // Make the quiz visible
+      }
     } catch (error) {
       console.error(`error: ${error}`);
       setMessages((prevMessages) => [
@@ -139,7 +160,6 @@ const ChatbotInputField = memo(() => {
     } finally {
       setThinking(false);
       setIsQuiz(false);
-      setNewChat(false);
     }
   };
 
@@ -200,7 +220,7 @@ const ChatbotInputField = memo(() => {
       setMessages((prevMessages) => [...prevMessages, thinkingMessage]);
       setThinking(true);
 
-      const visualizationResponse: ChatbotMessageType = await visualizer(store);
+      const visualizationResponse: ChatbotMessageType = await visualizer(sessionID);
 
       setMessages((prevMessages) => [
         ...prevMessages.filter((msg) => msg.content !== "Visualizing"),
@@ -245,12 +265,6 @@ const ChatbotInputField = memo(() => {
       setMessages((prevMessages) => [
         ...prevMessages.filter((msg) => msg.content !== "Erasing"),
         message,
-        // {
-        //   role: "PathAI",
-        //   content: "Erasing",
-        //   createdAt: date,
-        //   updatedAt: date,
-        // },
       ]);
 
       const resp = await clearChat();
@@ -356,7 +370,7 @@ const ChatbotInputField = memo(() => {
           }}
         />
       )}
-      {/* {showQuiz && <QuizModal />} */}
+      {showQuiz && <QuizModal />}
       {atDropdown && (
         <DropUp
           dropUpOptions={dropUpOptions}

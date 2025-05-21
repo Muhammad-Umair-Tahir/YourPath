@@ -3,6 +3,7 @@
 // ------------------------
 import {Metadata} from "next";
 import ChatbotUI from "./components/ChatbotUI";
+import {Toaster} from "react-hot-toast";
 
 // ------------------------
 // Chatbot Page details
@@ -19,6 +20,7 @@ export default function Chatbot() {
   return (
     <>
       <ChatbotUI />
+      <Toaster />
     </>
   );
 }

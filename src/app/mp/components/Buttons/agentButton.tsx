@@ -2,7 +2,8 @@
 
 import {Tooltip} from "@mui/material";
 import {motion} from "framer-motion";
-import React from "react";
+import type React from "react";
+import {useChatbotStore} from "../../store/chatbotStore";
 
 interface AgentButtonProps {
   title: string;
@@ -23,6 +24,7 @@ const AgentButton = ({
   active = false,
   onClick,
 }: AgentButtonProps) => {
+  const setAgentName = useChatbotStore().setAgentName;
   // Handle button click:
   // First call parent's onClick to update active state,
   // then continue with additional actions based on title.
@@ -39,6 +41,7 @@ const AgentButton = ({
         console.log("Starting new chat...");
         break;
       default:
+        setAgentName(title);
         break;
     }
   };
@@ -51,9 +54,8 @@ const AgentButton = ({
       text-blue-600 dark:text-blue-400
       border border-blue-500 dark:border-blue-400
       hover:bg-gradient-to-r hover:from-blue-500 hover:to-blue-600 
-      hover:text-white dark:hover:text-white
       hover:border-transparent
-      active:bg-gradient-to-r active:from-blue-600 active:text-white active:to-blue-700
+      active:bg-gradient-to-r active:from-blue-600 active:to-blue-700
       ${active ? "bg-gradient-to-r from-blue-500 to-blue-600 text-white border-transparent" : ""}
     `,
     secondary:
@@ -110,8 +112,8 @@ const AgentButton = ({
           focus:ring-opacity-50
           active:scale-95
           transform
-          
           shadow-sm hover:shadow-md
+          group
         `}
         whileHover={{scale: 1.02}}
         whileTap={{scale: 0.98}}
@@ -119,12 +121,20 @@ const AgentButton = ({
       >
         <div className="flex items-center justify-center gap-2 leading-none">
           <span
-            className={`${iconSizes[size]} flex-shrink-0 flex items-center justify-center ${active ? "text-white" : "text-dark-logo-primary dark:text-blue-400"}`}
+            className={`${iconSizes[size]} flex-shrink-0 flex items-center justify-center ${
+              active
+                ? "text-white"
+                : "text-dark-logo-primary dark:text-blue-400 group-hover:text-white"
+            }`}
           >
             {icon}
           </span>
           <span
-            className={`inline-flex items-center ${active ? "text-white" : "text-dark-logo-primary dark:text-blue-400"}`}
+            className={`inline-flex items-center ${
+              active
+                ? "text-white"
+                : "text-dark-logo-primary dark:text-blue-400 group-hover:text-white"
+            }`}
           >
             {title}
           </span>

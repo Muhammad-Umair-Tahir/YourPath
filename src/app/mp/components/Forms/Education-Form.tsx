@@ -133,7 +133,7 @@ const optionalLabelStyles = {
   text: "text-sm text-blue-500 dark:text-blue-400 font-normal",
 };
 
-const isDarkMode = () => window.matchMedia?.("(prefers-color-scheme: dark)").matches;
+const isDarkMode = () => window.matchMedia?.("(prefers-color-scheme: light)").matches;
 
 const EducationForm = ({formik, prevStep, loading}: EducationFormProps) => {
   const [customInputs, setCustomInputs] = useState<{

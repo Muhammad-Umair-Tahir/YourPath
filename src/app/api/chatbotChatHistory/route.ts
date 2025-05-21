@@ -31,6 +31,7 @@ export async function GET(request: NextRequest) {
     },
   });
   const responseMessage = await response.json();
+
   if (response.status === 200) {
     return NextResponse.json(
       {message: responseMessage.conversation_history, status: 200},

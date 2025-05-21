@@ -75,7 +75,7 @@ const ForgotPassword = () => {
                     disabled={resend}
                   >
                     Try again&nbsp;&nbsp;
-                    <span className="text-dark-custom-dark-blue dark:text-dark-primary-text">
+                    <span className="text-dark-custom-dark-blue">
                       {timer < 30 && resend ? timer + "s" : ""}
                     </span>
                   </button>

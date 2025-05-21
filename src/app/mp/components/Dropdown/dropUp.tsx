@@ -77,7 +77,11 @@ const DropUp = ({
               <kbd className="px-1.5 py-0.5 text-xs font-semibold text-gray-800 bg-gray-100 border border-gray-200 rounded dark:bg-gray-700 dark:text-gray-200 dark:border-gray-600">
                 Enter
               </kbd>{" "}
-              to select
+              to select{" "}
+              <kbd className="px-1.5 py-0.5 text-xs font-semibold text-gray-800 bg-gray-100 border border-gray-200 rounded dark:bg-gray-700 dark:text-gray-200 dark:border-gray-600">
+                Esc
+              </kbd>{" "}
+              to close
             </p>
           </div>
         </div>

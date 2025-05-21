@@ -58,11 +58,11 @@ const ChatbotMessages = memo(() => {
       };
     }
   }, []);
+  useEffect(() => scrollToBottom(), [messages]);
   useEffect(() => {
     if (!socket.connected) socket.connect();
 
     const handleResponseChunk = (data: {type: string; role: Role; chunk: string}) => {
-      console.log(`data: ${JSON.stringify(data)}`);
       setMessages((prev: any) => {
         const lastMessage = prev[prev.length - 1];
         const newMessage = {
@@ -131,7 +131,7 @@ const ChatbotMessages = memo(() => {
               {message.role !== "PathAI" ? (
                 <div className="grid items-center gap-2 justify-end">
                   {/* User Message */}
-                  <div className="whitespace-pre-wrap py-2 px-4 lg:p-4 rounded-xl bg-[#E6EFFF]">
+                  <div className="whitespace-pre-wrap py-2 px-4 lg:p-4 rounded-xl bg-[#E6EFFF] font-poppins">
                     <bdi>{message.content}</bdi>
                   </div>
 
@@ -171,15 +171,36 @@ const ChatbotMessages = memo(() => {
                       className=""
                       priority={false}
                     />
-                    <p className="text-lg font-sans">PathAI</p>
+                    <p className="text-lg font-poppins">PathAI</p>
                   </div>
                   <div className={`grid gap-3 px-1 max-w-full group`}>
                     {/* Display both text content and visualization if available */}
                     {message.content && (
                       <div className="chatbot">
-                        <bdi className="leading-10">
+                        <bdi className="leading-10 font-sans">
                           <CustomMarkdown content={message.content} />
                         </bdi>
+                        {thinkingMode && (
+                          <div className="flex justify-start my-20">
+                            <div className="inline-block h-[20vh] overflow-y-auto rounded-xl break-words max-w-xs sm:max-w-xl lg:max-w-3xl p-1">
+                              <div className="flex items-center space-x-2 p-4">
+                                <div className="loader animate-spin rounded-full h-6 w-6 border-t-2 border-b-2 border-blue-500"></div>
+                                {isDropdown ? (
+                                  <span className="text-gray-500 dark:text-gray-300">
+                                    {thinkingMessage}
+                                  </span>
+                                ) : (
+                                  <div className="flex justify-between">
+                                    <ChevronDown />
+                                    <span className="text-gray-500 dark:text-gray-300">
+                                      {"Thinking"}
+                                    </span>
+                                  </div>
+                                )}
+                              </div>
+                            </div>
+                          </div>
+                        )}
                         <div className="flex items-center gap-2">
                           <div className="icon">
                             <CopyButton selection={message.content} />
@@ -213,23 +234,6 @@ const ChatbotMessages = memo(() => {
             </div>
           </div>
         ))}
-        {thinkingMode && (
-          <div className="flex justify-start my-20">
-            <div className="inline-block h-[20vh] overflow-y-auto rounded-xl break-words max-w-xs sm:max-w-xl lg:max-w-3xl p-1">
-              <div className="flex items-center space-x-2 p-4">
-                <div className="loader animate-spin rounded-full h-6 w-6 border-t-2 border-b-2 border-blue-500"></div>
-                {isDropdown ? (
-                  <span className="text-gray-500 dark:text-gray-300">{thinkingMessage}</span>
-                ) : (
-                  <div className="flex justify-between">
-                    <ChevronDown />
-                    <span className="text-gray-500 dark:text-gray-300">{"Thinking"}</span>
-                  </div>
-                )}
-              </div>
-            </div>
-          </div>
-        )}
         <div ref={messagesEndRef} />
       </div>
       {/*
@@ -239,7 +243,7 @@ const ChatbotMessages = memo(() => {
       */}
       {isButtonVisible && (
         <button
-          className="fixed bottom-[9rem] left-1/2 transform -translate-x-1/2 bg-dark-logo-primary text-white rounded-full p-2 shadow-lg hover:scale-110 transition-transform"
+          className="fixed bottom-[9rem] left-1/2 transform -translate-x-1/2 bg-dark-logo-primary text-white rounded-full p-1 shadow-lg hover:scale-110 transition-transform"
           onClick={scrollToBottom}
         >
           <ChevronDown />

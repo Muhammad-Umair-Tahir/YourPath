@@ -4,9 +4,6 @@
 import {ChatbotMessageType} from "@/types";
 import Cookies from "js-cookie";
 import axios from "axios";
-// import stateStore from "@/store/zuStore";
-import {StateType} from "@/types";
-import {useChatbotStore} from "../store/chatbotStore";
 
 // -----------------------
 // Fetching chatbot's chat history
@@ -28,28 +25,38 @@ export const fetchChatHistory = async (sessionID: string | undefined) => {
     }
     throw new Error(responseData.message || "Failed to fetch chat history");
   }
-  // Transform the conversation history
 
-  const normalizedMessages: ChatbotMessageType[] = responseData.message.flatMap((entry: any) => [
-    // User message
+  const normalizedMessages = [
     {
-      conversation_id: sessionID,
-      category: "chat",
+      title: responseData.message.metadata.title,
+      prompts: responseData.message.conversations.map((item: any) => item.user_prompt),
       role: "user",
-      type: "user_message",
-      content: entry.user_prompt,
     },
-    // AI responses
-    ...entry.turn_events.map((event: any) => ({
-      conversation_id: sessionID,
-      category: event.type === "thinking_process" ? "thinking" : "chat",
-      role: event.role,
-      type: event.type,
-      content: event.content,
-      ...(event.visualization && {visualization: event.visualization}),
-    })),
-  ]);
+  ];
   return normalizedMessages;
+  // Transform the conversation history
+  // const normalizedMessages: ChatbotMessageType[] = responseData.message.metadata.flatMap(
+  //   (entry: any) => [
+  //     // User message
+  //     {
+  //       conversation_id: sessionID,
+  //       category: "chat",
+  //       role: "user",
+  //       type: "user_message",
+  //       content: entry.user_prompt,
+  //     },
+  //     // AI responses
+  //     ...entry.turn_events.map((event: any) => ({
+  //       conversation_id: sessionID,
+  //       category: event.type === "thinking_process" ? "thinking" : "chat",
+  //       role: event.role,
+  //       type: event.type,
+  //       content: event.chunk,
+  //       ...(event.visualization && {visualization: event.visualization}),
+  //     })),
+  //   ],
+  // );
+  // return normalizedMessages;
 };
 
 export const createChatbotChat = async () => {
@@ -66,25 +73,14 @@ export const createChatbotChat = async () => {
 // -----------------------
 // Sending message to chatbot
 // -----------------------
-export const chatbotChat = async (message: ChatbotMessageType, store: StateType) => {
-  console.log(`store: ${store}`);
-  // code to check for paid users
-  // const allowUser:boolean = getUserType(store,"chat");
-  // console.log(`allowUser: ${JSON.stringify(allowUser)}`)
-  // if (!allowUser) {
-  //   const botMessage: ChatbotMessageType = {
-  //     role: "PathAI",
-  //     content: "You have reached your request limit",
-  //   };
-  //   return botMessage;
-  // }
-
+export const chatbotChat = async (message: ChatbotMessageType) => {
   const response = await fetch("/api/chatbot", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
     },
     body: JSON.stringify(message),
+    next: {revalidate: 3600},
   });
   const responseMessage = await response.json();
   // Handle token expiration (keeps the same behavior)
@@ -110,10 +106,14 @@ export const chatbotChat = async (message: ChatbotMessageType, store: StateType)
     };
     return botMessage;
   }
-
   // Successful response with category handling
   if (response.status === 200) {
-    return response.status;
+    const botMessage: ChatbotMessageType = {
+      conversation_id: message.conversation_id,
+      category: responseMessage.message.category,
+      content: responseMessage.message.data,
+    };
+    return botMessage;
   }
 
   // Fallback error message
@@ -130,21 +130,7 @@ export const chatbotChat = async (message: ChatbotMessageType, store: StateType)
 // Generating visualization
 // -----------------------
 
-export const visualizer = async (store: StateType) => {
-  console.log(`store: ${store}`);
-  const sessionID = useChatbotStore().sessionID;
-  // code to check for paid users
-  // const allowUser:boolean = getUserType(store,"visualize");
-  // console.log(`allowUser visual: ${JSON.stringify(allowUser)}`)
-  // if (!allowUser) {
-  //   const botMessage: ChatbotMessageType = {
-  //     role: "PathAI",
-  //     content: "You have reached your request limit",
-  //   };
-
-  //   return botMessage;
-  // }
-
+export const visualizer = async (sessionID: string | undefined) => {
   const resp = await axios.get("/api/visualize");
 
   if (resp.status === 200) {

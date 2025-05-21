@@ -18,7 +18,7 @@ export async function GET() {
   const token = cookie.get("serviceToken")?.value;
 
   try {
-    const res = await fetch(`${apiUrl}/visuaize`, {
+    const res = await fetch(`${apiUrl}/visualize`, {
       method: "GET",
       headers: {
         "Content-Type": "application/json",
@@ -27,6 +27,7 @@ export async function GET() {
     });
 
     const data = await res.json();
+
     return NextResponse.json({message: data.animation_path}, {status: 200});
   } catch (error) {
     return NextResponse.json({error: error}, {status: 500});

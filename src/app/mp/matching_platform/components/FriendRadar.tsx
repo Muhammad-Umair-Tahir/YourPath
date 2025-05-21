@@ -21,7 +21,6 @@ const FriendRadar = () => {
   const [loadingMap, setLoadingMap] = useState<{[id: string]: boolean}>({});
   const [friendRequests, setFriendRequests] = useState<FriendRequestType[]>([]);
   const router = useRouter();
-  console.log(`loadingMap: ${loadingMap}`);
 
   // -------------------------------
   // Getting all the friend requests

@@ -38,12 +38,11 @@ export async function POST(request: NextRequest) {
   const data = await request.json();
   try {
     const chatbotData = await fetchChatbotData(`${apiUrl}/chat`, "POST", data);
-
     if (chatbotData.detail != undefined && chatbotData.detail.status === 401) {
       return NextResponse.json({message: chatbotData.detail.message, status: 401}, {status: 401});
     }
 
-    return NextResponse.json({message: "Connection Successful!"}, {status: 200});
+    return NextResponse.json({message: chatbotData}, {status: 200});
   } catch (error: any) {
     console.error("Error in chatbot API request:", error);
     return NextResponse.json({message: "Chatbot request failed.", status: 500}, {status: 500});
@@ -64,13 +63,12 @@ export async function GET() {
       },
     });
     const chatbotData = await chatbotDat.json();
+
     if (chatbotData.detail != undefined && chatbotData.detail.status === 401) {
       return NextResponse.json({message: chatbotData.detail.message, status: 401}, {status: 401});
     }
-    return NextResponse.json(
-      {message: chatbotData.conversation_history, status: 200},
-      {status: 200},
-    );
+
+    return NextResponse.json({message: chatbotData.chats, status: 200}, {status: 200});
   } catch (error: any) {
     console.error("Error in chatbot API request:", error);
     return NextResponse.json({message: "Chatbot request failed.", status: 500}, {status: 500});

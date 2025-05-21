@@ -73,7 +73,7 @@ const CustomMarkdown = ({content}: {content: string | undefined}) => {
             ),
             p: ({children}) => (
               <>
-                <p className="text-base sm:text-lg leading-relaxed my-3 sm:my-5 break-words max-w-xs sm:max-w-lg lg:max-w-2xl">
+                <p className="text-base sm:text-lg leading-relaxed my-3 sm:my-5 break-words max-w-xs sm:max-w-lg lg:max-w-2xl text-dark-custom-dark-blue dark:text-light-light-white">
                   {children}
                 </p>
                 <hr className="my-4 sm:my-8 last:hidden h-[0.2px] border-light-light-white dark:border-slate-700" />
@@ -88,11 +88,15 @@ const CustomMarkdown = ({content}: {content: string | undefined}) => {
             ol: ({children}) => (
               <ol className="list-decimal px-4 sm:pl-5 my-2 sm:my-3">{children}</ol>
             ),
-            li: ({children}) => <li className="mb-1 sm:mb-2">{children}</li>,
+            li: ({children}) => (
+              <li className="mb-1 sm:mb-2 text-dark-custom-dark-blue dark:text-light-light-white">
+                {children}
+              </li>
+            ),
             a: ({href, children}) => (
               <a
                 href={href}
-                className="text-blue-500 dark:text-blue-400 underline hover:text-blue-700 break-words"
+                className="text-dark-logo-primary hover:text-blue-700 break-words"
                 target="_blank"
                 rel="noopener noreferrer"
               >

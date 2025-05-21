@@ -24,7 +24,7 @@ export default function RootLayout({
     <>
       <div className="">
         <Navbar />
-        <main className={`flex-1 relative ${poppins.className}`}>{children}</main>
+        <main className={`flex-1 relative `}>{children}</main>
       </div>
     </>
   );

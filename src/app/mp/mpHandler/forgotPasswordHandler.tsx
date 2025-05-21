@@ -15,3 +15,13 @@ export const forgotPasswordEmail = async (value: any) => {
     return {error, status: error.status};
   }
 };
+
+export const newPasswordHandler = async (values: any) => {
+  try {
+    const res = await axios.patch("https://campuscompanionserver.fly.dev", values);
+
+    return res.data;
+  } catch (error: any) {
+    return {error, status: error.status};
+  }
+};

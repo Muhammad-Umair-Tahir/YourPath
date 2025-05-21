@@ -2,21 +2,19 @@
 import {Tooltip} from "@mui/material";
 import {useMainAppStore} from "../../store/mainAppStore";
 import {useChatbotStore} from "../../store/chatbotStore";
-const Button = ({title, icon}: {title: string; icon: any}) => {
+const Button = ({title, icon, route}: {title: string; icon: any; route?: any}) => {
   const {showChatHistory, setShowChatHistory} = useMainAppStore();
-  const {setNewChat, setFetchChat, setSessionID} = useChatbotStore();
+  const {setNewChat, setFetchChat, setMessages} = useChatbotStore();
   const handleButton = () => {
     switch (title) {
       case "Chat History":
-        setNewChat(false);
-        setFetchChat(true);
         setShowChatHistory(!showChatHistory);
         break;
       case "New Chat":
         setNewChat(true);
         setFetchChat(false);
-        setSessionID(undefined);
-        window.location.href = "/mp/chatbot";
+        setMessages([]);
+        route.push("/mp/chatbot");
         break;
       default:
         return;

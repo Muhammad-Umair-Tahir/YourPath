@@ -232,11 +232,11 @@ export const quickLinks = [
   },
   {
     title: "Privacy Policy",
-    href: "#",
+    href: "privacy-policy",
   },
   {
     title: "Terms & Conditions",
-    href: "#",
+    href: "terms&Conditions",
   },
 ];
 

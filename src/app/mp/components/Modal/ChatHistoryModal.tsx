@@ -1,16 +1,18 @@
 "use client";
 
 import {useState, useEffect, useRef} from "react";
-import {Search, X, MessageSquare, Clock, Calendar, History} from "lucide-react";
+import {Search, X, MessageSquare, Clock, History} from "lucide-react";
 import {motion, AnimatePresence} from "framer-motion";
 import {DeleteButton, MoreButton, ShareButton} from "../CopyButton";
 import axios from "axios";
-
+import {useChatbotStore} from "../../store/chatbotStore";
+import {useRouter} from "next/navigation";
 interface ChatItem {
   id: string;
   title: string;
   date: string;
   preview?: string;
+  lastUpdated: string; // Added for sorting
 }
 
 const ChatHistoryModal = ({setShowChatHistory}: {setShowChatHistory: (value: boolean) => void}) => {
@@ -18,109 +20,72 @@ const ChatHistoryModal = ({setShowChatHistory}: {setShowChatHistory: (value: boo
   const [selectedChat, setSelectedChat] = useState<string | null>(null);
   const modalRef = useRef<HTMLDivElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
-  const [oldChats, setOldChats] = useState<any>([]);
+  const [chats, setChats] = useState<ChatItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const {setSessionID, setFetchChat} = useChatbotStore();
+  const route = useRouter();
 
   useEffect(() => {
     const fetchOlderChats = async () => {
-      const resp = await axios.get("/api/chatbot");
-      if (resp.status === 200) {
-        setOldChats(resp.data.message);
+      try {
+        setLoading(true);
+        const resp = await axios.get("/api/chatbot");
+
+        if (resp.status === 200) {
+          // Transform API response to ChatItem format
+          const transformedChats = resp.data.message.map((chat: any) => ({
+            id: chat.conversation_id,
+            title: chat.metadata.title,
+            preview: chat.metadata.preview,
+            lastUpdated: chat.metadata.last_updated,
+            date: formatDate(chat.metadata.last_updated),
+          }));
+
+          // Sort by last updated (newest first)
+          transformedChats.sort(
+            (a: ChatItem, b: ChatItem) =>
+              new Date(b.lastUpdated).getTime() - new Date(a.lastUpdated).getTime(),
+          );
+
+          setChats(transformedChats);
+        }
+      } catch (error) {
+        console.error("Error fetching chats:", error);
+      } finally {
+        setLoading(false);
       }
     };
+
     fetchOlderChats();
   }, []);
-  console.log(`older chats: ${JSON.stringify(oldChats)}`);
-  // Sample chat data
-  const recentChats: ChatItem[] = [
-    {
-      id: "1",
-      title: "New conversation",
-      date: "7 days ago",
-      preview:
-        "This is a new conversation that was started recently. You discussed AI development and machine learning concepts.",
-    },
-  ];
 
-  const olderChats: ChatItem[] = [
-    {
-      id: "2",
-      title: "TypeScript Error: Property 'asset' Fix",
-      date: "2025-03-23",
-      preview:
-        "We discussed how to fix the TypeScript error related to the 'asset' property and implemented a solution using type guards.",
-    },
-    {
-      id: "3",
-      title: "Physics and Math Jokes with MyPath",
-      date: "2025-03-22",
-      preview:
-        "A fun conversation about physics and math jokes, including some classics about Newton, Einstein, and mathematical paradoxes.",
-    },
-    {
-      id: "4",
-      title: "MATLAB Image Processing: Adding Intensity",
-      date: "2025-03-21",
-      preview:
-        "We explored MATLAB image processing techniques, focusing on how to adjust image intensity and apply various filters.",
-    },
-    {
-      id: "5",
-      title: "FastAPI Image Handling and Database Storage",
-      date: "2025-03-12",
-      preview:
-        "Discussion about implementing efficient image handling in FastAPI and storing images in databases with proper optimization.",
-    },
-    {
-      id: "6",
-      title: "Open-Source Models for Business Consulting",
-      date: "2025-03-06",
-      preview:
-        "Exploration of various open-source models that can be applied to business consulting scenarios and decision-making processes.",
-    },
-    {
-      id: "7",
-      title: "Animated Dropdown with TailwindCSS",
-      date: "2025-03-06",
-      preview:
-        "Tutorial on creating smooth animated dropdowns using TailwindCSS and minimal JavaScript for modern web interfaces.",
-    },
-    {
-      id: "8",
-      title: "Button Component with Gradient Hover Effect",
-      date: "2025-03-04",
-      preview:
-        "Step-by-step guide to creating an elegant button component with a gradient hover effect using CSS and React.",
-    },
-    {
-      id: "9",
-      title: "Button Component with Gradient Hover Effect",
-      date: "2025-03-04",
-      preview:
-        "Step-by-step guide to creating an elegant button component with a gradient hover effect using CSS and React.",
-    },
-    {
-      id: "10",
-      title: "Button Component with Gradient Hover Effect",
-      date: "2025-03-04",
-      preview:
-        "Step-by-step guide to creating an elegant button component with a gradient hover effect using CSS and React.",
-    },
-  ];
+  const formatDate = (dateString: string) => {
+    const now = new Date();
+    const date = new Date(dateString);
+    const diffInDays = Math.floor((now.getTime() - date.getTime()) / (1000 * 60 * 60 * 24));
 
-  // Filter chats based on search query
-  const filteredRecentChats = recentChats.filter((chat) =>
-    chat.title.toLowerCase().includes(searchQuery.toLowerCase()),
-  );
+    if (diffInDays <= 7) {
+      if (diffInDays === 0) return "Today";
+      if (diffInDays === 1) return "Yesterday";
+      return `${diffInDays} days ago`;
+    }
 
-  const filteredOlderChats = olderChats.filter((chat) =>
-    chat.title.toLowerCase().includes(searchQuery.toLowerCase()),
-  );
+    // Format as YYYY-MM-DD
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
+    return `${year}-${month}-${day}`;
+  };
+
+  const filteredChats = chats.filter((chat) => {
+    const searchTerm = searchQuery.toLowerCase();
+    const titleMatch = chat.title.toLowerCase().includes(searchTerm);
+    const previewMatch = chat.preview ? chat.preview.toLowerCase().includes(searchTerm) : false;
+    return titleMatch || previewMatch;
+  });
 
   // Get selected chat details
-  const selectedChatDetails = [...recentChats, ...olderChats].find(
-    (chat) => chat.id === selectedChat,
-  );
-
+  const selectedChatDetails = chats.find((chat) => chat.id === selectedChat);
   // Focus search input on mount
   useEffect(() => {
     if (searchInputRef.current) {
@@ -158,7 +123,11 @@ const ChatHistoryModal = ({setShowChatHistory}: {setShowChatHistory: (value: boo
 
   const handleSelectChat = (chatId: string) => {
     setSelectedChat(chatId);
-    // In a real app, you might want to load the chat content here
+    setShowChatHistory(false);
+    setFetchChat(true);
+
+    setSessionID(chatId);
+    route.refresh();
   };
 
   return (
@@ -175,9 +144,6 @@ const ChatHistoryModal = ({setShowChatHistory}: {setShowChatHistory: (value: boo
           animate={{scale: 1, opacity: 1}}
           transition={{type: "spring", damping: 25, stiffness: 300}}
           className="bg-white/90 dark:bg-gray-900 rounded-2xl shadow-2xl w-full max-w-5xl h-[75vh] flex overflow-hidden border border-gray-200 dark:border-gray-800"
-          aria-modal="true"
-          role="dialog"
-          aria-labelledby="chat-history-title"
         >
           {/* Left panel - Chat list */}
           <div className="w-full md:w-1/2 lg:w-2/5 border-r border-gray-200 dark:border-gray-800 flex flex-col">
@@ -206,105 +172,70 @@ const ChatHistoryModal = ({setShowChatHistory}: {setShowChatHistory: (value: boo
 
             {/* Chat list content */}
             <div className="flex-1 overflow-y-auto scroll-container">
-              {/* Recent chats section */}
-              {filteredRecentChats.length > 0 && (
-                <div className="mt-3">
-                  <div className="px-4 py-2 flex items-center gap-2">
-                    <Clock className="h-4 w-4 text-gray-400 dark:text-gray-500" />
-                    <h3 className="text-sm font-medium text-gray-500 dark:text-gray-400">
-                      Last 7 Days
-                    </h3>
-                  </div>
-                  <ul className="mt-1">
-                    {filteredRecentChats.map((chat) => (
-                      <li
-                        key={chat.id}
-                        onClick={() => handleSelectChat(chat.id)}
-                        className={`group cursor-pointer text-dark-custom-dark-blue dark:text-white/80 w-full flex justify-between items-center px-4 py-3 hover:bg-gray-100 dark:hover:bg-gray-800/70 transition-colors ${
-                          selectedChat === chat.id
-                            ? "bg-blue-50 dark:bg-blue-900/20 border-l-4 border-blue-500 dark:border-blue-500"
-                            : ""
-                        }`}
-                      >
-                        <span
-                          className={`text-sm ${selectedChat === chat.id ? "font-medium text-blue-600 dark:text-blue-400" : ""}`}
+              {loading ? (
+                <div className="flex items-center justify-center h-full">
+                  <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-500"></div>
+                </div>
+              ) : filteredChats.length > 0 ? (
+                <ul className="mt-1">
+                  {filteredChats.map((chat) => (
+                    <li
+                      key={chat.id}
+                      onClick={() => handleSelectChat(chat.id)}
+                      className={`group cursor-pointer text-dark-custom-dark-blue dark:text-white/80 w-full flex justify-between items-center px-4 py-3 hover:bg-gray-100 dark:hover:bg-gray-800/70 transition-colors ${
+                        selectedChat === chat.id
+                          ? "bg-blue-50 dark:bg-blue-900/20 border-l-4 border-blue-500 dark:border-blue-500"
+                          : ""
+                      }`}
+                    >
+                      <div className="flex-1 min-w-0">
+                        <p
+                          className={`text-sm truncate ${selectedChat === chat.id ? "font-medium text-blue-600 dark:text-blue-400" : ""}`}
                         >
                           {chat.title}
-                        </span>
-                        <span
-                          className={`hidden group-hover:flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400 bg-gray-100 dark:bg-gray-800 px-2 py-1 rounded-full`}
-                        >
-                          <ShareButton />
-                          <DeleteButton />
-                          <MoreButton />
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-
-              {/* Older chats section */}
-              {filteredOlderChats.length > 0 && (
-                <div className="mt-3">
-                  <div className="px-4 py-2 flex items-center gap-2">
-                    <Calendar className="h-4 w-4 text-gray-400 dark:text-gray-500" />
-                    <h3 className="text-sm font-medium text-gray-500 dark:text-gray-400">
-                      This Year
-                    </h3>
-                  </div>
-                  <ul className="mt-1">
-                    {filteredOlderChats.map((chat) => (
-                      <li
-                        key={chat.id}
-                        onClick={() => handleSelectChat(chat.id)}
-                        className={`group cursor-pointer text-dark-custom-dark-blue dark:text-white/80 w-full flex justify-between items-center px-4 py-3 hover:bg-gray-100 dark:hover:bg-gray-800/70 transition-colors ${
-                          selectedChat === chat.id
-                            ? "bg-blue-50 dark:bg-blue-900/20 border-l-4 border-blue-500 dark:border-blue-500"
-                            : ""
-                        }`}
+                        </p>
+                        <p className="text-xs text-gray-500 dark:text-gray-400 truncate mt-1">
+                          {chat.preview}
+                        </p>
+                        <p className="text-xs text-gray-400 dark:text-gray-500 mt-1">{chat.date}</p>
+                      </div>
+                      <span
+                        className={`hidden group-hover:flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400 bg-gray-100 dark:bg-gray-800 px-2 py-1 rounded-full`}
                       >
-                        <span
-                          className={`text-sm text-left ${selectedChat === chat.id ? "font-medium text-blue-600 dark:text-blue-400" : ""}`}
-                        >
-                          {chat.title}
-                        </span>
-                        <span className="hidden group-hover:flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400 bg-gray-100 dark:bg-gray-800 px-2 py-1 rounded-full">
-                          <ShareButton />
-                          <DeleteButton />
-                          <MoreButton />
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-
-              {/* No results */}
-              {searchQuery &&
-                filteredRecentChats.length === 0 &&
-                filteredOlderChats.length === 0 && (
-                  <div className="flex flex-col items-center justify-center h-60 px-4 text-center">
-                    <div className="w-16 h-16 rounded-full bg-gray-100 dark:bg-gray-800 flex items-center justify-center mb-4">
-                      <Search className="h-8 w-8 text-gray-400 dark:text-gray-500" />
-                    </div>
-                    <p className="text-gray-700 dark:text-gray-300 font-medium">
-                      No conversations found
-                    </p>
-                    <p className="text-sm text-gray-500 dark:text-gray-400 mt-1 max-w-xs">
-                      We couldn&apos;t find any conversations matching &dquo;{searchQuery}&dquo;
-                    </p>
+                        <ShareButton />
+                        <DeleteButton />
+                        <MoreButton />
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <div className="flex flex-col items-center justify-center h-60 px-4 text-center">
+                  <div className="w-16 h-16 rounded-full bg-gray-100 dark:bg-gray-800 flex items-center justify-center mb-4">
+                    <Search className="h-8 w-8 text-gray-400 dark:text-gray-500" />
+                  </div>
+                  <p className="text-gray-700 dark:text-gray-300 font-medium">
+                    {searchQuery ? "No conversations found" : "No chats available"}
+                  </p>
+                  <p className="text-sm text-gray-500 dark:text-gray-400 mt-1 max-w-xs">
+                    {searchQuery
+                      ? `We couldn't find any conversations matching "${searchQuery}"`
+                      : "You don't have any previous chats yet"}
+                  </p>
+                  {searchQuery && (
                     <button
                       onClick={() => setSearchQuery("")}
                       className="mt-4 text-blue-500 hover:text-blue-600 dark:text-blue-400 dark:hover:text-blue-300 text-sm font-medium"
                     >
                       Clear search
                     </button>
-                  </div>
-                )}
+                  )}
+                </div>
+              )}
             </div>
           </div>
 
+          {/* Right panel - Preview (keep your existing preview panel) */}
           {/* Right panel - Preview */}
           <div className="hidden md:flex md:w-1/2 lg:w-3/5 flex-col bg-gray-50 dark:bg-gray-800/50 relative">
             {selectedChat ? (

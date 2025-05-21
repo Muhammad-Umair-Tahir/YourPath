@@ -15,6 +15,7 @@ import {
 
 import Cookies from "js-cookie";
 import toast from "react-hot-toast";
+import {CodeIcon, NewtonIcon, SatIcon} from "../CopyButton";
 
 // ----------------------------
 // Types
@@ -90,17 +91,17 @@ export const agents = [
   },
   {
     title: "Newton AI",
-    icon: BotIcon,
+    icon: NewtonIcon,
     desc: "There to help you with your Physics stuff!",
   },
   {
     title: "Code AI",
-    icon: BotIcon,
+    icon: CodeIcon,
     desc: "There to help you with your Coding stuff!",
   },
   {
     title: "SAT AI",
-    icon: BotIcon,
+    icon: SatIcon,
     desc: "There to help you with your SAT stuff!",
   },
 ];

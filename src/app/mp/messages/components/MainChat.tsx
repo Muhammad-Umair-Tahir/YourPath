@@ -30,7 +30,6 @@ const MainChat = ({updateLastMessage}: MainChatProps) => {
   const socketRef = useRef<WebSocket | null>(null);
   const [isSocketOpen, setIsSocketOpen] = useState(false);
   const [isEmojiOpen, setIsEmojiOpen] = useState(false);
-  console.log(`object : ${isSocketOpen} -- ${setChatLoading}`);
 
   // -------------------------------
   // Connecting web socket
@@ -108,7 +107,6 @@ const MainChat = ({updateLastMessage}: MainChatProps) => {
   async function sendPrivateMessage(toId: string, content: string) {
     // Reconnect if the socket is not open
     if (!socketRef.current || socketRef.current.readyState !== WebSocket.OPEN) {
-      console.log("Reconnecting to WebSocket...");
       socketRef.current = connectWebSocket();
 
       // Wait for the connection to open

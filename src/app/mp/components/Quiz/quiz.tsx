@@ -2,6 +2,7 @@
 
 import {useState} from "react";
 import quizStore from "@/app/mp/store/quizStore";
+import CustomMarkdown from "../global/ReactMarkdown";
 
 const QuizModal = () => {
   const {quiz, setShowQuiz, setTotalScore} = quizStore();
@@ -12,10 +13,12 @@ const QuizModal = () => {
   const [showResult, setShowResult] = useState(false);
 
   const closeModal = () => {
-    setIsClosing(true);
-    setTimeout(() => {
-      setShowQuiz();
-    }, 300); // Match this with the transition duration
+    if (showResult) {
+      setIsClosing(true);
+      setTimeout(() => {
+        setShowQuiz();
+      }, 300); // Match this with the transition duration
+    }
   };
 
   const handleNextQuestion = () => {
@@ -81,7 +84,7 @@ const QuizModal = () => {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black bg-opacity-50">
       <div
-        className={`bg-white rounded-lg shadow-xl w-full max-w-md transform transition-all duration-300 ${
+        className={`bg-white rounded-lg shadow-xl w-full max-w-xl transform transition-all duration-300 ${
           isClosing ? "scale-95 opacity-0" : "scale-100 opacity-100"
         }`}
       >
@@ -111,7 +114,7 @@ const QuizModal = () => {
             </button>
           </div>
           <div className="mb-6">
-            <p className="text-gray-800 font-medium mb-4">{quiz[currentQuestionIndex].question}</p>
+            <CustomMarkdown content={quiz[currentQuestionIndex].question} />
             <div className="space-y-3">
               {quiz[currentQuestionIndex].options.map((option, index) => (
                 <button

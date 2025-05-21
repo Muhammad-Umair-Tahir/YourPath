@@ -6,7 +6,16 @@ import toast from "react-hot-toast";
 import {useRouter} from "next/navigation";
 import {useState} from "react";
 import {Formik, Form, Field, ErrorMessage} from "formik";
-import {Eye, EyeOff, Mail, Lock, User2Icon, LockKeyhole, ChevronLeft} from "lucide-react";
+import {
+  Eye,
+  EyeOff,
+  Mail,
+  Lock,
+  User2Icon,
+  LockKeyhole,
+  ChevronLeft,
+  ChevronDown,
+} from "lucide-react";
 import stateStore from "@/store/zuStore";
 import {UserRegisterHandler} from "../../mpHandler/regloHandler";
 // import GoogleAuth from "../../components/global/GoogleAuth";
@@ -88,6 +97,9 @@ const Register = () => {
           initialValues={{
             email: "",
             password: "",
+            cpassword: "",
+            name: "",
+            gender: "",
             rememberMe: false,
             ipAddress: "",
             country: "",
@@ -103,12 +115,13 @@ const Register = () => {
               values.city = res.data.city;
               values.country = res.data.country;
               const resp = await UserRegisterHandler(values);
+
               if (resp.status === 200) {
                 toast.success("Let's Learn!", {
                   duration: 3000,
                   position: "top-center",
                 });
-                route.push("/mp/chatbot");
+                route.push("/mp/login/otp");
               } else if (resp.status === 401) {
                 setMessage(resp?.message);
                 setLoading(false);
@@ -125,7 +138,7 @@ const Register = () => {
             }
           }}
         >
-          {() => (
+          {({errors, touched}) => (
             <Form className="space-y-4 reglo-form lg:my-10">
               <div className="relative">
                 <Field
@@ -148,25 +161,57 @@ const Register = () => {
                 <Mail className="absolute left-3 top-2.5 h-5 w-5 text-dark-custom-blue dark:text-light-light-white" />
               </div>
 
-              <div className="my-4 relative">
-                <User2Icon className="absolute left-3 top-2.5 h-5 w-5 text-dark-custom-blue dark:text-gray-400 z-10" />
-                <Field
-                  as="select"
-                  name="gender"
-                  id="gender"
-                  className="reglo-input-field py-2 pl-10 " // Add left padding to make room for the icon
-                >
-                  <option
-                    value=""
-                    disabled
-                    className="text-dark-custom-dark-blue dark:text-gray-400 px-2 bg-white"
+              {/* Gender Field */}
+              <div className="space-y-2">
+                <div className="relative">
+                  <Field
+                    as="select"
+                    id="gender"
+                    name="gender"
+                    className={`w-full p-3 pr-10 rounded-lg border appearance-none ${
+                      errors.gender && touched.gender
+                        ? "border-rose-500 text-rose-500 dark:text-rose-400 focus:ring-rose-500 focus:border-rose-500"
+                        : "border-gray-300 dark:border-gray-600 text-gray-900 dark:text-light-light-white focus:ring-blue-500 focus:border-blue-500"
+                    } bg-transparent placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:ring-2 transition-all duration-200`}
                   >
-                    Select a Gender
-                  </option>
-                  <option value="male">Male</option>
-                  <option value="female">Female</option>
-                </Field>
-                <ErrorMessage name="gender" component="div" className="text-red-500 text-sm mt-1" />
+                    <option disabled={true} value="" className="text-gray-500">
+                      Select Gender
+                    </option>
+                    <option value="male" className="text-gray-900">
+                      Male
+                    </option>
+                    <option value="female" className="text-gray-900">
+                      Female
+                    </option>
+                  </Field>
+
+                  {/* Custom dropdown icon */}
+                  <div className="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
+                    <ChevronDown
+                      className={`h-5 w-5 ${errors.gender && touched.gender ? "text-rose-500 dark:text-rose-400" : "text-gray-500 dark:text-gray-400"}`}
+                    />
+                  </div>
+                  <div className="px-2"></div>
+                  {errors.gender && touched.gender && (
+                    <div className="absolute inset-y-0 right-0 flex items-center pr-7 pointer-events-none">
+                      <svg
+                        className="h-5 w-5 text-rose-500"
+                        xmlns="http://www.w3.org/2000/svg"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <line x1="12" y1="8" x2="12" y2="12"></line>
+                        <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                      </svg>
+                    </div>
+                  )}
+                </div>
+                <ErrorMessage name="gender" component="p" className="mt-1 text-sm text-rose-500" />
               </div>
               <div className="relative">
                 <Field
