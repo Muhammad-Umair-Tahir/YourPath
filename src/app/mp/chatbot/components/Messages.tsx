@@ -125,7 +125,7 @@ const ChatbotMessages = memo(() => {
               className={`inline-block rounded-xl break-words overflow-x-scroll scroll-container p-1 ${
                 message.role !== "PathAI"
                   ? "text-light-light-black max-w-2xl lg:max-w-xl"
-                  : "text-light-light-black dark:text-dark-primary-text max-w-xs sm:max-w-xl lg:max-w-3xl"
+                  : "text-light-light-black max-w-xs sm:max-w-xl lg:max-w-3xl"
               }`}
             >
               {message.role !== "PathAI" ? (
@@ -186,15 +186,11 @@ const ChatbotMessages = memo(() => {
                               <div className="flex items-center space-x-2 p-4">
                                 <div className="loader animate-spin rounded-full h-6 w-6 border-t-2 border-b-2 border-blue-500"></div>
                                 {isDropdown ? (
-                                  <span className="text-gray-500 dark:text-gray-300">
-                                    {thinkingMessage}
-                                  </span>
+                                  <span className="text-gray-500">{thinkingMessage}</span>
                                 ) : (
                                   <div className="flex justify-between">
                                     <ChevronDown />
-                                    <span className="text-gray-500 dark:text-gray-300">
-                                      {"Thinking"}
-                                    </span>
+                                    <span className="text-gray-500 ">{"Thinking"}</span>
                                   </div>
                                 )}
                               </div>
@@ -205,9 +201,9 @@ const ChatbotMessages = memo(() => {
                           <div className="icon">
                             <CopyButton selection={message.content} />
                           </div>
-                          <div className="icon">
+                          {/* <div className="icon">
                             <ShareButton />
-                          </div>
+                          </div> */}
                           <div className="icon">
                             <ThumbsUp />
                           </div>

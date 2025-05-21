@@ -56,12 +56,12 @@ const WordMeaningPopover = ({selection, onClose}: RenderPopoverProps) => {
   return (
     <div className="relative z-50">
       <div className="absolute top-0 left-0 transform -translate-y-full -translate-x-1/2">
-        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 overflow-hidden w-64">
+        <div className="bg-white rounded-lg shadow-lg border border-gray-200 overflow-hidden w-64">
           {/* Header */}
-          <div className="flex items-center justify-between px-3 py-1.5 border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800">
+          <div className="flex items-center justify-between px-3 py-1.5 border-b border-gray-200 bg-gray-50 ">
             <div className="flex items-center space-x-1.5">
-              <BookOpen className="h-3.5 w-3.5 text-blue-500 dark:text-blue-400" />
-              <h3 className="text-xs font-medium text-gray-700 dark:text-gray-300 truncate max-w-[150px]">
+              <BookOpen className="h-3.5 w-3.5 text-blue-500" />
+              <h3 className="text-xs font-medium text-gray-700 truncate max-w-[150px]">
                 {selection.length > 25 ? `${selection.substring(0, 25)}...` : selection}
               </h3>
             </div>
@@ -69,7 +69,7 @@ const WordMeaningPopover = ({selection, onClose}: RenderPopoverProps) => {
             {onClose && (
               <button
                 onClick={onClose}
-                className="p-0.5 rounded-full hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 transition-colors"
+                className="p-0.5 rounded-full hover:bg-gray-200 text-gray-500 hover:text-gray-700 transition-colors"
                 aria-label="Close"
               >
                 <X className="h-3.5 w-3.5" />
@@ -100,8 +100,8 @@ const WordMeaningPopover = ({selection, onClose}: RenderPopoverProps) => {
                         p-1.5 rounded-md transition-colors
                         ${
                           meaning
-                            ? "bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400"
-                            : "bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-600"
+                            ? "bg-blue-100 text-blue-600 "
+                            : "bg-gray-100 text-gray-600 hover:bg-gray-200 "
                         }
                         ${!isSelectionValid && "opacity-50 cursor-not-allowed"}
                       `}
@@ -119,8 +119,8 @@ const WordMeaningPopover = ({selection, onClose}: RenderPopoverProps) => {
                       p-1.5 rounded-md transition-colors
                       ${
                         copied
-                          ? "bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400"
-                          : "bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-600"
+                          ? "bg-green-100 text-green-600"
+                          : "bg-gray-100  text-gray-600 hover:bg-gray-200"
                       }
                     `}
                     aria-label={copied ? "Copied" : "Copy text"}
@@ -130,7 +130,7 @@ const WordMeaningPopover = ({selection, onClose}: RenderPopoverProps) => {
                 </Tooltip>
               </div>
 
-              <div className="text-xs text-gray-500 dark:text-gray-400">
+              <div className="text-xs text-gray-500">
                 {wordCount} {wordCount === 1 ? "word" : "words"}
               </div>
             </div>
@@ -138,22 +138,22 @@ const WordMeaningPopover = ({selection, onClose}: RenderPopoverProps) => {
             {/* Word meaning content */}
             {loading ? (
               <div className="flex items-center justify-center py-3">
-                <Loader2 className="h-4 w-4 text-blue-500 dark:text-blue-400 animate-spin mr-2" />
-                <p className="text-xs text-gray-600 dark:text-gray-400">Loading...</p>
+                <Loader2 className="h-4 w-4 text-blue-500 animate-spin mr-2" />
+                <p className="text-xs text-gray-600">Loading...</p>
               </div>
             ) : error ? (
-              <div className="bg-red-50 dark:bg-red-900/10 border border-red-100 dark:border-red-900/20 rounded p-2 text-center">
-                <p className="text-xs text-red-600 dark:text-red-400">{error}</p>
+              <div className="bg-red-50 border border-red-100 rounded p-2 text-center">
+                <p className="text-xs text-red-600">{error}</p>
               </div>
             ) : meaning ? (
-              <div className="max-h-[150px] overflow-y-auto scrollbar-thin scrollbar-thumb-gray-300 dark:scrollbar-thumb-gray-600 bg-gray-50 dark:bg-gray-700/50 rounded p-2">
-                <div className="prose prose-sm dark:prose-invert max-w-none">
+              <div className="max-h-[150px] overflow-y-auto scrollbar-thin scrollbar-thumb-gray-300 bg-gray-50 rounded p-2">
+                <div className="prose prose-sm max-w-none">
                   <CustomMarkdown content={meaning} />
                 </div>
               </div>
             ) : (
               <div className="py-1 text-center">
-                <p className="text-xs text-gray-500 dark:text-gray-400">
+                <p className="text-xs text-gray-500">
                   {isSelectionValid
                     ? "Click the book icon to get the meaning"
                     : "Please select 3 words or fewer to fetch meaning"}
@@ -164,7 +164,7 @@ const WordMeaningPopover = ({selection, onClose}: RenderPopoverProps) => {
         </div>
 
         {/* Pointer */}
-        <div className="absolute left-1/2 top-full -translate-x-1/2 -mt-1 border-8 border-transparent border-t-white dark:border-t-gray-800"></div>
+        <div className="absolute left-1/2 top-full -translate-x-1/2 -mt-1 border-8 border-transparent border-t-white"></div>
       </div>
     </div>
   );

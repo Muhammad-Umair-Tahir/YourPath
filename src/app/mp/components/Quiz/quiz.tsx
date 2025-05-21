@@ -1,16 +1,56 @@
 "use client";
 
-import {useState} from "react";
+import {useEffect, useState} from "react";
 import quizStore from "@/app/mp/store/quizStore";
 import CustomMarkdown from "../global/ReactMarkdown";
+import {quizResultHandler} from "../../mpHandler/quizHandler";
 
-const QuizModal = () => {
+const QuizModal = ({sessionId}: {sessionId: string | undefined}) => {
   const {quiz, setShowQuiz, setTotalScore} = quizStore();
   const [isClosing, setIsClosing] = useState(false);
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [selectedAnswer, setSelectedAnswer] = useState<number | null>(null);
   const [score, setScore] = useState(0);
   const [showResult, setShowResult] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [analysisMessage, setAnalysisMessage] = useState("");
+
+  // API call when showResult becomes true
+  useEffect(() => {
+    if (showResult) {
+      const submitQuizResults = async () => {
+        setIsSubmitting(true);
+        try {
+          const quizResult = {
+            conversation_id: sessionId,
+            quiz_id: quiz,
+            user_answers: selectedAnswer,
+          };
+          console.log(`quiz result: ${JSON.stringify(quizResult)}`);
+          const response = await quizResultHandler();
+
+          // if (!response.ok) {
+          //   throw new Error('Failed to submit quiz results');
+          // }
+
+          // Show analysis message instead of console.log
+          setAnalysisMessage("PathAI will provide you a detailed analysis now");
+
+          // Clear the message after 5 seconds
+          setTimeout(() => {
+            setAnalysisMessage("");
+          }, 5000);
+        } catch (error) {
+          console.error("Error submitting quiz:", error);
+          setAnalysisMessage("Failed to submit quiz results. Please try again.");
+        } finally {
+          setIsSubmitting(false);
+        }
+      };
+
+      submitQuizResults();
+    }
+  }, [showResult, quiz, score, selectedAnswer]);
 
   const closeModal = () => {
     if (showResult) {
@@ -75,6 +115,12 @@ const QuizModal = () => {
                 You scored {score} out of {quiz.length}!
               </p>
             </div>
+            {isSubmitting && <p className="text-blue-500 mt-2">Submitting results...</p>}
+            {analysisMessage && (
+              <div className="mt-4 p-3 bg-blue-50 text-blue-700 rounded-lg animate-fade-in">
+                {analysisMessage}
+              </div>
+            )}
           </div>
         </div>
       </div>

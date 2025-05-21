@@ -29,7 +29,7 @@ const NewChat = () => {
   // }, [sessionID]); // add sessionID as dependency
 
   return (
-    <div className="h-screen mx-auto text-center w-full grid items-center justify-center text-dark-custom-dark-blue dark:text-white">
+    <div className="h-screen mx-auto text-center w-full grid items-center justify-center text-dark-custom-dark-blue">
       <div className="intro">
         <div className="heading">
           <h1 className="text-3xl">Welcome to PathAI</h1>

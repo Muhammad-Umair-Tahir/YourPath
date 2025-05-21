@@ -12,11 +12,11 @@ const UserImage = (data: any) => {
           alt={`${userName}'s profile picture`}
           width={80}
           height={80}
-          className="w-10 h-10 rounded-full border border-light-light-black dark:bg-dark-custom-dark-blue"
+          className="w-10 h-10 rounded-full border border-light-light-black"
         />
       ) : (
-        <div className={`${data.friendName ? 'size-12' : data.name ? 'size-16' : 'size-14'}  flex items-center justify-center border border-light-light-black dark:bg-dark-custom-blue-stroke rounded-full`}>
-          <p className="text-black dark:text-dark-primary-text">
+        <div className={`${data.friendName ? 'size-12' : data.name ? 'size-16' : 'size-14'}  flex items-center justify-center border border-light-light-black rounded-full`}>
+          <p className="text-black">
             {userName[0].toUpperCase()}
           </p>
         </div>

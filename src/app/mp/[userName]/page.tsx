@@ -19,7 +19,7 @@ export const metadata: Metadata = {
 export default function UserProfile() {
   return (
     <>
-      <section className="text-dark-primary-text bg-white dark:bg-dark-custom-dark-blue h-screen">
+      <section className="text-dark-primary-text bg-white h-screen">
         <ProfileSettings />
       </section>
     </>

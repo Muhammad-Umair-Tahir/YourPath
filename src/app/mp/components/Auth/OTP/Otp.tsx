@@ -91,7 +91,7 @@ const Otp = () => {
     // Check if email is null/undefined/empty
     return (
       <div className="min-h-screen flex flex-col items-center justify-center text-center px-4">
-        <h1 className="text-dark-custom-dark-blue dark:text-light-light-white text-3xl pb-5">
+        <h1 className="text-dark-custom-dark-blue text-3xl pb-5">
           Please Register First
         </h1>
         <Link className="text-dark-logo-primary hover:underline text-lg" href={"/mp/login"}>
@@ -194,14 +194,14 @@ const Otp = () => {
   // Render OTP page
   // ----------------------------
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-100 dark:bg-gray-900 px-4 sm:px-6 lg:px-8">
-      <div className="bg-white dark:bg-gray-800 p-4 sm:p-6 md:p-8 rounded-lg shadow-md w-full max-w-md">
+    <div className="min-h-screen flex items-center justify-center bg-gray-100 px-4 sm:px-6 lg:px-8">
+      <div className="bg-white p-4 sm:p-6 md:p-8 rounded-lg shadow-md w-full max-w-md">
         {" "}
         {/* Adjusted max-width */}
-        <h2 className="text-xl sm:text-2xl md:text-3xl font-bold mb-4 sm:mb-6 text-center text-gray-800 dark:text-white">
+        <h2 className="text-xl sm:text-2xl md:text-3xl font-bold mb-4 sm:mb-6 text-center text-gray-800">
           Enter OTP
         </h2>
-        <p className="text-center text-gray-600 dark:text-gray-300 mb-4 sm:mb-6 text-sm sm:text-base">
+        <p className="text-center text-gray-600 mb-4 sm:mb-6 text-sm sm:text-base">
           An OTP has been sent to <span className="font-medium">{email}</span>.
         </p>
         <Formik

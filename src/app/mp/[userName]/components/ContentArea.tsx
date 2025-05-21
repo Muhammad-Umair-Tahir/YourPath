@@ -31,7 +31,7 @@ const ProfileSettings = () => {
   const {user, userName} = stateStore();
 
   return (
-    <div className="bg-white dark:bg-dark-custom-dark-blue">
+    <div className="bg-white">
       <main className="mx-auto max-w-4xl pt-32 mb-10">
         {/* 
         // ------------------------
@@ -41,7 +41,7 @@ const ProfileSettings = () => {
         <div className="relative ml-4 mb-20 flex items-center gap-4">
           <UserImage {...user} />
           <div>
-            <h2 className="text-xl font-semibold text-dark-custom-dark-blue dark:text-light-light-white">
+            <h2 className="text-xl font-semibold text-dark-custom-dark-blue ">
               {userName}
             </h2>
             <p className="text-dark-secondary-text">{user?.bio}</p>
@@ -96,7 +96,7 @@ const ProfileSettings = () => {
               <div className="relative m-3 col-span-2">
                 <label
                   htmlFor="bio"
-                  className="block text-sm font-medium text-dark-custom-dark-blue dark:text-light-light-white"
+                  className="block text-sm font-medium text-dark-custom-dark-blue"
                 >
                   Bio
                 </label>
@@ -118,7 +118,7 @@ const ProfileSettings = () => {
               <div className="relative m-3 col-span-2 md:col-span-1">
                 <label
                   htmlFor="degree"
-                  className="block text-sm font-medium text-dark-custom-dark-blue dark:text-light-light-white"
+                  className="block text-sm font-medium text-dark-custom-dark-blue"
                 >
                   Degree
                 </label>
@@ -140,7 +140,7 @@ const ProfileSettings = () => {
               <div className="relative m-3 col-span-2 md:col-span-1">
                 <label
                   htmlFor="department"
-                  className="block text-sm font-medium text-dark-custom-dark-blue dark:text-light-light-white"
+                  className="block text-sm font-medium text-dark-custom-dark-blue"
                 >
                   Department
                 </label>
@@ -167,7 +167,7 @@ const ProfileSettings = () => {
               <div className="relative m-3 col-span-2 md:col-span-1">
                 <label
                   htmlFor="institution"
-                  className="block text-sm font-medium text-dark-custom-dark-blue dark:text-light-light-white"
+                  className="block text-sm font-medium text-dark-custom-dark-blue"
                 >
                   Institution
                 </label>
@@ -193,7 +193,7 @@ const ProfileSettings = () => {
               <div className="relative m-3 col-span-2 md:col-span-1">
                 <label
                   htmlFor="sim"
-                  className="block text-sm font-medium text-dark-custom-dark-blue dark:text-light-light-white"
+                  className="block text-sm font-medium text-dark-custom-dark-blue "
                 >
                   You are
                 </label>

@@ -8,7 +8,7 @@ import Link from "next/link";
 const Heading = ({title}: {title: string}) => {
   return (
     <>
-      <div className="text-dark-custom-dark-blue dark:text-light-light-white mx-2">
+      <div className="text-dark-custom-dark-blue mx-2">
         <Link
           href={{
             query: {get: title.toLowerCase()},

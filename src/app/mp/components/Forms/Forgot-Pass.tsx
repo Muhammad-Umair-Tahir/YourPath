@@ -108,7 +108,7 @@ const ForgotPassword = () => {
           </div>
         )}
 
-        <p className="text-center text-sm mt-8 text-dark-custom-dark-blue dark:text-[#1D68FF]">
+        <p className="text-center text-sm mt-8 text-dark-custom-dark-blue ">
           Need help?{" "}
           <Link
             href="mailto:info2mypath@gmail.com"

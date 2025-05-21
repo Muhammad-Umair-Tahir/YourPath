@@ -64,11 +64,11 @@ export const profileDropdownLinks = [
     href: "/mp/",
     icon: <User2 className="icon-color mr-3" />,
   },
-  {
-    title: "Settings",
-    href: "/mp/settings",
-    icon: <Settings className="icon-color mr-3" />,
-  },
+  // {
+  //   title: "Settings",
+  //   href: "/mp/settings",
+  //   icon: <Settings className="icon-color mr-3" />,
+  // },
 ];
 
 // ----------------------------
@@ -170,12 +170,12 @@ export const getInitials = (userName: string) => {
 // Generate a consistent color based on username
 export const generateColor = (name: string) => {
   const colors = [
-    "bg-green-100 text-green-600 dark:bg-green-900/40 dark:text-green-300",
-    "bg-blue-100 text-blue-600 dark:bg-blue-900/40 dark:text-blue-300",
-    "bg-purple-100 text-purple-600 dark:bg-purple-900/40 dark:text-purple-300",
-    "bg-amber-100 text-amber-600 dark:bg-amber-900/40 dark:text-amber-300",
-    "bg-rose-100 text-rose-600 dark:bg-rose-900/40 dark:text-rose-300",
-    "bg-cyan-100 text-cyan-600 dark:bg-cyan-900/40 dark:text-cyan-300",
+    "bg-green-100 text-green-600 ",
+    "bg-blue-100 text-blue-600 ",
+    "bg-purple-100 text-purple-600 ",
+    "bg-amber-100 text-amber-600 ",
+    "bg-rose-100 text-rose-600 ",
+    "bg-cyan-100 text-cyan-600 ",
   ];
 
   let hash = 0;

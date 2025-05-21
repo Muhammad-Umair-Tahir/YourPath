@@ -14,7 +14,7 @@ import Link from "next/link";
 import Image from "next/image";
 // ----------------------------
 // Login code starts here
-// ----------------------------   
+// ----------------------------
 const Login = () => {
   // ----------------------------
   // Setting vars
@@ -43,7 +43,7 @@ const Login = () => {
           <Link href={"/"} className="my-2 text-[#1D68FF] flex items-center hover:underline">
             <ChevronLeft /> &nbsp;Go to Home
           </Link>
-          <h1 className="text-3xl font-bold text-[#1D68FF] text-[40px] my-2" >Welcome back!</h1>
+          <h1 className="text-3xl font-bold text-[#1D68FF] text-[40px] my-2">Welcome back!</h1>
           <p className="text-sm text-dark-custom-dark-blue dark:text-[#1D68FF]">
             Glad to have you back. Please login to continue your learning path!
           </p>
@@ -142,7 +142,7 @@ const Login = () => {
           </div>
         )}
 
-        <p className="text-center text-sm mt-4 text-dark-custom-dark-blue dark:text-light-light-white lg:mt-5">
+        <p className="text-center text-sm mt-4 text-dark-custom-dark-blue lg:mt-5">
           Don&apos;t have an account?{" "}
           <button
             onClick={setReglo}

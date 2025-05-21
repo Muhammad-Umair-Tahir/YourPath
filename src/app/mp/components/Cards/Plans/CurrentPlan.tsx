@@ -8,7 +8,7 @@ import Image from "next/image";
 // -----------------------
 const CurrentPlan = () => {
   return (
-    <div className="text-dark-custom-blue dark:text-light-light-white rounded-md px-4 py-3 flex flex-row justify-between items-center">
+    <div className="text-dark-custom-blue rounded-md px-4 py-3 flex flex-row justify-between items-center">
       <Image
         src={"/assets/images/icons/currency_icon.svg"}
         width={30}

@@ -75,12 +75,12 @@ const ChatHistoryCard = ({chat}: ChatHistoryCardProps) => {
   return (
     <div
       onClick={handleSelectChat}
-      className={`flex items-center gap-3 pl-2 py-4 hover:bg-dark-primary-text hover:dark:bg-dark-text-hover ${selectedChat == chat && "bg-dark-primary-text dark:bg-dark-text-hover"}  cursor-pointer border-b dark:border-slate-700 rounded transition-all`}
+      className={`flex items-center gap-3 pl-2 py-4 hover:bg-dark-primary-text ${selectedChat == chat && "bg-dark-primary-text"}  cursor-pointer border-b rounded transition-all`}
     >
       <UserImage {...Object(chat)} />
       <div className="flex-1 min-w-0">
         <div className="flex justify-between items-center">
-          <h3 className="font-medium truncate text-dark-custom-dark-blue dark:text-light-light-white">
+          <h3 className="font-medium truncate text-dark-custom-dark-blue">
             {chat.friendName}
           </h3>
           <div className="">

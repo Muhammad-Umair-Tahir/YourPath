@@ -86,12 +86,12 @@ const ProfileDropdown = () => {
         <div
           className={`
           size-10 rounded-full flex items-center justify-center
-          bg-white dark:bg-[#253852] 
-          border-2 border-gray-200 dark:border-gray-700
+          bg-white
+          border-2 border-gray-200 
           shadow-sm hover:shadow-md
           transition-all duration-200 ease-in-out
-          ${open ? "ring-2 ring-blue-500 dark:ring-blue-400 ring-offset-2 dark:ring-offset-gray-900" : ""}
-          group-hover:border-blue-300 dark:group-hover:border-blue-700
+          ${open ? "ring-2 ring-blue-500  ring-offset-2" : ""}
+          group-hover:border-blue-300
         `}
         >
           {user?.img ? (
@@ -111,12 +111,12 @@ const ProfileDropdown = () => {
           )}
 
           {/* Online indicator */}
-          <span className="absolute bottom-0 right-0 block size-2.5 rounded-full bg-green-500 ring-2 ring-white dark:ring-gray-900"></span>
+          <span className="absolute bottom-0 right-0 block size-2.5 rounded-full bg-green-500 ring-2 ring-white"></span>
         </div>
 
         {/* Dropdown indicator (optional) */}
         <ChevronDown
-          className={`hidden sm:block h-4 w-4 text-gray-500 dark:text-gray-400 transition-transform duration-200 ${open ? "rotate-180" : ""}`}
+          className={`hidden sm:block h-4 w-4 text-gray-500 transition-transform duration-200 ${open ? "rotate-180" : ""}`}
         />
       </div>
 
@@ -134,9 +134,9 @@ const ProfileDropdown = () => {
             aria-orientation="vertical"
             aria-labelledby="user-menu"
           >
-            <div className="rounded-xl shadow-lg overflow-hidden bg-white dark:bg-[#1a2b42] border border-gray-200 dark:border-gray-700/50">
+            <div className="rounded-xl shadow-lg overflow-hidden bg-white border border-gray-200">
               {/* User info header */}
-              <div className="px-4 py-3 bg-gray-50 dark:bg-[#253852]">
+              <div className="px-4 py-3 bg-gray-50">
                 <div className="flex items-center gap-3">
                   <div
                     className={`size-12 rounded-full flex items-center justify-center ${avatarColor}`}
@@ -144,12 +144,8 @@ const ProfileDropdown = () => {
                     <span className="font-medium">{getInitials(userName)}</span>
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium text-gray-900 dark:text-white truncate">
-                      {userName}
-                    </p>
-                    <p className="text-xs text-gray-500 dark:text-gray-400 truncate">
-                      ID: {user?.id.slice(-6)}
-                    </p>
+                    <p className="text-sm font-medium text-gray-900 truncate">{userName}</p>
+                    <p className="text-xs text-gray-500 truncate">ID: {user?.id.slice(-6)}</p>
                   </div>
                 </div>
               </div>
@@ -167,12 +163,12 @@ const ProfileDropdown = () => {
                           user?.id.slice(-2)
                         : dropdownLink.href
                     }
-                    className="group flex items-center px-4 py-2.5 text-sm hover:bg-gray-50 dark:hover:bg-[#2a3f5a] transition-colors"
+                    className="group flex items-center px-4 py-2.5 text-sm hover:bg-gray-50 transition-colors"
                     role="menuitem"
                     onClick={() => setOpen(false)}
                   >
                     {dropdownLink.icon}
-                    <span className="text-gray-700 dark:text-gray-200 group-hover:text-gray-900 dark:group-hover:text-white transition-colors">
+                    <span className="text-gray-700  group-hover:text-gray-900 transition-colors">
                       {dropdownLink.title}
                     </span>
                   </Link>
@@ -183,31 +179,31 @@ const ProfileDropdown = () => {
                   <Link
                     href="https://admin-mypath.vercel.app/signin"
                     target="_blank"
-                    className="group flex items-center px-4 py-2.5 text-sm hover:bg-gray-50 dark:hover:bg-[#2a3f5a] transition-colors"
+                    className="group flex items-center px-4 py-2.5 text-sm hover:bg-gray-50 transition-colors"
                     role="menuitem"
                     onClick={() => setOpen(false)}
                   >
-                    <User2Icon className="mr-3 h-5 w-5 text-gray-500 dark:text-gray-400 group-hover:text-blue-500 dark:group-hover:text-blue-400 transition-colors" />
-                    <span className="text-gray-700 dark:text-gray-200 group-hover:text-gray-900 dark:group-hover:text-white transition-colors">
+                    <User2Icon className="mr-3 h-5 w-5 text-gray-500  group-hover:text-blue-500 transition-colors" />
+                    <span className="text-gray-700  group-hover:text-gray-900 transition-colors">
                       Admin Panel
                     </span>
-                    <ExternalLink className="ml-auto h-3.5 w-3.5 text-gray-400 dark:text-gray-500" />
+                    <ExternalLink className="ml-auto h-3.5 w-3.5 text-gray-400" />
                   </Link>
                 )}
               </div>
 
               {/* Divider */}
-              <div className="h-px bg-gradient-to-r from-transparent via-gray-200 dark:via-gray-700 to-transparent"></div>
+              <div className="h-px bg-gradient-to-r from-transparent via-gray-200 to-transparent"></div>
 
               {/* Logout button */}
               <div className="py-1.5">
                 <button
                   onClick={handleLogout}
-                  className="group flex w-full items-center px-4 py-2.5 text-sm hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
+                  className="group flex w-full items-center px-4 py-2.5 text-sm hover:bg-red-50 transition-colors"
                   role="menuitem"
                 >
-                  <LogOut className="mr-3 h-5 w-5 text-gray-500 dark:text-gray-400 group-hover:text-red-500 dark:group-hover:text-red-400 transition-colors" />
-                  <span className="text-gray-700 dark:text-gray-200 group-hover:text-red-600 dark:group-hover:text-red-300 transition-colors">
+                  <LogOut className="mr-3 h-5 w-5 text-gray-500  group-hover:text-red-500 transition-colors" />
+                  <span className="text-gray-700 group-hover:text-red-600 transition-colors">
                     Logout
                   </span>
                 </button>

@@ -202,9 +202,9 @@ const ChatHistoryModal = ({setShowChatHistory}: {setShowChatHistory: (value: boo
                       <span
                         className={`hidden group-hover:flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400 bg-gray-100 dark:bg-gray-800 px-2 py-1 rounded-full`}
                       >
-                        <ShareButton />
+                        {/* <ShareButton /> */}
                         <DeleteButton />
-                        <MoreButton />
+                        {/* <MoreButton /> */}
                       </span>
                     </li>
                   ))}

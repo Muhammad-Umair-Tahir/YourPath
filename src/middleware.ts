@@ -3,7 +3,9 @@ import {NextRequest, NextResponse} from "next/server";
 export function middleware(request: NextRequest) {
   const url = request.nextUrl;
   const token = request.cookies.get("serviceToken");
-
+  if (url.pathname.match("/mp/reset-password")) {
+    return NextResponse.next();
+  }
   if (!token && token == undefined) {
     // Unauthenticated user: Redirect to /mp/login unless already there
     if (!url.pathname.startsWith("/mp/login")) {

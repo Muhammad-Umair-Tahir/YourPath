@@ -34,8 +34,8 @@ const UserName = () => {
   }, []);
 
   return (
-    <div className="pl-14 py-2 fixed grid items-center border-b border-slate-200 dark:border-slate-700 bg-white dark:bg-dark-custom-dark-blue w-full z-10">
-      <p className="font-semibold text-black dark:text-dark-primary-text">{userName}</p>
+    <div className="pl-14 py-2 fixed grid items-center border-b border-slate-200 bg-white w-full z-10">
+      <p className="font-semibold text-black">{userName}</p>
       <span className="text-xs text-gray-500 ">{currentDate}</span>
     </div>
   );

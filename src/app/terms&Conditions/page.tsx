@@ -30,9 +30,11 @@ export default function TermsConditions() {
                 Introduction
               </h2>
               <p className="mt-4 text-light-black/90 dark:text-secondary-text">
-                Welcome to MyPath! These Terms and Conditions (&dquo;Terms&dquo;) govern your use of
-                our website, mobile app, and related services (collectively, the
-                &dquo;Platform&dquo;). By using MyPath, you agree to these Terms.
+                Welcome to MyPath! These Terms and Conditions (
+                <span className="text-dark-logo-primary">Terms</span>) govern your use of our
+                website, mobile app, and related services (collectively, the
+                <span className="text-dark-logo-primary"> Platform</span>). By using MyPath, you
+                agree to these Terms.
               </p>
             </section>
 
@@ -250,7 +252,7 @@ export default function TermsConditions() {
                 <p className="text-light-black/90 dark:text-secondary-text mb-3">
                   MyPath is provided{" "}
                   <span className="font-medium text-text-blue dark:text-logo-primary">
-                    &dquo;as is.&dquo;
+                    <span className="text-dark-logo-primary">as is.</span>
                   </span>{" "}
                   We do not guarantee that:
                 </p>

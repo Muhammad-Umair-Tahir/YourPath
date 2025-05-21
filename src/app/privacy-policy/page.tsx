@@ -44,7 +44,9 @@ export default function PrivacyPolicy() {
               <p className="mt-4 text-light-black/90 dark:text-secondary-text">
                 MyPath is an EdTech platform designed to provide personalized academic, career, and
                 mental health support for students across Pakistan. This policy applies to all
-                services provided by MyPath (&dquo;we&dquo;, &dquo;us&dquo;, or &dquo;our&dquo;).
+                services provided by MyPath (<span className="text-dark-logo-primary">we</span>,
+                <span className="text-dark-logo-primary">us</span>, or{" "}
+                <span className="text-dark-logo-primary">our</span>).
               </p>
             </section>
 
@@ -439,8 +441,9 @@ export default function PrivacyPolicy() {
                 Changes to This Policy
               </h2>
               <p className="mt-4 text-light-black/90 dark:text-secondary-text">
-                We may update this Privacy Policy. When we do, we will revise the &dquo;Effective
-                Date&dquo; above and notify you via email or platform alert.
+                We may update this Privacy Policy. When we do, we will revise the{" "}
+                <span className="text-dark-logo-primary">Effective Date</span> above and notify you
+                via email or platform alert.
               </p>
             </section>
 

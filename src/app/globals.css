@@ -20,15 +20,15 @@
 
   .formik-form input,
   select {
-    @apply my-5 bg-transparent p-3 border border-blue-400 focus:outline-none focus:bg-transparent text-black dark:text-white;
+    @apply my-5 bg-transparent p-3 border border-blue-400 focus:outline-none focus:bg-transparent text-black;
   }
 
   .field_label {
-    @apply text-black dark:text-white;
+    @apply text-black;
   }
 
   .fields {
-    @apply border border-blue-400 focus:outline-none focus:bg-transparent text-black dark:text-white px-2 py-2 w-full my-5;
+    @apply border border-blue-400 focus:outline-none focus:bg-transparent text-black px-2 py-2 w-full my-5;
   }
 
   .form {

@@ -5,14 +5,8 @@ import {memo, useCallback, useEffect, useRef, useState} from "react";
 import {useChatbotStore} from "../../store/chatbotStore";
 import {ChatbotMessageType} from "@/types";
 import stateStore from "@/store/zuStore";
-import {
-  chatbotChat,
-  clearChat,
-  createChatbotChat,
-  visualizer,
-} from "../../mpHandler/chatbotChatHandler";
+import {chatbotChat, createChatbotChat, visualizer} from "../../mpHandler/chatbotChatHandler";
 import {dropUpOptions, oneChabotMessage} from "../../components/global/constants";
-import ConfirmationModal from "../../components/Modal/ConfirmationModal";
 import DropUp from "../../components/Dropdown/dropUp";
 import quizStore from "@/app/mp/store/quizStore";
 import QuizModal from "../../components/Quiz/quiz";
@@ -31,7 +25,7 @@ const ChatbotInputField = memo(() => {
     newChat,
     setSessionID,
     setNewChat,
-    setFetchChat,
+
     setInputMessage,
     setRemainingWords,
     setMessages,
@@ -40,7 +34,7 @@ const ChatbotInputField = memo(() => {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const [internet, setInternet] = useState(false);
   const [atDropdown, setAtDropdown] = useState(false);
-  const [deleteChat, setDeleteChat] = useState<boolean>(false);
+
   const [isQuiz, setIsQuiz] = useState<boolean>(false);
   const [selectedIndex, setSelectedIndex] = useState<number>(0);
 
@@ -243,41 +237,7 @@ const ChatbotInputField = memo(() => {
       setThinking(false);
     }
   };
-  const confirmClear = () => {
-    setDeleteChat(true);
-    setFetchChat(true);
-    setNewChat(false);
-  };
-  const closeModal = () => setDeleteChat(false);
-  // ------------------
-  // Clearing Chat function
-  // ------------------
-  const handleClearChat = async () => {
-    try {
-      const message: ChatbotMessageType = oneChabotMessage({
-        newChat,
-        conversation_id: sessionID,
-        role: "PathAI",
-        category: "chat",
-        content: "Erasing...",
-      }) as ChatbotMessageType;
-      setThinking(true);
-      setMessages((prevMessages) => [
-        ...prevMessages.filter((msg) => msg.content !== "Erasing"),
-        message,
-      ]);
 
-      const resp = await clearChat();
-
-      if (resp?.status === 200) {
-        location.reload();
-      }
-    } catch (error) {
-      console.error("Error clearing chat:", error);
-    } finally {
-      setThinking(false);
-    }
-  };
   const handleDropupOption = (option: string) => {
     setAtDropdown(false);
     setInputMessage("@" + option);
@@ -287,14 +247,14 @@ const ChatbotInputField = memo(() => {
   return (
     <>
       <div className="fixed bottom-0 left-0 right-0 max-w-xl md:max-w-2xl lg:max-w-3xl mx-auto md:px-4 pb-2 lg:pb-6">
-        <div className="flex flex-col relative border rounded-xl border-dark-custom-blue-stroke dark:border-dark-custom-blue-stroke bg-white dark:bg-dark-custom-blue p-1 lg:p-2">
+        <div className="flex flex-col relative border rounded-xl border-dark-custom-blue-stroke bg-white p-1 lg:p-2">
           <textarea
             disabled={thinking}
             ref={textareaRef}
             value={inputMessage}
             onChange={handleInputMessage}
             onKeyDown={handleKeyPress}
-            className={`${isQuiz ? "text-blue-500" : "text-black dark:text-dark-primary-text"} bg-white dark:bg-dark-custom-blue min-h-10 w-full p-3 outline-none resize-none overflow-y-scroll`}
+            className={`${isQuiz ? "text-blue-500" : "text-black "} bg-white min-h-10 w-full p-3 outline-none resize-none overflow-y-scroll`}
             placeholder="Message PathAI"
             rows={1}
           />
@@ -305,7 +265,7 @@ const ChatbotInputField = memo(() => {
           </div>
           <div className="flex justify-between items-center pt-2">
             <div className="left flex">
-              <Tooltip title="Upload File" placement="top">
+              {/* <Tooltip title="Upload File" placement="top">
                 <button
                   disabled={thinking}
                   onClick={handleVisualizer}
@@ -315,8 +275,8 @@ const ChatbotInputField = memo(() => {
                   <Paperclip className="chatIcon" />
                   <span className="chatSpan">Upload File</span>
                 </button>
-              </Tooltip>
-              <Tooltip title="Clear Chat" placement="top">
+              </Tooltip> */}
+              {/* <Tooltip title="Clear Chat" placement="top">
                 <button
                   disabled={thinking}
                   onClick={confirmClear}
@@ -326,7 +286,7 @@ const ChatbotInputField = memo(() => {
                   <Trash2Icon className="chatIcon" />
                   <span className="chatSpan">Clear Chat</span>
                 </button>
-              </Tooltip>
+              </Tooltip> */}
 
               <Tooltip title="Internet Search" placement="top">
                 <button
@@ -360,17 +320,8 @@ const ChatbotInputField = memo(() => {
           </div>
         </div>
       </div>
-      {deleteChat && (
-        <ConfirmationModal
-          isOpen={deleteChat}
-          onClose={closeModal}
-          onConfirm={() => {
-            handleClearChat();
-            closeModal();
-          }}
-        />
-      )}
-      {showQuiz && <QuizModal />}
+
+      {showQuiz && <QuizModal sessionId={sessionID} />}
       {atDropdown && (
         <DropUp
           dropUpOptions={dropUpOptions}

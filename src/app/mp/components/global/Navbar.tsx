@@ -4,17 +4,16 @@ import Image from "next/image";
 import Button from "../Buttons/button";
 import {usePathname} from "next/navigation";
 import {navLinks} from "./constants";
-import {useMainAppStore} from "../../store/mainAppStore";
+// import {useMainAppStore} from "../../store/mainAppStore";
 import {useChatbotStore} from "../../store/chatbotStore";
 import {useRouter} from "next/navigation";
-import {Route} from "lucide-react";
 const Navbar = () => {
   const path = usePathname();
   const {setNewChat, setFetchChat, setMessages} = useChatbotStore();
-  const {dark, setDark} = useMainAppStore();
+  // const {dark, setDark} = useMainAppStore();
   const route = useRouter();
   if (path.match("/mp/login") || path.match("/mp/reset-password")) return null;
-  const toggleDarkMode = () => setDark(!dark);
+  // const toggleDarkMode = () => setDark(!dark);
   const handleLogoClick = () => {
     setNewChat(true);
     setFetchChat(false);
@@ -22,7 +21,7 @@ const Navbar = () => {
     route.push("/mp/chatbot");
   };
   return (
-    <header className="fixed w-full z-10 bg-white dark:bg-dark-text-hover lg:bg-transparent dark:lg:bg-transparent flex justify-between items-center p-2 lg:p-4 shadow-md md:shadow-none">
+    <header className="fixed w-full z-10 bg-white lg:bg-transparent  flex justify-between items-center p-2 lg:p-4 shadow-md md:shadow-none">
       {/* Left side - MyPath logo */}
       <div className="flex-shrink-0">
         <button onClick={handleLogoClick} className="flex items-center gap-2">
@@ -33,9 +32,7 @@ const Navbar = () => {
             alt={"MyPath Logo"}
             priority={false}
           />
-          <h1 className="hidden md:flex text-xl font-bold text-dark-logo-primary dark:text-light-light-white">
-            MyPath
-          </h1>
+          <h1 className="hidden md:flex text-xl font-bold text-dark-logo-primar">MyPath</h1>
         </button>
       </div>
 
@@ -49,12 +46,12 @@ const Navbar = () => {
               </li>
             ))}
           </ul>
-          <button
+          {/* <button
             onClick={toggleDarkMode}
-            className="relative flex items-center mr-2 justify-center text-gray-500 transition-colors bg-white border border-gray-200 rounded-full hover:text-dark-900 h-11 w-11 hover:bg-gray-100 hover:text-gray-700 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-white"
+            className="relative flex items-center mr-2 justify-center text-gray-500 transition-colors bg-white border border-gray-200 rounded-full hover:text-dark-900 h-11 w-11 hover:bg-gray-100 hover:text-gray-700 "
           >
             <svg
-              className="hidden dark:block"
+              className="hidden"
               width="20"
               height="20"
               viewBox="0 0 20 20"
@@ -69,7 +66,7 @@ const Navbar = () => {
               />
             </svg>
             <svg
-              className="dark:hidden"
+              className=""
               width="20"
               height="20"
               viewBox="0 0 20 20"
@@ -81,7 +78,7 @@ const Navbar = () => {
                 fill="currentColor"
               />
             </svg>
-          </button>
+          </button> */}
           <ProfileDropdown />
         </nav>
       </div>

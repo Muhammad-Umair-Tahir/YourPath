@@ -237,11 +237,11 @@ const Register = () => {
                 />
                 <label htmlFor="terms" className="text-sm text-[#1D68FF]">
                   By using MyPath you agree to our{" "}
-                  <Link href={"#"} className="underline text-blue-600">
+                  <Link href="/terms&Conditions" className="underline text-blue-600">
                     Terms & Conditions
                   </Link>{" "}
                   and{" "}
-                  <Link href={"#"} className="underline text-blue-600">
+                  <Link href="/privacy-policy" className="underline text-blue-600">
                     Privacy Policy
                   </Link>
                 </label>

@@ -74,7 +74,7 @@ const ChatMessages = () => {
 
     return (
       <div className="flex items-center justify-center my-4">
-        <div className="bg-gray-200 dark:bg-gray-700 px-3 py-1 rounded-full text-sm text-gray-600 dark:text-gray-300">
+        <div className="bg-gray-200 px-3 py-1 rounded-full text-sm text-gray-600">
           {dateText}
         </div>
       </div>

@@ -51,17 +51,16 @@ const AgentButton = ({
   const variants = {
     primary: `
       bg-transparent 
-      text-blue-600 dark:text-blue-400
-      border border-blue-500 dark:border-blue-400
+      text-blue-600
+      border border-blue-500
       hover:bg-gradient-to-r hover:from-blue-500 hover:to-blue-600 
       hover:border-transparent
       active:bg-gradient-to-r active:from-blue-600 active:to-blue-700
       ${active ? "bg-gradient-to-r from-blue-500 to-blue-600 text-white border-transparent" : ""}
     `,
-    secondary:
-      "bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-800 dark:text-gray-200 border border-gray-200 dark:border-gray-600",
+    secondary: "bg-gray-100 hover:bg-gray-200-600 text-gray-800 border border-gray-200",
     outline:
-      "bg-transparent hover:bg-gray-100 dark:hover:bg-gray-800 text-blue-600 dark:text-blue-400 border border-blue-500 dark:border-blue-400 hover:border-blue-600 dark:hover:border-blue-500",
+      "bg-transparent hover:bg-gray-100-800 text-blue-600 border border-blue-500 hover:border-blue-600",
   };
 
   // Tailwind size variants for button
@@ -108,7 +107,7 @@ const AgentButton = ({
           duration-200 
           focus:outline-none 
           focus:ring-2 
-          focus:ring-blue-500 dark:focus:ring-blue-400
+          focus:ring-blue-500
           focus:ring-opacity-50
           active:scale-95
           transform
@@ -124,7 +123,7 @@ const AgentButton = ({
             className={`${iconSizes[size]} flex-shrink-0 flex items-center justify-center ${
               active
                 ? "text-white"
-                : "text-dark-logo-primary dark:text-blue-400 group-hover:text-white"
+                : "text-dark-logo-primary group-hover:text-white"
             }`}
           >
             {icon}
@@ -133,7 +132,7 @@ const AgentButton = ({
             className={`inline-flex items-center ${
               active
                 ? "text-white"
-                : "text-dark-logo-primary dark:text-blue-400 group-hover:text-white"
+                : "text-dark-logo-primary group-hover:text-white"
             }`}
           >
             {title}

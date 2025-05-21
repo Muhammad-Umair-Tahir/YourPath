@@ -1,6 +1,6 @@
 "use client";
 import {ErrorMessage, Field, Form, Formik} from "formik";
-import {AlertCircle, ArrowRight, LockKeyhole,Mail} from "lucide-react";
+import {AlertCircle, ArrowRight, LockKeyhole, Mail} from "lucide-react";
 import Link from "next/link";
 import * as Yup from "yup";
 import {forgotPasswordEmail} from "../../mpHandler/forgotPasswordHandler";
@@ -16,12 +16,11 @@ const ForgotPasswordSchema = Yup.object().shape({
 const ForgotEmail = ({
   setIsSubmitted,
   setSubmittedEmail,
-  
 }: {
   setIsSubmitted: (value: boolean) => void;
   setSubmittedEmail: (email: string) => void;
 }) => {
-  const {setEmail} = stateStore();
+  const setEmail = stateStore().setEmail;
   const [message, setMessage] = useState<string | undefined>("");
 
   const handleSubmit = async (
@@ -54,7 +53,7 @@ const ForgotEmail = ({
             <LockKeyhole className="h-6 w-6 text-[#1D68FF]" />
           </div>
           <h1 className="text-2xl font-bold text-center">Forgot Password?</h1>
-          <p className="text-blue-100 mt-2 text-center">
+          <p className="text-dark-custom-blue-stroke mt-2 text-center">
             No worries, we&apos;ll send you reset link.
           </p>
         </div>

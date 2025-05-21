@@ -34,7 +34,7 @@ export const teamData = {
     },
     {
       role: "Gen AI Developer",
-      img: "/Team/GenAi.webp",
+      img: "/Team/genai.webp",
       name: "M. Umair Tahir",
       scale: 1,
       linkedin: "https://www.linkedin.com/in/muhammad-umair-tahir/",

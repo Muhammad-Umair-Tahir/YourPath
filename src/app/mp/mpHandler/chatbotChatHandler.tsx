@@ -5,6 +5,38 @@ import {ChatbotMessageType} from "@/types";
 import Cookies from "js-cookie";
 import axios from "axios";
 
+function transformConversationData(
+  responseData: any,
+  sessionID: string | undefined,
+): ChatbotMessageType[] {
+  return responseData.conversations.flatMap((conversation: any) => {
+    const userMessage: ChatbotMessageType = {
+      conversation_id: sessionID,
+      category: "chat",
+      role: "user",
+      type: "user_message",
+      content: conversation.user_prompt,
+    };
+
+    // Combine all pathai_segment chunks into a single content string
+    const aiSegments = conversation.turn_events
+      .filter((event: any) => event.type === "pathai_segment")
+      .map((event: any) => event.chunk)
+      .join("\n\n");
+
+    const aiMessage: ChatbotMessageType = {
+      conversation_id: sessionID,
+      category: "chat",
+      role: conversation.role,
+      type: "ai_response",
+      content: aiSegments,
+    };
+
+    // Only include AI message if there's actual content
+    return aiSegments ? [userMessage, aiMessage] : [userMessage];
+  });
+}
+
 // -----------------------
 // Fetching chatbot's chat history
 // -----------------------
@@ -14,7 +46,7 @@ export const fetchChatHistory = async (sessionID: string | undefined) => {
     headers: {
       "Content-Type": "application/json",
     },
-    next: {revalidate: 6000},
+    next: {revalidate: 3600},
   });
 
   const responseData = await response.json();
@@ -26,37 +58,9 @@ export const fetchChatHistory = async (sessionID: string | undefined) => {
     throw new Error(responseData.message || "Failed to fetch chat history");
   }
 
-  const normalizedMessages = [
-    {
-      title: responseData.message.metadata.title,
-      prompts: responseData.message.conversations.map((item: any) => item.user_prompt),
-      role: "user",
-    },
-  ];
-  return normalizedMessages;
-  // Transform the conversation history
-  // const normalizedMessages: ChatbotMessageType[] = responseData.message.metadata.flatMap(
-  //   (entry: any) => [
-  //     // User message
-  //     {
-  //       conversation_id: sessionID,
-  //       category: "chat",
-  //       role: "user",
-  //       type: "user_message",
-  //       content: entry.user_prompt,
-  //     },
-  //     // AI responses
-  //     ...entry.turn_events.map((event: any) => ({
-  //       conversation_id: sessionID,
-  //       category: event.type === "thinking_process" ? "thinking" : "chat",
-  //       role: event.role,
-  //       type: event.type,
-  //       content: event.chunk,
-  //       ...(event.visualization && {visualization: event.visualization}),
-  //     })),
-  //   ],
-  // );
-  // return normalizedMessages;
+  const normalizedMessages = transformConversationData(responseData.message, sessionID);
+
+  return [responseData.message.metadata.title, normalizedMessages];
 };
 
 export const createChatbotChat = async () => {
@@ -113,6 +117,7 @@ export const chatbotChat = async (message: ChatbotMessageType) => {
       category: responseMessage.message.category,
       content: responseMessage.message.data,
     };
+    console.log(`responseMessage: ${JSON.stringify(responseMessage)}`);
     return botMessage;
   }
 

@@ -47,26 +47,15 @@ const ChatBotChat = () => {
         category: "chat",
         content: "Hi there! Up for something new.",
       }) as ChatbotMessageType;
+
       if (resp.length <= 0) {
         setMessages([greetMessage]);
       } else {
         const initialMessage: ChatbotMessageType[] = [greetMessage];
-        setTitle(resp[0].title);
 
-        // ✅ Convert prompt strings into ChatbotMessageType objects
-        const promptMessages = resp[0].prompts.map(
-          (prompt: string) =>
-            oneChabotMessage({
-              newChat,
-              conversation_id: sessionID,
-              role: "user", // or "PathAI", based on your original role
-              category: "chat",
-              content: prompt,
-            }) as ChatbotMessageType,
-        );
+        setTitle(resp[0]);
 
-        // ✅ Now set all messages properly
-        setMessages([...initialMessage, ...promptMessages]);
+        setMessages([...initialMessage, ...resp[1]]);
       }
     } catch (error) {
       console.error(`Error fetching chat history: ${error}`);
@@ -100,19 +89,19 @@ const ChatBotChat = () => {
         toast.custom(
           (t) => (
             <div
-              className={`max-w-sm w-full bg-white dark:bg-gray-800 shadow-lg rounded-lg pointer-events-auto flex ring-1 ring-black ring-opacity-5 p-4`}
+              className={`max-w-sm w-full bg-white shadow-lg rounded-lg pointer-events-auto flex ring-1 ring-black ring-opacity-5 p-4`}
             >
               <div className="flex-1 w-0">
-                <p className="text-sm font-medium text-gray-900 dark:text-white">
+                <p className="text-sm font-medium text-gray-900">
                   Can&apos;t connect to Chatbot at the moment.
                 </p>
-                <p className="mt-1 text-sm text-gray-500 dark:text-gray-300">
+                <p className="mt-1 text-sm text-gray-500">
                   Please check your connection and try again.
                 </p>
               </div>
               <div className="ml-4 flex-shrink-0 flex flex-col justify-center">
                 <button
-                  className="text-blue-600 dark:text-blue-400 hover:underline text-sm"
+                  className="text-blue-600 hover:underline text-sm"
                   onClick={() => {
                     toast.dismiss(t.id);
                     handleRefresh(); // Call your refresh logic
@@ -172,7 +161,7 @@ const ChatBotChat = () => {
       ) : (
         <>
           {title.length > 0 && (
-            <div className="fixed top-4 left-1/2 transform -translate-x-1/2 bg-white/80 dark:bg-zinc-900/80 text-black dark:text-white px-6 py-2 rounded-xl text-lg z-50 backdrop-blur">
+            <div className="fixed top-4 left-1/2 transform -translate-x-1/2 bg-white/80 text-black px-6 py-2 rounded-xl text-lg z-50 backdrop-blur">
               {title}
             </div>
           )}

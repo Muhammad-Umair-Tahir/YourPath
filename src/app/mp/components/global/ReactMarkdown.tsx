@@ -36,10 +36,10 @@ const CustomMarkdown = ({content}: {content: string | undefined}) => {
                     className="
                       font-mono text-xs sm:text-sm px-1.5 sm:px-2.5 py-0.5 sm:py-1 rounded-md
                       bg-gray-100 text-gray-800 border border-gray-200
-                      dark:bg-gray-800/80 dark:text-blue-300 dark:border-gray-700
+                      
                       shadow-sm
                       transition-all duration-200
-                      group-hover:shadow-md group-hover:border-gray-300 dark:group-hover:border-gray-600
+                      group-hover:shadow-md group-hover:border-gray-300 
                       break-words
                     "
                     {...props}
@@ -49,7 +49,7 @@ const CustomMarkdown = ({content}: {content: string | undefined}) => {
 
                   <span
                     className="
-                      absolute left-0 top-0 h-full w-1 bg-blue-500 dark:bg-blue-600 rounded-l-md opacity-0
+                      absolute left-0 top-0 h-full w-1 bg-blue-500 rounded-l-md opacity-0
                       group-hover:opacity-100 transition-opacity duration-200
                     "
                   ></span>
@@ -73,14 +73,14 @@ const CustomMarkdown = ({content}: {content: string | undefined}) => {
             ),
             p: ({children}) => (
               <>
-                <p className="text-base sm:text-lg leading-relaxed my-3 sm:my-5 break-words max-w-xs sm:max-w-lg lg:max-w-2xl text-dark-custom-dark-blue dark:text-light-light-white">
+                <p className="text-base sm:text-lg leading-relaxed my-3 sm:my-5 break-words max-w-xs sm:max-w-lg lg:max-w-2xl text-dark-custom-dark-blue">
                   {children}
                 </p>
-                <hr className="my-4 sm:my-8 last:hidden h-[0.2px] border-light-light-white dark:border-slate-700" />
+                <hr className="my-4 sm:my-8 last:hidden h-[0.2px] border-light-light-white " />
               </>
             ),
             blockquote: ({children}) => (
-              <blockquote className="border-l-4 border-gray-300 dark:border-gray-600 pl-3 sm:pl-4 italic my-2">
+              <blockquote className="border-l-4 border-gray-300 pl-3 sm:pl-4 italic my-2">
                 {children}
               </blockquote>
             ),
@@ -89,7 +89,7 @@ const CustomMarkdown = ({content}: {content: string | undefined}) => {
               <ol className="list-decimal px-4 sm:pl-5 my-2 sm:my-3">{children}</ol>
             ),
             li: ({children}) => (
-              <li className="mb-1 sm:mb-2 text-dark-custom-dark-blue dark:text-light-light-white">
+              <li className="mb-1 sm:mb-2 text-dark-custom-dark-blue">
                 {children}
               </li>
             ),
@@ -119,7 +119,7 @@ const CustomMarkdown = ({content}: {content: string | undefined}) => {
               </div>
             ),
             th: ({children}) => (
-              <th className="border px-4 py-2 bg-slate-100 dark:bg-dark-button-blue font-bold">
+              <th className="border px-4 py-2 bg-slate-100 font-bold">
                 {children}
               </th>
             ),
