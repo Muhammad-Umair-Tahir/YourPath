@@ -12,7 +12,7 @@ export default function Home() {
       <HomeHero />
       {/* <Affilation /> */}
       <Features />
-      {/* <About /> */}
+      <About />
       <Benchmark />
       {/* <FounderMessage /> */}
       {/* <MeetOurTeam /> */}

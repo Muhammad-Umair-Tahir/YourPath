@@ -1,45 +1,62 @@
-import Image from "next/image";
-import about from "../assets/images/About/Img.svg";
-import {AboutContent} from "@/data/constants";
+import Image from "next/image"
+import BG from "../../public/assets/images/hero/aboutUs/BG.png"
+import ai1 from "../../public/assets/images/hero/aboutUs/ai1.png"
+import ai2 from "../../public/assets/images/hero/aboutUs/ai2.png"
+import ai3 from "../../public/assets/images/hero/aboutUs/ai3.png"
+import ai4 from "../../public/assets/images/hero/aboutUs/ai4.png"
+import { AboutContent } from "@/data/constants"
+import { Box } from "@mui/material"
+
 const About = () => {
   return (
-    <div className="container mx-auto px-4 lg:px-6 max-w-7xl" id="about">
-      <div className="flex flex-col md:flex-row justify-between items-center gap-4 md:gap-6 mt-6 md:mt-14">
-        {/* Image */}
-        <div>
-          <Image
-            src={about || "/placeholder.svg"}
-            width={100}
-            height={100}
-            className="w-[200px] h-[200px] md:w-[410px] md:h-[450px]"
-            alt="About Image"
-          />
-        </div>
-
-        {/* Content */}
-        <div className="flex flex-col items-center sm:items-start w-full">
-          <div className="text-[#1D68FF] font-normal text-sm tracking-[4px] uppercase leading-5 text-center sm:text-left font-promixa">
+    <div className="mx-auto px-4 lg:px-6" id="about">
+      <div className="md:p-10 p-5">
+        {/* Title and Subtitle */}
+        <Box>
+          <h2 className="text-center text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-medium uppercase tracking-wider font-promixa text-black">
             {AboutContent.featureTitle}
-          </div>
-
-          <div className="text-[48px] font-semibold text-black dark:text-white tracking-[-1px] leading-[58px] mt-3 text-center sm:text-left">
+          </h2>
+          <p className="text-center text-lg sm:text-xl md:text-2xl text-black font-semibold mt-4">
             {AboutContent.mainHeading}
-          </div>
-
-          <div className="text-[20px] font-light text-black dark:text-white mt-4 font-promixa text-center sm:text-left">
+          </p>
+          <p className="text-center text-base sm:text-lg md:text-xl text-gray-600 font-promixa mt-2">
             {AboutContent.subHeading}
-          </div>
+          </p>
+        </Box>
+      </div>
 
-          {/* Uncomment if you want the button */}
-          {/* 
-          <button className="mt-4 bg-[#141219] text-black border-2 border-[#7286FF] text-base leading-6 w-40 flex justify-center items-center py-3 px-5 rounded-full font-bold cursor-pointer transition-all duration-300 ease-in-out hover:bg-[#7286FF] hover:text-[#141219] font-promixa">
-            {AboutContent.buttonText}
-          </button>
-          */}
+      {/* Image Section */}
+      <div className="relative w-full overflow-hidden hidden md:flex">
+        {/* Wave Background */}
+        <Image
+          src={BG || "/placeholder.svg"}
+          alt="wave background"
+          className="z-0 relative"
+          style={{ width: "100vw", height: "67vh", objectFit: "fill" }}
+        />
+
+        {/* AI Images (properly centered) */}
+        <div className="absolute inset-0 z-10 flex justify-center items-center">
+          <div className="flex flex-nowrap  justify-center items-center gap-8 max-w-4xl">
+            {[ai1, ai2, ai3, ai4].map((img, index) => (
+              <div
+                key={index}
+                className={`w-36 lg:w-44 xl:w-52 2xl:w-64 transform ${index % 2 === 0 ? "-translate-y-6" : "translate-y-6"}`}
+              >
+                <Image
+                  src={img || "/placeholder.svg"}
+                  alt={`AI ${index + 1}`}
+                  className="w-full h-auto object-contain rounded-lg shadow-lg"
+                />
+              </div>
+            ))}
+          </div>
         </div>
       </div>
     </div>
-  );
-};
+  )
+}
 
-export default About;
+export default About
+
+

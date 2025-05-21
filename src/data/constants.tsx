@@ -202,11 +202,10 @@ export const featureContent = {
 };
 
 export const AboutContent = {
-  featureTitle: "About",
-  mainHeading: "From Classroom to Career, MyPath is Your Guide",
+  featureTitle: "About Us",
+  mainHeading: "We are building AI powered learning platform to learn.",
   subHeading:
-    "MyPath is the world's first AI-powered unified, personalized learning platform made for students to learn, connect, and grow. Whether you want to study smarter, make friends, build a resume, find jobs, or discover local events, MyPath has it all in one place.",
-  // buttonText: "Learn More",
+    "MyPath is the world’s first AI powered unified, personalized learning platform made fro students to learn, connect, and grow. Whether you want to study smarter, make friends, build a resume, find jobs, or discover local events,MyPath has it all in one place",
 };
 
 export const benchmarkContent = {

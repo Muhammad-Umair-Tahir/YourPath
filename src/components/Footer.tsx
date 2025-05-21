@@ -15,7 +15,7 @@ export default function Footer() {
   const showSocialCard = path !== "/pricing"
 
   return (
-    <footer className="bg-gradient-to-t from-dark-logo-primary-gradient to-dark-logo-primary md:mx-7  text-white md:mb-5 mb-0">
+    <footer className="bg-gradient-to-t from-dark-logo-primary-gradient to-dark-logo-primary md:mx-7 mt-[5rem] text-white md:mb-5 mb-0">
       {showSocialCard && (
         <div className="relative bottom-20">
           <SocialCard />
