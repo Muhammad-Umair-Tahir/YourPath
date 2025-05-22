@@ -11,7 +11,7 @@ export default function Navbar() {
   if (path.includes("mp")) return null;
 
   return (
-    <div className="backdrop-blur-md bg-white/30 md:px-8 px-5 py-2 sticky top-0 left-0 right-0 mx-auto w-full transition-all duration-400 z-50">
+    <div className="backdrop-blur-md bg-white/30 md:px-8 px-5 sticky top-0 left-0 right-0 mx-auto w-full transition-all duration-400 z-50">
       <div className="mx-auto flex justify-between items-center">
         <Link href="/">
           <Image src="/Logo/logo.svg" alt="MyPath Logo" width={70} height={70} />

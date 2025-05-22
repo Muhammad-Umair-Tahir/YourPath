@@ -117,7 +117,7 @@ export const chatbotChat = async (message: ChatbotMessageType) => {
       category: responseMessage.message.category,
       content: responseMessage.message.data,
     };
-    console.log(`responseMessage: ${JSON.stringify(responseMessage)}`);
+
     return botMessage;
   }
 

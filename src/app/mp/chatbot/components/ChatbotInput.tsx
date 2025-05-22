@@ -129,6 +129,7 @@ const ChatbotInputField = memo(() => {
           );
         });
       }
+
       const botResponse = await chatbotChat(newMessage);
 
       if (

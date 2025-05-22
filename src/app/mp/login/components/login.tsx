@@ -25,7 +25,7 @@ const Login = () => {
   const setReglo = stateStore((state) => state.setReglo);
   const route = useRouter();
   return (
-    <div className="flex  gap-10 lg:gap-2 mx-2 lg:mx-0 h-screen items-center justify-between bg-white text-black">
+    <div className="flex gap-10 lg:gap-2 mx-2 lg:mx-0 h-screen items-center justify-between bg-white text-black">
       <div className="img hidden lg:flex">
         <div className="box w-[51vw] h-screen flex items-center justify-center">
           <div className="relative w-[70%] h-[70%]">
@@ -54,6 +54,7 @@ const Login = () => {
             setLoading(true);
             try {
               const resp = await UserLoginHandler(values);
+
               if (resp.status === 200) {
                 toast.success("Let's Learn!", {
                   duration: 3000,
@@ -142,7 +143,7 @@ const Login = () => {
           </div>
         )}
 
-        <p className="text-center text-sm mt-4 text-dark-custom-dark-blue lg:mt-5">
+        <p className="text-center text-sm mt-4 text-dark-custom-dark-blue lg:mt-5 xl:-ml-20">
           Don&apos;t have an account?{" "}
           <button
             onClick={setReglo}

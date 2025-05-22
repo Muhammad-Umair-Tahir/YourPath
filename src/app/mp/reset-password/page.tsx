@@ -1,5 +1,7 @@
 import {Metadata} from "next";
 import NewPasswordForm from "../components/Forms/New-Password";
+import {Suspense} from "react";
+import Loader from "../components/Loaders/Loader";
 
 export const metadata: Metadata = {
   title: "Reset Password | MyPath",
@@ -10,7 +12,9 @@ export const metadata: Metadata = {
 export default function ResetPassword() {
   return (
     <>
-      <NewPasswordForm />
+      <Suspense fallback={<Loader />}>
+        <NewPasswordForm />
+      </Suspense>
     </>
   );
 }

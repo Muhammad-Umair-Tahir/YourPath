@@ -9,7 +9,6 @@ import axios from "axios";
 // ----------------------
 export const UserRegisterHandler = async (values: any) => {
   try {
-    
     const res = await axios.post("/api/register", values);
     const data = res.data;
     const {setEmail} = stateStore.getState();
@@ -95,6 +94,7 @@ export const resendOTP = async (email: string) => {
       email: email,
     });
     const data = res.data;
+
     return {message: data.message, status: res.status};
   } catch (error: any) {
     // ----------------------

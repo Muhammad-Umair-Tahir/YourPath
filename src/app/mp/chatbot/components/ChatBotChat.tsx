@@ -84,6 +84,7 @@ const ChatBotChat = () => {
   useEffect(() => {
     try {
       setLoading(true);
+      console.log(`socket.connect: ${socket.connected}`);
       if (!socket.connected) {
         setSocketConnected(false);
         toast.custom(
@@ -131,7 +132,7 @@ const ChatBotChat = () => {
   };
   // --- Timer Logic (same as before) ---
   useEffect(() => {
-    let interval: NodeJS.Timeout | null = null;
+    let interval: ReturnType<typeof setInterval> | null = null;
     if (refresh && timer > 0) {
       interval = setInterval(() => {
         setTimer((prevTimer) => prevTimer - 1);

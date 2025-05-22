@@ -30,7 +30,7 @@ const NewPasswordForm = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const router = useRouter();
-  console.log(`email: ${email}`);
+
   if (!email) {
     return (
       <div className="min-h-screen w-full flex flex-col justify-center items-center gap-6 bg-light-white dark:bg-custom-dark-blue transition-colors duration-300 p-4">
@@ -50,7 +50,7 @@ const NewPasswordForm = () => {
         {/* Message with animated underline */}
         <div className="relative">
           <h2 className="text-2xl md:text-3xl font-medium text-text-blue dark:text-logo-primary text-center">
-            You haven't received an email yet!
+            You haven&apos;t received an email yet!
           </h2>
           <div className="absolute -bottom-1 left-1/2 transform -translate-x-1/2 w-1/2 h-0.5 bg-text-blue dark:bg-logo-primary opacity-70 animate-pulse"></div>
         </div>

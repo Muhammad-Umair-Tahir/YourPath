@@ -1,11 +1,14 @@
 "use client";
 
 import {io} from "socket.io-client";
-
+import Cookies from "js-cookie";
+const token = Cookies.get("serviceToken");
 export const socket = io("http://127.0.0.1:8000", {
   path: "/socket.io",
   transports: ["websocket"],
   ackTimeout: 60,
   multiplex: true,
-  reconnectionDelay: 300,
+  reconnectionDelay: 3000,
+  auth: {token},
+  secure: true,
 });

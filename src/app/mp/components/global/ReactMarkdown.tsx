@@ -89,20 +89,28 @@ const CustomMarkdown = ({content}: {content: string | undefined}) => {
               <ol className="list-decimal px-4 sm:pl-5 my-2 sm:my-3">{children}</ol>
             ),
             li: ({children}) => (
-              <li className="mb-1 sm:mb-2 text-dark-custom-dark-blue">
-                {children}
-              </li>
+              <li className="mb-1 sm:mb-2 text-dark-custom-dark-blue">{children}</li>
             ),
-            a: ({href, children}) => (
-              <a
-                href={href}
-                className="text-dark-logo-primary hover:text-blue-700 break-words"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                {children}
-              </a>
-            ),
+            a: ({href, children}) => {
+              // Extract text (title) and fallback to URL if empty
+              const title = String(children) || href;
+
+              return (
+                <div className="my-2">
+                  <span className="text-sm sm:text-base font-medium text-gray-700">
+                    <span className="font-semibold">Title:</span>{" "}
+                    <a
+                      href={href}
+                      className="text-dark-logo-primary hover:text-blue-700 underline"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {title}
+                    </a>
+                  </span>
+                </div>
+              );
+            },
             img: ({src, alt}) => (
               <div className="my-3 sm:my-4">
                 <img
@@ -119,9 +127,7 @@ const CustomMarkdown = ({content}: {content: string | undefined}) => {
               </div>
             ),
             th: ({children}) => (
-              <th className="border px-4 py-2 bg-slate-100 font-bold">
-                {children}
-              </th>
+              <th className="border px-4 py-2 bg-slate-100 font-bold">{children}</th>
             ),
             td: ({children}) => <td className="border px-4 py-2">{children}</td>,
             em: ({children}) => <em className="font-bold">{children}</em>,

@@ -136,19 +136,19 @@ const ChatHistoryModal = ({setShowChatHistory}: {setShowChatHistory: (value: boo
         initial={{opacity: 0}}
         animate={{opacity: 1}}
         exit={{opacity: 0}}
-        className="fixed inset-0 bg-black/30 dark:bg-black/50 z-50 flex items-center justify-center p-4 backdrop-blur-sm"
+        className="fixed inset-0 bg-black/30 z-50 flex items-center justify-center p-4 backdrop-blur-sm"
       >
         <motion.div
           ref={modalRef}
           initial={{scale: 0.95, opacity: 0}}
           animate={{scale: 1, opacity: 1}}
           transition={{type: "spring", damping: 25, stiffness: 300}}
-          className="bg-white/90 dark:bg-gray-900 rounded-2xl shadow-2xl w-full max-w-5xl h-[75vh] flex overflow-hidden border border-gray-200 dark:border-gray-800"
+          className="bg-white/90 rounded-2xl shadow-2xl w-full max-w-5xl h-[75vh] flex overflow-hidden border border-gray-200"
         >
           {/* Left panel - Chat list */}
-          <div className="w-full md:w-1/2 lg:w-2/5 border-r border-gray-200 dark:border-gray-800 flex flex-col">
+          <div className="w-full md:w-1/2 lg:w-2/5 border-r border-gray-200 flex flex-col">
             {/* Search header */}
-            <div className="p-4 border-b border-gray-200 dark:border-gray-800">
+            <div className="p-4 border-b border-gray-200">
               <div className="relative">
                 <input
                   ref={searchInputRef}
@@ -156,13 +156,13 @@ const ChatHistoryModal = ({setShowChatHistory}: {setShowChatHistory: (value: boo
                   placeholder="Search conversations..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full py-2.5 pl-10 pr-4 rounded-xl text-dark-custom-dark-blue dark:text-white/80 bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500 dark:focus:ring-blue-600 transition-all"
+                  className="w-full py-2.5 pl-10 pr-4 rounded-xl text-dark-custom-dark-blue bg-gray-100 border border-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all"
                 />
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 dark:text-gray-500 h-5 w-5" />
+                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-5 w-5" />
                 {searchQuery && (
                   <button
                     onClick={() => setSearchQuery("")}
-                    className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600 dark:text-gray-500 dark:hover:text-gray-300"
+                    className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600"
                   >
                     <X className="h-4 w-4" />
                   </button>
@@ -182,25 +182,21 @@ const ChatHistoryModal = ({setShowChatHistory}: {setShowChatHistory: (value: boo
                     <li
                       key={chat.id}
                       onClick={() => handleSelectChat(chat.id)}
-                      className={`group cursor-pointer text-dark-custom-dark-blue dark:text-white/80 w-full flex justify-between items-center px-4 py-3 hover:bg-gray-100 dark:hover:bg-gray-800/70 transition-colors ${
-                        selectedChat === chat.id
-                          ? "bg-blue-50 dark:bg-blue-900/20 border-l-4 border-blue-500 dark:border-blue-500"
-                          : ""
+                      className={`group cursor-pointer text-dark-custom-dark-blue w-full flex justify-between items-center px-4 py-3 hover:bg-gray-100 transition-colors ${
+                        selectedChat === chat.id ? "bg-blue-50 border-l-4 border-blue-500" : ""
                       }`}
                     >
                       <div className="flex-1 min-w-0">
                         <p
-                          className={`text-sm truncate ${selectedChat === chat.id ? "font-medium text-blue-600 dark:text-blue-400" : ""}`}
+                          className={`text-sm truncate ${selectedChat === chat.id ? "font-medium text-blue-600" : ""}`}
                         >
                           {chat.title}
                         </p>
-                        <p className="text-xs text-gray-500 dark:text-gray-400 truncate mt-1">
-                          {chat.preview}
-                        </p>
-                        <p className="text-xs text-gray-400 dark:text-gray-500 mt-1">{chat.date}</p>
+                        <p className="text-xs text-gray-500 truncate mt-1">{chat.preview}</p>
+                        <p className="text-xs text-gray-400 mt-1">{chat.date}</p>
                       </div>
                       <span
-                        className={`hidden group-hover:flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400 bg-gray-100 dark:bg-gray-800 px-2 py-1 rounded-full`}
+                        className={`hidden group-hover:flex items-center gap-2 text-xs text-gray-500 bg-gray-100 px-2 py-1 rounded-full`}
                       >
                         {/* <ShareButton /> */}
                         <DeleteButton />
@@ -211,13 +207,13 @@ const ChatHistoryModal = ({setShowChatHistory}: {setShowChatHistory: (value: boo
                 </ul>
               ) : (
                 <div className="flex flex-col items-center justify-center h-60 px-4 text-center">
-                  <div className="w-16 h-16 rounded-full bg-gray-100 dark:bg-gray-800 flex items-center justify-center mb-4">
-                    <Search className="h-8 w-8 text-gray-400 dark:text-gray-500" />
+                  <div className="w-16 h-16 rounded-full bg-gray-100 flex items-center justify-center mb-4">
+                    <Search className="h-8 w-8 text-gray-400" />
                   </div>
-                  <p className="text-gray-700 dark:text-gray-300 font-medium">
+                  <p className="text-gray-700 font-medium">
                     {searchQuery ? "No conversations found" : "No chats available"}
                   </p>
-                  <p className="text-sm text-gray-500 dark:text-gray-400 mt-1 max-w-xs">
+                  <p className="text-sm text-gray-500 mt-1 max-w-xs">
                     {searchQuery
                       ? `We couldn't find any conversations matching "${searchQuery}"`
                       : "You don't have any previous chats yet"}
@@ -225,7 +221,7 @@ const ChatHistoryModal = ({setShowChatHistory}: {setShowChatHistory: (value: boo
                   {searchQuery && (
                     <button
                       onClick={() => setSearchQuery("")}
-                      className="mt-4 text-blue-500 hover:text-blue-600 dark:text-blue-400 dark:hover:text-blue-300 text-sm font-medium"
+                      className="mt-4 text-blue-500 hover:text-blue-600 text-sm font-medium"
                     >
                       Clear search
                     </button>
@@ -237,7 +233,7 @@ const ChatHistoryModal = ({setShowChatHistory}: {setShowChatHistory: (value: boo
 
           {/* Right panel - Preview (keep your existing preview panel) */}
           {/* Right panel - Preview */}
-          <div className="hidden md:flex md:w-1/2 lg:w-3/5 flex-col bg-gray-50 dark:bg-gray-800/50 relative">
+          <div className="hidden md:flex md:w-1/2 lg:w-3/5 flex-col bg-gray-50 relative">
             {selectedChat ? (
               <motion.div
                 initial={{opacity: 0, y: 10}}
@@ -246,46 +242,42 @@ const ChatHistoryModal = ({setShowChatHistory}: {setShowChatHistory: (value: boo
                 className="flex flex-col h-full"
               >
                 {/* Preview header */}
-                <div className="p-6 border-b border-gray-200 dark:border-gray-700/50">
-                  <h2 className="text-xl font-semibold text-gray-800 dark:text-gray-100">
+                <div className="p-6 border-b border-gray-200">
+                  <h2 className="text-xl font-semibold text-gray-800">
                     {selectedChatDetails?.title}
                   </h2>
-                  <p className="text-sm text-gray-500 dark:text-gray-400 mt-1 flex items-center gap-1.5">
+                  <p className="text-sm text-gray-500 mt-1 flex items-center gap-1.5">
                     <Clock className="h-3.5 w-3.5" />
                   </p>
                 </div>
 
                 {/* Preview content */}
                 <div className="flex-1 p-6 overflow-y-auto custom-scrollbar">
-                  <div className="bg-white dark:bg-gray-900 rounded-xl p-5 shadow-sm border border-gray-200 dark:border-gray-700/50">
-                    <p className="text-gray-700 dark:text-gray-300 leading-relaxed">
-                      {selectedChatDetails?.preview}
-                    </p>
+                  <div className="bg-white rounded-xl p-5 shadow-sm border border-gray-200">
+                    <p className="text-gray-700 leading-relaxed">{selectedChatDetails?.preview}</p>
                   </div>
 
                   {/* Sample message bubbles */}
                   <div className="mt-8 space-y-6">
                     <div className="flex items-start justify-end flex-row-reverse gap-3">
-                      <div className="w-8 h-8 rounded-full bg-blue-100 dark:bg-blue-900 flex items-center justify-center flex-shrink-0">
-                        <span className="text-blue-600 dark:text-blue-400 font-medium text-sm">
-                          U
-                        </span>
+                      <div className="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center flex-shrink-0">
+                        <span className="text-blue-600 font-medium text-sm">U</span>
                       </div>
-                      <div className="bg-blue-50 dark:bg-blue-900/30 rounded-2xl rounded-tl-none px-4 py-3 max-w-md">
-                        <p className="text-gray-800 dark:text-gray-200">
+                      <div className="bg-blue-50 rounded-2xl rounded-tl-none px-4 py-3 max-w-md">
+                        <p className="text-gray-800">
                           How can I implement this feature in my application?
                         </p>
                       </div>
                     </div>
 
                     <div className="flex items-start gap-3 justify-start flex-row-reverse">
-                      <div className="bg-blue-500 dark:bg-blue-600 rounded-2xl rounded-tr-none px-4 py-3 max-w-md">
+                      <div className="bg-blue-500 rounded-2xl rounded-tr-none px-4 py-3 max-w-md">
                         <p className="text-white">
                           I can help you implement that feature. Let&apos;s break it down into
                           steps...
                         </p>
                       </div>
-                      <div className="w-8 h-8 rounded-full bg-blue-600 dark:bg-blue-700 flex items-center justify-center flex-shrink-0">
+                      <div className="w-8 h-8 rounded-full bg-blue-600 flex items-center justify-center flex-shrink-0">
                         <span className="text-white font-medium text-sm">AI</span>
                       </div>
                     </div>
@@ -293,10 +285,10 @@ const ChatHistoryModal = ({setShowChatHistory}: {setShowChatHistory: (value: boo
                 </div>
 
                 {/* Preview footer */}
-                <div className="p-6 border-t border-gray-200 dark:border-gray-700/50">
+                <div className="p-6 border-t border-gray-200">
                   <button
                     onClick={() => setShowChatHistory(false)}
-                    className="flex items-center gap-2 bg-blue-500 hover:bg-blue-600 dark:bg-blue-600 dark:hover:bg-blue-700 text-white py-2.5 px-5 rounded-xl transition-colors font-medium shadow-sm"
+                    className="flex items-center gap-2 bg-blue-500 hover:bg-blue-600 text-white py-2.5 px-5 rounded-xl transition-colors font-medium shadow-sm"
                   >
                     <MessageSquare className="h-4 w-4" />
                     <span>Continue conversation</span>
@@ -309,13 +301,13 @@ const ChatHistoryModal = ({setShowChatHistory}: {setShowChatHistory: (value: boo
                 animate={{opacity: 1}}
                 className="flex flex-col items-center justify-center h-full text-center p-6"
               >
-                <div className="w-20 h-20 rounded-full bg-gray-100 dark:bg-gray-700 flex items-center justify-center mb-6">
-                  <History className="h-10 w-10 text-gray-400 dark:text-gray-500" />
+                <div className="w-20 h-20 rounded-full bg-gray-100 flex items-center justify-center mb-6">
+                  <History className="h-10 w-10 text-gray-400" />
                 </div>
-                <h2 className="text-xl font-semibold text-gray-800 dark:text-gray-100 mb-3">
+                <h2 className="text-xl font-semibold text-gray-800 mb-3">
                   Select a conversation to preview
                 </h2>
-                <p className="text-gray-500 dark:text-gray-400 max-w-sm">
+                <p className="text-gray-500 max-w-sm">
                   Choose from your chat history or create a new conversation to get started
                 </p>
               </motion.div>
@@ -325,10 +317,10 @@ const ChatHistoryModal = ({setShowChatHistory}: {setShowChatHistory: (value: boo
           {/* Close button - Top right */}
           <button
             onClick={() => setShowChatHistory(false)}
-            className="absolute top-4 right-4 p-2 rounded-full bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors"
+            className="absolute top-4 right-4 p-2 rounded-full bg-gray-100 hover:bg-gray-200 transition-colors"
             aria-label="Close dialog"
           >
-            <X className="h-5 w-5 text-gray-500 dark:text-gray-400" />
+            <X className="h-5 w-5 text-gray-500" />
           </button>
         </motion.div>
       </motion.div>
