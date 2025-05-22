@@ -1,5 +1,22 @@
 @tailwind base;
 
+/* Hide scrollbar for WebKit browsers */
+.scroll-container::-webkit-scrollbar {
+  display: none; /* Chrome, Safari, Edge */
+}
+
+/* Hide scrollbar for other browsers */
+.scroll-container {
+  -ms-overflow-style: none; /* IE and Edge */
+  scrollbar-width: none; /* Firefox */
+  overflow: -moz-scrollbars-none; /* Older versions of Firefox */
+}
+
+/* Fallback for Safari (optional - not needed if the scrollbar is hidden in webkit above) */
+.scroll-container {
+  overflow: auto; /* Ensures scrollable content */
+}
+
 @property --border-angle {
   inherits: false;
   initial-value: 0deg;

@@ -11,10 +11,10 @@ const SocialCard = () => {
     <main className='bg-white rounded-lg flex flex-row border-2 border-logo-primary md:w-3/5 w-4/5 mx-auto md:px-10 px-5 md:py-24 py-10 relative overflow-hidden'>
       <section className='flex flex-col gap-8 items-start'>
         <div className='space-y-1'>
-          <h3 className='text-logo-primary text-2xl md:text-3xl lg:text-4xl font-semibold'>
+          <h3 className='text-[#1D68FF] text-2xl md:text-3xl lg:text-4xl font-semibold'>
             Become a part of our community
           </h3>
-          <p className='text-logo-primary font-light md:text-2xl text-lg'>
+          <p className='text-[#1D68FF] font-light md:text-2xl text-lg'>
             Join our socials to stay up to date
           </p>
         </div>

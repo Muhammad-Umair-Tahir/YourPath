@@ -59,7 +59,7 @@ const Register = () => {
   });
 
   return (
-    <div className="flex flex-row-reverse gap-10 lg:gap-2 mx-2 lg:mx-0 h-screen items-center justify-between bg-white text-black">
+    <div className="flex flex-row-reverse gap-10 lg:gap-2 md:pl-4 mx-2 lg:mx-1 h-screen items-center justify-between bg-white text-black">
       <div className="img hidden lg:flex">
         <div className="box w-[51vw] h-screen flex items-center justify-center">
           <div className="relative w-[70%] h-[70%]">
