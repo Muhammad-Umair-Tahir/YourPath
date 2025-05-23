@@ -104,7 +104,7 @@ const ProfileSettings = () => {
         <div className="text-sm mt-12 flex items-center gap-2 cursor-pointer mb-6">
           <button
             onClick={handleLogout}
-            className="group flex w-full items-center px-4 py-2.5 text-lg hover:bg-[#1D68FF] transition-colors"
+            className="group flex w-full items-center rounded px-4 py-2.5 text-lg hover:bg-[#1E4AA1] transition-colors"
             role="menuitem"
           >
             <LogOut />
