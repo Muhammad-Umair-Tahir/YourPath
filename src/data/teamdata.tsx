@@ -59,7 +59,7 @@ export const teamData = {
       img: "/Team/ladies.webp",
       name: "Zunaira Maalik",
       scale: 1,
-      linkedin: "https://www.linkedin.com/in/zunaira-m-a75756318/",
+      linkedin: "https://www.linkedin.com/in/zunaira-maalik/",
     },
     {role: "UI/UX Designer", img: "/Team/ladies.webp", name: "Iqra ", scale: 1, linkedin: ""},
     // {role: "Graphic Designer", img: "/Team/ladies.webp", name: "Mohsin Raza",scale: 1,linkedin:""},

@@ -81,7 +81,7 @@ const Carousel = () => {
             {/* Text Section */}
             <div className="md:space-y-10 space-y-5 mt-10 md:p-4 p-2 md:py-16">
               <div className="space-y-5">
-                <h1 className="md:text-6xl text-4xl font-medium text-white relative overflow-hidden md:text-nowrap h-fit pb-2 ">
+                <h1 className="md:text-6xl text-4xl font-medium text-white relative overflow-hidden md:text-wrap h-fit pb-2 ">
                   Struggling with
                   <AnimatePresence mode="wait">
                     <motion.span

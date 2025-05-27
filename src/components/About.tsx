@@ -9,11 +9,11 @@ import {Box} from "@mui/material";
 
 const About = () => {
   return (
-    <div className="mx-auto px-4 lg:px-6" id="about">
+    <div className="mx-0 px-0" id="about">
       <div className="p-2 md:p-10">
         {/* Title and Subtitle */}
         <Box>
-          <h2 className="text-center text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-medium uppercase tracking-wider font-promixa text-black">
+          <h2 className="text-center text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-medium uppercase tracking-wider font-promixa text-black mt-6">
             {AboutContent.featureTitle}
           </h2>
           <p className="text-center text-lg sm:text-xl md:text-2xl text-black font-semibold mt-4">
@@ -26,7 +26,7 @@ const About = () => {
       </div>
 
       {/* Image Section */}
-      <div className="relative w-full overflow-hidden hidden md:flex">
+      <div className="relative w-full overflow-hidden hidden md:flex ">
         {/* Wave Background */}
         <Image
           src={BG || "/placeholder.svg"}
@@ -37,11 +37,11 @@ const About = () => {
 
         {/* AI Images (properly centered) */}
         <div className="absolute inset-0 z-10 flex justify-center items-center">
-          <div className="flex flex-nowrap  justify-center items-center gap-8 max-w-4xl">
+          <div className="flex flex-nowrap  justify-center items-center gap-8 max-w-6xl">
             {[ai1, ai2, ai3, ai4].map((img, index) => (
               <div
                 key={index}
-                className={`w-36 lg:w-44 xl:w-52 2xl:w-64 transform ${index % 2 === 0 ? "-translate-y-6" : "translate-y-6"}`}
+                className={`w-38 md:w-30 lg:w-44 xl:w-52 2xl:w-64 mx-8 transform ${index % 2 === 0 ? "-translate-y-12" : "translate-y-12"}`}
               >
                 <Image
                   src={img || "/placeholder.svg"}

@@ -16,7 +16,7 @@ export default function Benchmark() {
         </p>
 
         {/* Scrollable Table */}
-        <div className="bg-[#007BFF] p-4 sm:p-6 rounded-3xl overflow-scroll">
+        <div className="bg-[#007BFF] p-4 sm:p-6 rounded-3xl overflow-scroll scroll-container">
           <div className="min-w-max">
             {/* Table Header */}
             <div

@@ -21,7 +21,7 @@ const Navbar = () => {
     route.push("/mp/chatbot");
   };
   return (
-    <header className="fixed w-full z-10 bg-white lg:bg-transparent  flex justify-between items-center p-2 lg:p-4 shadow-md md:shadow-none">
+    <header className="fixed w-full z-50 bg-white lg:bg-transparent  flex justify-between items-center p-2 lg:p-4 shadow-md md:shadow-none">
       {/* Left side - MyPath logo */}
       <div className="flex-shrink-0">
         <button onClick={handleLogoClick} className="flex items-center gap-2">
@@ -32,7 +32,7 @@ const Navbar = () => {
             alt={"MyPath Logo"}
             priority={false}
           />
-          <h1 className="hidden md:flex text-xl font-bold text-dark-logo-primar">MyPath</h1>
+          <h1 className="hidden md:flex text-xl font-bold text-dark-logo-primary">MyPath</h1>
         </button>
       </div>
 

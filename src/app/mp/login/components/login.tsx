@@ -38,7 +38,7 @@ const Login = () => {
           </div>
         </div>
       </div>
-      <div className="login-form w-full max-w-[500px] lg:max-w-[600px] xl:max-w-[700px] mx-auto lg:mx-5 xl:mx-auto">
+      <div className="login-form w-full max-w-[500px] lg:max-w-[600px] xl:max-w-[700px] mx-auto md:pr-4 lg:mx-5 xl:mx-auto">
         <div className="details my-4">
           <Link href={"/"} className="my-2 text-[#1D68FF] flex items-center hover:underline">
             <ChevronLeft /> &nbsp;Go to Home
