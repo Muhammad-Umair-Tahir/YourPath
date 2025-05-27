@@ -71,6 +71,7 @@ export const createChatbotChat = async () => {
     },
   });
   const responseMessage = await response.json();
+
   return responseMessage;
 };
 
@@ -110,12 +111,13 @@ export const chatbotChat = async (message: ChatbotMessageType) => {
     };
     return botMessage;
   }
+
   // Successful response with category handling
   if (response.status === 200) {
     const botMessage: ChatbotMessageType = {
       conversation_id: message.conversation_id,
       category: responseMessage.message.category,
-      content: responseMessage.message.data,
+      content: responseMessage.message,
     };
 
     return botMessage;

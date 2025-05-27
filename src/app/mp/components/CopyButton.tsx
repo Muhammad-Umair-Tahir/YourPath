@@ -78,42 +78,11 @@ export const ShareButton = () => {
   );
 };
 export const DeleteButton = () => {
-  const [deleteChat, setDeleteChat] = useState<boolean>(false);
-  const confirmClear = () => {
-    setDeleteChat(true);
-  };
-  const closeModal = () => setDeleteChat(false);
-  // ------------------
-  // Clearing Chat function
-  // ------------------
-  const handleClearChat = async () => {
-    try {
-      const resp = await clearChat();
-
-      if (resp?.status === 200) {
-        location.reload();
-      }
-    } catch (error) {
-      console.error("Error clearing chat:", error);
-    }
-  };
   return (
     <>
       <Tooltip arrow={true} title={"Delete Chat"} placement="bottom">
-        <button onClick={confirmClear}>
-          <Trash2 className={`size-4 text-dark-custom-dark-blue`} />
-        </button>
+        <Trash2 className={`size-4 text-dark-custom-dark-blue`} />
       </Tooltip>
-      {deleteChat && (
-        <ConfirmationModal
-          isOpen={deleteChat}
-          onClose={closeModal}
-          onConfirm={() => {
-            handleClearChat();
-            closeModal();
-          }}
-        />
-      )}
     </>
   );
 };

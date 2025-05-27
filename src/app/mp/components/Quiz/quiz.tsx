@@ -6,14 +6,21 @@ import CustomMarkdown from "../global/ReactMarkdown";
 import {quizResultHandler} from "../../mpHandler/quizHandler";
 
 const QuizModal = ({sessionId}: {sessionId: string | undefined}) => {
-  const {quiz, setShowQuiz, setTotalScore} = quizStore();
+  const {quiz, quiz_id, setShowQuiz, setTotalScore} = quizStore();
   const [isClosing, setIsClosing] = useState(false);
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [selectedAnswer, setSelectedAnswer] = useState<number | null>(null);
+  const [selectedAnswers, setSelectedAnswers] = useState<(number | null)[]>(
+    Array(quiz.length).fill(null),
+  );
   const [score, setScore] = useState(0);
   const [showResult, setShowResult] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [analysisMessage, setAnalysisMessage] = useState("");
+
+  useEffect(() => {
+    setSelectedAnswers(Array(quiz.length).fill(null));
+  }, [quiz]);
 
   // API call when showResult becomes true
   useEffect(() => {
@@ -21,22 +28,15 @@ const QuizModal = ({sessionId}: {sessionId: string | undefined}) => {
       const submitQuizResults = async () => {
         setIsSubmitting(true);
         try {
-          const quizResult = {
+          const newQuiz = {
             conversation_id: sessionId,
-            quiz_id: quiz,
-            user_answers: selectedAnswer,
+            quiz_id: quiz_id,
+            user_answers: selectedAnswers,
           };
-          console.log(`quiz result: ${JSON.stringify(quizResult)}`);
-          const response = await quizResultHandler();
 
-          // if (!response.ok) {
-          //   throw new Error('Failed to submit quiz results');
-          // }
+          const response = await quizResultHandler(newQuiz);
 
-          // Show analysis message instead of console.log
           setAnalysisMessage("PathAI will provide you a detailed analysis now");
-
-          // Clear the message after 5 seconds
           setTimeout(() => {
             setAnalysisMessage("");
           }, 5000);
@@ -50,28 +50,35 @@ const QuizModal = ({sessionId}: {sessionId: string | undefined}) => {
 
       submitQuizResults();
     }
-  }, [showResult, quiz, score, selectedAnswer]);
+  }, [showResult, quiz_id, selectedAnswers]);
 
   const closeModal = () => {
     if (showResult) {
       setIsClosing(true);
       setTimeout(() => {
         setShowQuiz();
-      }, 300); // Match this with the transition duration
+      }, 300);
     }
   };
 
   const handleNextQuestion = () => {
+    // Update the selectedAnswers array with current selection
+    const updatedAnswers = [...selectedAnswers];
+    updatedAnswers[currentQuestionIndex] = selectedAnswer;
+    setSelectedAnswers(updatedAnswers);
+
+    // Check if answer is correct and update score
     if (selectedAnswer === quiz[currentQuestionIndex].correct_answer) {
-      setScore((prevScore) => prevScore + 1);
+      setScore((prev) => prev + 1);
     }
 
+    // Move to next question or show results
     if (currentQuestionIndex < quiz.length - 1) {
-      setCurrentQuestionIndex((prevIndex) => prevIndex + 1);
-      setSelectedAnswer(null); // Reset selected answer for the next question
+      setCurrentQuestionIndex((prev) => prev + 1);
+      setSelectedAnswer(selectedAnswers[currentQuestionIndex + 1]); // Pre-load next answer if exists
     } else {
-      setShowResult(true); // Show result when all questions are answered
-      setTotalScore(score); // Update the total score in the store
+      setShowResult(true);
+      setTotalScore(score + (selectedAnswer === quiz[currentQuestionIndex].correct_answer ? 1 : 0));
     }
   };
 

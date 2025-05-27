@@ -7,6 +7,8 @@ import {DeleteButton, MoreButton, ShareButton} from "../CopyButton";
 import axios from "axios";
 import {useChatbotStore} from "../../store/chatbotStore";
 import {useRouter} from "next/navigation";
+import {clearChat} from "../../mpHandler/chatbotChatHandler";
+import ConfirmationModal from "./ConfirmationModal";
 interface ChatItem {
   id: string;
   title: string;
@@ -16,6 +18,7 @@ interface ChatItem {
 }
 
 const ChatHistoryModal = ({setShowChatHistory}: {setShowChatHistory: (value: boolean) => void}) => {
+  const [deleteChat, setDeleteChat] = useState<boolean>(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedChat, setSelectedChat] = useState<string | null>(null);
   const modalRef = useRef<HTMLDivElement>(null);
@@ -130,6 +133,25 @@ const ChatHistoryModal = ({setShowChatHistory}: {setShowChatHistory: (value: boo
     route.refresh();
   };
 
+  const confirmClear = () => {
+    setDeleteChat(true);
+  };
+  const closeModal = () => setDeleteChat(false);
+  // ------------------
+  // Clearing Chat function
+  // ------------------
+  const handleClearChat = async () => {
+    try {
+      const resp = await clearChat();
+
+      if (resp?.status === 200) {
+        location.reload();
+      }
+    } catch (error) {
+      console.error("Error clearing chat:", error);
+    }
+  };
+
   return (
     <AnimatePresence>
       <motion.div
@@ -178,31 +200,35 @@ const ChatHistoryModal = ({setShowChatHistory}: {setShowChatHistory: (value: boo
                 </div>
               ) : filteredChats.length > 0 ? (
                 <ul className="mt-1">
-                  {filteredChats.map((chat) => (
-                    <li
-                      key={chat.id}
-                      onClick={() => handleSelectChat(chat.id)}
-                      className={`group cursor-pointer text-dark-custom-dark-blue w-full flex justify-between items-center px-4 py-3 hover:bg-gray-100 transition-colors ${
-                        selectedChat === chat.id ? "bg-blue-50 border-l-4 border-blue-500" : ""
-                      }`}
-                    >
-                      <div className="flex-1 min-w-0">
-                        <p
-                          className={`text-sm truncate ${selectedChat === chat.id ? "font-medium text-blue-600" : ""}`}
-                        >
-                          {chat.title}
-                        </p>
-                        <p className="text-xs text-gray-500 truncate mt-1">{chat.preview}</p>
-                        <p className="text-xs text-gray-400 mt-1">{chat.date}</p>
-                      </div>
+                  {filteredChats.map((chat, index) => (
+                    <div key={index} className="group flex">
+                      <li
+                        key={chat.id}
+                        onClick={() => handleSelectChat(chat.id)}
+                        className={`cursor-pointer text-dark-custom-dark-blue w-full flex justify-between items-center px-4 py-3 hover:bg-gray-100 transition-colors ${
+                          selectedChat === chat.id ? "bg-blue-50 border-l-4 border-blue-500" : ""
+                        }`}
+                      >
+                        <div className="flex-1 min-w-0">
+                          <p
+                            className={`text-sm truncate ${selectedChat === chat.id ? "font-medium text-blue-600" : ""}`}
+                          >
+                            {chat.title}
+                          </p>
+                          <p className="text-xs text-gray-500 truncate mt-1">{chat.preview}</p>
+                          <p className="text-xs text-gray-400 mt-1">{chat.date}</p>
+                        </div>
+                      </li>
                       <span
                         className={`hidden group-hover:flex items-center gap-2 text-xs text-gray-500 bg-gray-100 px-2 py-1 rounded-full`}
                       >
                         {/* <ShareButton /> */}
-                        <DeleteButton />
+                        <button onClick={confirmClear}>
+                          <DeleteButton />
+                        </button>
                         {/* <MoreButton /> */}
                       </span>
-                    </li>
+                    </div>
                   ))}
                 </ul>
               ) : (
@@ -324,6 +350,16 @@ const ChatHistoryModal = ({setShowChatHistory}: {setShowChatHistory: (value: boo
           </button>
         </motion.div>
       </motion.div>
+      {deleteChat && (
+        <ConfirmationModal
+          isOpen={deleteChat}
+          onClose={closeModal}
+          onConfirm={() => {
+            handleClearChat();
+            closeModal();
+          }}
+        />
+      )}
     </AnimatePresence>
   );
 };

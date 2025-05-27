@@ -81,50 +81,50 @@ const ChatBotChat = () => {
     }
   }, [newChat, fetchChat, fetchChats]);
 
-  useEffect(() => {
-    try {
-      setLoading(true);
-      console.log(`socket.connect: ${socket.connected}`);
-      if (!socket.connected) {
-        setSocketConnected(false);
-        toast.custom(
-          (t) => (
-            <div
-              className={`max-w-sm w-full bg-white shadow-lg rounded-lg pointer-events-auto flex ring-1 ring-black ring-opacity-5 p-4`}
-            >
-              <div className="flex-1 w-0">
-                <p className="text-sm font-medium text-gray-900">
-                  Can&apos;t connect to Chatbot at the moment.
-                </p>
-                <p className="mt-1 text-sm text-gray-500">
-                  Please check your connection and try again.
-                </p>
-              </div>
-              <div className="ml-4 flex-shrink-0 flex flex-col justify-center">
-                <button
-                  className="text-blue-600 hover:underline text-sm"
-                  onClick={() => {
-                    toast.dismiss(t.id);
-                    handleRefresh(); // Call your refresh logic
-                  }}
-                >
-                  Try Again
-                </button>
-              </div>
-            </div>
-          ),
-          {
-            duration: 7000,
-            position: "top-center",
-          },
-        );
-      }
-    } catch (error) {
-    } finally {
-      setLoading(false);
-      if (socket.connected) setSocketConnected(true);
-    }
-  }, []);
+  // useEffect(() => {
+  //   try {
+  //     setLoading(true);
+
+  //     if (!socket.connected) {
+  //       setSocketConnected(false);
+  //       toast.custom(
+  //         (t) => (
+  //           <div
+  //             className={`max-w-sm w-full bg-white shadow-lg rounded-lg pointer-events-auto flex ring-1 ring-black ring-opacity-5 p-4`}
+  //           >
+  //             <div className="flex-1 w-0">
+  //               <p className="text-sm font-medium text-gray-900">
+  //                 Can&apos;t connect to Chatbot at the moment.
+  //               </p>
+  //               <p className="mt-1 text-sm text-gray-500">
+  //                 Please check your connection and try again.
+  //               </p>
+  //             </div>
+  //             <div className="ml-4 flex-shrink-0 flex flex-col justify-center">
+  //               <button
+  //                 className="text-blue-600 hover:underline text-sm"
+  //                 onClick={() => {
+  //                   toast.dismiss(t.id);
+  //                   handleRefresh(); // Call your refresh logic
+  //                 }}
+  //               >
+  //                 Try Again
+  //               </button>
+  //             </div>
+  //           </div>
+  //         ),
+  //         {
+  //           duration: 7000,
+  //           position: "top-center",
+  //         },
+  //       );
+  //     }
+  //   } catch (error) {
+  //   } finally {
+  //     setLoading(false);
+  //     if (socket.connected) setSocketConnected(true);
+  //   }
+  // }, []);
 
   const handleRefresh = () => {
     setRefresh(true);

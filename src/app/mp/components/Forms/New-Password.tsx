@@ -1,5 +1,5 @@
 "use client";
-import {useState} from "react";
+import {useEffect, useState} from "react";
 import {Formik, Form, Field, ErrorMessage} from "formik";
 import * as Yup from "yup";
 import {EyeClosedIcon, EyeIcon} from "lucide-react";
@@ -26,11 +26,19 @@ const passwordSchema = Yup.object().shape({
 const NewPasswordForm = () => {
   const token = useSearchParams().get("token");
 
-  const {email} = stateStore();
+  // const {email} = stateStore();
+  const [email, setEmail] = useState<string | null>(null);
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const router = useRouter();
-
+  useEffect(() => {
+    // Get email from localStorage and update state
+    const storedEmail = localStorage.getItem("email");
+    console.log("Stored email:", storedEmail); // Debug log
+    if (storedEmail) {
+      setEmail(storedEmail);
+    }
+  }, []);
   if (!email) {
     return (
       <div className="min-h-screen w-full flex flex-col justify-center items-center gap-6 bg-light-white dark:bg-custom-dark-blue transition-colors duration-300 p-4">

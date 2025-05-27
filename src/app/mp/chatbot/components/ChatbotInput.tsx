@@ -15,7 +15,7 @@ import Cookies from "js-cookie";
 
 const ChatbotInputField = memo(() => {
   const store = stateStore();
-  const {showQuiz, setQuiz, setShowQuiz} = quizStore();
+  const {showQuiz, setQuiz, setShowQuiz, setQuizId} = quizStore();
   const {
     sessionID,
     thinking,
@@ -111,24 +111,25 @@ const ChatbotInputField = memo(() => {
     // -----------------------
 
     try {
+      const token = Cookies.get("serviceToken");
       if (newChat) {
-        const token = Cookies.get("serviceToken");
         const session = await createChatbotChat();
         setNewChat(false);
         setSessionID(session.message);
-        await new Promise<void>((resolve) => {
-          socket.emit(
-            "join_room",
-            {
-              user_id: token,
-              chat_id: session.message,
-            },
-            () => {
-              resolve();
-            },
-          );
-        });
+        newMessage.conversation_id = session.message;
       }
+      await new Promise<void>((resolve) => {
+        socket.emit(
+          "join_room",
+          {
+            user_id: token,
+            chat_id: sessionID,
+          },
+          () => {
+            resolve();
+          },
+        );
+      });
 
       const botResponse = await chatbotChat(newMessage);
 
@@ -137,6 +138,7 @@ const ChatbotInputField = memo(() => {
         typeof botResponse.content === "object" &&
         "quiz" in botResponse.content
       ) {
+        setQuizId(botResponse.content.quiz_id); // Set the quiz ID in the store
         setQuiz(botResponse.content.quiz); // Access the quiz array from the content object
         setShowQuiz(); // Make the quiz visible
       }

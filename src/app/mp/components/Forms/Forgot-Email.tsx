@@ -4,11 +4,11 @@ import {AlertCircle, ArrowRight, LockKeyhole, Mail} from "lucide-react";
 import Link from "next/link";
 import * as Yup from "yup";
 import {forgotPasswordEmail} from "../../mpHandler/forgotPasswordHandler";
-import {useState} from "react";
+import {useEffect, useState} from "react";
 import stateStore from "@/store/zuStore";
 // Validation schema
 const ForgotPasswordSchema = Yup.object().shape({
-  email: Yup.string()
+  userEmail: Yup.string()
     .email("Please enter a valid email address")
     .required("Email address is required"),
 });
@@ -20,20 +20,21 @@ const ForgotEmail = ({
   setIsSubmitted: (value: boolean) => void;
   setSubmittedEmail: (email: string) => void;
 }) => {
-  const setEmail = stateStore().setEmail;
+  const {setEmail, email} = stateStore();
+
   const [message, setMessage] = useState<string | undefined>("");
 
   const handleSubmit = async (
-    values: {email: string},
+    values: {userEmail: string},
     {setSubmitting}: {setSubmitting: (isSubmitting: boolean) => void},
   ) => {
     try {
-      setEmail(values.email);
+      setEmail(values.userEmail);
 
       const resp = await forgotPasswordEmail(values);
       if (resp.status === 200) {
         setIsSubmitted(true);
-        setSubmittedEmail(values.email);
+        setSubmittedEmail(values.userEmail);
       } else if (resp.status === 404) {
         setMessage(resp.error);
       }
@@ -43,7 +44,9 @@ const ForgotEmail = ({
       setSubmitting(false);
     }
   };
-
+  useEffect(() => {
+    localStorage.setItem("email", email);
+  }, [email]);
   return (
     <>
       <div className="bg-white rounded-2xl shadow-xl overflow-hidden transform transition-all border-2 border-[#1D68FF] w-full">
@@ -61,7 +64,7 @@ const ForgotEmail = ({
         {/* Form */}
         <div className="p-6 sm:p-8">
           <Formik
-            initialValues={{email: ""}}
+            initialValues={{userEmail: ""}}
             validationSchema={ForgotPasswordSchema}
             onSubmit={handleSubmit}
           >
@@ -75,15 +78,15 @@ const ForgotEmail = ({
                     <Field
                       type="email"
                       id="email"
-                      name="email"
+                      name="userEmail"
                       placeholder="Enter your email"
                       className={`w-full px-4 py-3 bg-gray-50 border ${
-                        errors.email && touched.email ? "border-red-500" : "border-gray-300"
+                        errors.userEmail && touched.userEmail ? "border-red-500" : "border-gray-300"
                       } rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors pl-10`}
                     />
                     <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
                   </div>
-                  <ErrorMessage name="email">
+                  <ErrorMessage name="userEmail">
                     {(msg) => (
                       <div className="flex items-center mt-1 text-sm text-red-500">
                         <AlertCircle className="h-4 w-4 mr-1" />

@@ -125,6 +125,7 @@ type SupportType = {
 };
 
 type QuizType = {
+  quiz_id: string;
   question: string;
   options: Array<string>;
   correct_answer: number;
@@ -137,19 +138,21 @@ type ChatbotMessageType = {
   newChat?: boolean;
   role?: Role;
   type?: string;
-  content?: string | {quiz: QuizType[]};
+  content?: string | {quiz: QuizType[]; quiz_id: string};
+  quiz_id?: string;
   agentName?: string;
   internet?: boolean;
-
   visualization?: string;
 };
 
 type StateQuizType = {
+  quiz_id: string;
   showQuiz: boolean;
   quiz: Array<QuizType>;
   totalScore: number;
   setShowQuiz: () => void;
   setQuiz: (quiz: Array<QuizType>) => void; // Updated to accept an argument
+  setQuizId: (quizId: string) => void;
   setTotalScore: (score: number) => void;
 };
 

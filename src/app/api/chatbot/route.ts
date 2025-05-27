@@ -36,6 +36,7 @@ async function fetchChatbotData(url: string, method: string, body?: any) {
 
 export async function POST(request: NextRequest) {
   const data = await request.json();
+
   try {
     const chatbotData = await fetchChatbotData(`${apiUrl}/chat`, "POST", data);
     if (chatbotData.detail != undefined && chatbotData.detail.status === 401) {
