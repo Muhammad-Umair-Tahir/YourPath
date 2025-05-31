@@ -8,10 +8,9 @@ import CustomMarkdown from "../../components/global/ReactMarkdown";
 
 interface RenderPopoverProps {
   selection: string;
-  onClose?: () => void;
 }
 
-const WordMeaningPopover = ({selection, onClose}: RenderPopoverProps) => {
+const WordMeaningPopover = ({selection}: RenderPopoverProps) => {
   const [meaning, setMeaning] = useState<string | undefined>(undefined);
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
@@ -55,7 +54,7 @@ const WordMeaningPopover = ({selection, onClose}: RenderPopoverProps) => {
 
   return (
     <div className="relative z-50">
-      <div className="absolute top-0 left-0 transform -translate-y-full -translate-x-1/2">
+      <div className="top-0 left-0 transform -translate-y-full -translate-x-1/2">
         <div className="bg-white rounded-lg shadow-lg border border-gray-200 overflow-hidden w-64">
           {/* Header */}
           <div className="flex items-center justify-between px-3 py-1.5 border-b border-gray-200 bg-gray-50 ">
@@ -65,16 +64,6 @@ const WordMeaningPopover = ({selection, onClose}: RenderPopoverProps) => {
                 {selection.length > 25 ? `${selection.substring(0, 25)}...` : selection}
               </h3>
             </div>
-
-            {onClose && (
-              <button
-                onClick={onClose}
-                className="p-0.5 rounded-full hover:bg-gray-200 text-gray-500 hover:text-gray-700 transition-colors"
-                aria-label="Close"
-              >
-                <X className="h-3.5 w-3.5" />
-              </button>
-            )}
           </div>
 
           {/* Content */}

@@ -8,7 +8,8 @@ import axios from "axios";
 import {useChatbotStore} from "../../store/chatbotStore";
 import {useRouter} from "next/navigation";
 import {clearChat} from "../../mpHandler/chatbotChatHandler";
-import ConfirmationModal from "./ConfirmationModal";
+// import ConfirmationModal from "./ConfirmationModal";
+import {set} from "lodash";
 interface ChatItem {
   id: string;
   title: string;
@@ -19,6 +20,7 @@ interface ChatItem {
 
 const ChatHistoryModal = ({setShowChatHistory}: {setShowChatHistory: (value: boolean) => void}) => {
   const [deleteChat, setDeleteChat] = useState<boolean>(false);
+  const [deleteChatId, setDeleteChatId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedChat, setSelectedChat] = useState<string | null>(null);
   const modalRef = useRef<HTMLDivElement>(null);
@@ -133,16 +135,20 @@ const ChatHistoryModal = ({setShowChatHistory}: {setShowChatHistory: (value: boo
     route.refresh();
   };
 
-  const confirmClear = () => {
+  const confirmClear = async (chat_id: string) => {
+    console.log(`chat id here: ${JSON.stringify(chat_id)}`);
+    setDeleteChatId(chat_id);
     setDeleteChat(true);
+    await handleClearChat(chat_id);
   };
   const closeModal = () => setDeleteChat(false);
   // ------------------
   // Clearing Chat function
   // ------------------
-  const handleClearChat = async () => {
+  const handleClearChat = async (chat_id: any) => {
+    console.log(`deletedChatId: ${chat_id}`);
     try {
-      const resp = await clearChat();
+      const resp = await clearChat(chat_id);
 
       if (resp?.status === 200) {
         location.reload();
@@ -200,10 +206,9 @@ const ChatHistoryModal = ({setShowChatHistory}: {setShowChatHistory: (value: boo
                 </div>
               ) : filteredChats.length > 0 ? (
                 <ul className="mt-1">
-                  {filteredChats.map((chat, index) => (
-                    <div key={index} className="group flex">
+                  {filteredChats.map((chat) => (
+                    <div key={chat.id} className="group flex">
                       <li
-                        key={chat.id}
                         onClick={() => handleSelectChat(chat.id)}
                         className={`cursor-pointer text-dark-custom-dark-blue w-full flex justify-between items-center px-4 py-3 hover:bg-gray-100 transition-colors ${
                           selectedChat === chat.id ? "bg-blue-50 border-l-4 border-blue-500" : ""
@@ -223,7 +228,7 @@ const ChatHistoryModal = ({setShowChatHistory}: {setShowChatHistory: (value: boo
                         className={`hidden group-hover:flex items-center gap-2 text-xs text-gray-500 bg-gray-100 px-2 py-1 rounded-full`}
                       >
                         {/* <ShareButton /> */}
-                        <button onClick={confirmClear}>
+                        <button onClick={() => confirmClear(chat.id)}>
                           <DeleteButton />
                         </button>
                         {/* <MoreButton /> */}
@@ -351,14 +356,30 @@ const ChatHistoryModal = ({setShowChatHistory}: {setShowChatHistory: (value: boo
         </motion.div>
       </motion.div>
       {deleteChat && (
-        <ConfirmationModal
-          isOpen={deleteChat}
-          onClose={closeModal}
-          onConfirm={() => {
-            handleClearChat();
-            closeModal();
-          }}
-        />
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <div className="bg-white dark:bg-dark-custom-blue p-6 rounded-lg shadow-lg">
+            <h2 className="text-xl font-bold mb-4 text-black dark:text-dark-primary-text">
+              Confirm Deletion
+            </h2>
+            <p className="mb-6 text-black dark:text-dark-primary-text">
+              Are you sure you want to delete your chats?
+            </p>
+            <div className="flex justify-end space-x-4">
+              {/* <button
+            onClick={onClose}
+            className="px-4 py-2 bg-gray-300 text-black rounded hover:bg-gray-400 transition-colors"
+          >
+            Cancel
+          </button> */}
+              <button
+                onClick={handleClearChat}
+                className="px-4 py-2 bg-red-500 text-white rounded hover:bg-red-600 transition-colors"
+              >
+                Delete
+              </button>
+            </div>
+          </div>
+        </div>
       )}
     </AnimatePresence>
   );

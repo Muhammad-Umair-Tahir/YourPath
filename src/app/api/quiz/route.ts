@@ -37,6 +37,7 @@ export async function POST(request: NextRequest) {
         {status: response.status},
       );
     }
+    const result = await response.json();
 
     return NextResponse.json({message: "Quiz submission success!", status: 200}, {status: 200});
   } catch (error) {

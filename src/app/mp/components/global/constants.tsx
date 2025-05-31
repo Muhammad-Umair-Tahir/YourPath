@@ -150,10 +150,10 @@ export const dropUpOptions = [
     title: "quiz",
     desc: "Generate quiz questions",
   },
-  {
-    title: "visualize",
-    desc: "Stuck? Let AI explain visually",
-  },
+  // {
+  //   title: "visualize",
+  //   desc: "Stuck? Let AI explain visually",
+  // },
 ];
 
 // Get initials from username

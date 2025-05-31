@@ -52,7 +52,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body suppressHydrationWarning={true} className={`${outfit.className} bg-white`} >
+      <body suppressHydrationWarning={true} className={`${outfit.className} bg-white`}>
         <Analytics />
         <Navbar />
         <div className="">{children}</div>

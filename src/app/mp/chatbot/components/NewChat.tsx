@@ -1,32 +1,10 @@
 "use client";
 import AgentButton from "../../components/Buttons/agentButton";
 import {agents} from "../../components/global/constants";
-// import ChatbotInputField from "./ChatbotInput";
 import {useChatbotStore} from "../../store/chatbotStore";
-// import {createChatbotChat} from "../../mpHandler/chatbotChatHandler";
-// import {socket} from "@/lib/socketClient";
-// import Cookies from "js-cookie";
-// import {useEffect} from "react";
-const NewChat = () => {
-  const {agentName, sessionID, setAgentName, setSessionID, setMessages, setFetchChat} =
-    useChatbotStore();
-  //   const token = Cookies.get("serviceToken");
-  //   useEffect(() => {
-  //   const createChat = async () => {
-  //     if (!sessionID) {
-  //       const session = await createChatbotChat();
-  //       setMessages([]);
-  //       setSessionID(session.message);
-  //       setFetchChat(true);
 
-  //       socket.emit("join_room", {
-  //         user_id: token,
-  //         chat_id: session.message,
-  //       });
-  //     }
-  //   };
-  //   createChat();
-  // }, [sessionID]); // add sessionID as dependency
+const NewChat = () => {
+  const {agentName, setAgentName} = useChatbotStore();
 
   return (
     <div className="h-screen mx-auto text-center w-full grid items-center justify-center text-dark-custom-dark-blue">

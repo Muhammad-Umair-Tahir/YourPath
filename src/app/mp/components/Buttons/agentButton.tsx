@@ -35,10 +35,8 @@ const AgentButton = ({
     // Optional: Execute further logic based on title
     switch (title) {
       case "Chat History":
-        console.log("Opening chat history...");
         break;
       case "New Chat":
-        console.log("Starting new chat...");
         break;
       default:
         setAgentName(title);
@@ -121,18 +119,14 @@ const AgentButton = ({
         <div className="flex items-center justify-center gap-2 leading-none">
           <span
             className={`${iconSizes[size]} flex-shrink-0 flex items-center justify-center ${
-              active
-                ? "text-white"
-                : "text-dark-logo-primary group-hover:text-white"
+              active ? "text-white" : "text-dark-logo-primary group-hover:text-white"
             }`}
           >
             {icon}
           </span>
           <span
             className={`inline-flex items-center ${
-              active
-                ? "text-white"
-                : "text-dark-logo-primary group-hover:text-white"
+              active ? "text-white" : "text-dark-logo-primary group-hover:text-white"
             }`}
           >
             {title}

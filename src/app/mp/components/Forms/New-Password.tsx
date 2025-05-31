@@ -34,7 +34,7 @@ const NewPasswordForm = () => {
   useEffect(() => {
     // Get email from localStorage and update state
     const storedEmail = localStorage.getItem("email");
-    console.log("Stored email:", storedEmail); // Debug log
+
     if (storedEmail) {
       setEmail(storedEmail);
     }
@@ -101,11 +101,11 @@ const NewPasswordForm = () => {
                 try {
                   const resp = await newPasswordHandler(values);
 
-                  if (resp.status === 200) {
+                  if (resp?.status === 200) {
                     alert("Password updated successfully! Please sign in.");
                     router.push("/signin");
-                  } else if (resp.status === 404) {
-                    setError(resp.message.message);
+                  } else if (resp?.status === 404) {
+                    setError(resp?.message || "An error occurred");
                   } else {
                     setError("An error occurred. Please try again.");
                   }

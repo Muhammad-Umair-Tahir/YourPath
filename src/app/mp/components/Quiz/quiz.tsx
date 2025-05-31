@@ -36,7 +36,9 @@ const QuizModal = ({sessionId}: {sessionId: string | undefined}) => {
 
           const response = await quizResultHandler(newQuiz);
 
-          setAnalysisMessage("PathAI will provide you a detailed analysis now");
+          setAnalysisMessage(
+            "PathAI will provide you a detailed analysis now. You can close this.",
+          );
           setTimeout(() => {
             setAnalysisMessage("");
           }, 5000);

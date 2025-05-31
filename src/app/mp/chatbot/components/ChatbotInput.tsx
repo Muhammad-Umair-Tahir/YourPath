@@ -130,7 +130,17 @@ const ChatbotInputField = memo(() => {
           },
         );
       });
-
+      setMessages((prevMessages) => [
+        ...prevMessages.filter((msg) => msg.type !== "thinking"), // Remove any existing thinking messages
+        {
+          newChat: newChat,
+          conversation_id: sessionID,
+          role: "PathAI",
+          category: "chat",
+          type: "thinking",
+          content: "Thinking",
+        },
+      ]);
       const botResponse = await chatbotChat(newMessage);
 
       if (

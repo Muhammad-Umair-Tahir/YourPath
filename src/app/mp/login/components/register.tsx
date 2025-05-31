@@ -6,22 +6,13 @@ import toast from "react-hot-toast";
 import {useRouter} from "next/navigation";
 import {useState} from "react";
 import {Formik, Form, Field, ErrorMessage} from "formik";
-import {
-  Eye,
-  EyeOff,
-  Mail,
-  Lock,
-  User2Icon,
-  LockKeyhole,
-  ChevronLeft,
-  ChevronDown,
-} from "lucide-react";
+import {Eye, EyeOff, Mail, Lock, User2Icon, LockKeyhole, ChevronLeft} from "lucide-react";
 import stateStore from "@/store/zuStore";
 import {UserRegisterHandler} from "../../mpHandler/regloHandler";
 import * as Yup from "yup";
 import Link from "next/link";
 import Image from "next/image";
-import axios from "axios";
+import {getUserLocation} from "@/data/constants";
 
 // -------------------------------
 // Register code starts here
@@ -99,7 +90,7 @@ const Register = () => {
           onSubmit={async (values) => {
             setLoading(true);
             try {
-              const res = await axios.get("https://ipinfo.io/json?token=5755adbf32fc7b");
+              const res = await getUserLocation();
               values.ipAddress = res.data.ip;
               values.city = res.data.city;
               values.country = res.data.country;

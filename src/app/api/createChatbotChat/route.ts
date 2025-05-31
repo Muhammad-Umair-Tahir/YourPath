@@ -18,15 +18,24 @@ async function getToken() {
   return cookie.get("serviceToken")?.value;
 }
 export async function GET() {
-  const token = await getToken();
-  const response = await fetch(`${apiUrl}/create_chat`, {
-    method: "GET",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${token}`,
-    },
-  });
-  const responseMessage = await response.json();
+  try {
+    const token = await getToken();
 
-  return NextResponse.json({message: responseMessage.chat_id, status: response.status});
+    const response = await fetch(`${apiUrl}/create_chat`, {
+      method: "GET",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+    });
+
+    const responseMessage = await response.json();
+
+    return NextResponse.json({message: responseMessage.chat_id, status: response.status});
+  } catch (error) {
+    return NextResponse.json(
+      {message: "Failed to create chatbot chat", status: 500},
+      {status: 500},
+    );
+  }
 }

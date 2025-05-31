@@ -76,15 +76,33 @@ export async function GET() {
   }
 }
 
-export async function DELETE() {
+export async function DELETE(request: NextRequest) {
   try {
-    const chatbotData = await fetchChatbotData(`${apiUrl}/delete_conversation_history`, "DELETE");
-    if (chatbotData.detail != undefined && chatbotData.detail.status === 401) {
-      return NextResponse.json({message: chatbotData.detail.message, status: 401}, {status: 401});
+    const data = await request.json();
+    console.log(`data: ${JSON.stringify(data)}`);
+    if (!data.conversationId) {
+      return NextResponse.json(
+        {message: "Conversation ID is required.", status: 400},
+        {status: 400},
+      );
+    }
+    const chatbotData = await fetch(
+      `${apiUrl}/delete_conversation_history?chat=${data.conversationId}`,
+      {
+        method: "DELETE",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${await getToken()}`,
+        },
+      },
+    );
+    const responseData = await chatbotData.json();
+    if (responseData.detail != undefined && responseData.detail.status === 401) {
+      return NextResponse.json({message: responseData.detail.message, status: 401}, {status: 401});
     }
 
     return NextResponse.json(
-      {message: chatbotData.conversation_history, status: 200},
+      {message: responseData.conversation_history, status: 200},
       {status: 200},
     );
   } catch (error: any) {

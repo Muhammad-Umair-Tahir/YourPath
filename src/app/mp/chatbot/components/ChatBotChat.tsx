@@ -15,6 +15,7 @@ import NewChat from "./NewChat";
 import {socket} from "@/lib/socketClient";
 import toast from "react-hot-toast";
 import Loader from "../../components/Loaders/Loader";
+import WordMeaningPopover from "./Popover";
 // Chatbot chat code starts here
 // ------------------------
 const ChatBotChat = () => {
@@ -73,7 +74,7 @@ const ChatBotChat = () => {
     }
   }, [sessionID, newChat, setMessages]);
   useEffect(() => {
-    if (!newChat && fetchChat) {
+    if (fetchChat) {
       // ------------------------
       // Function call here: Fetching chat history
       // ------------------------
@@ -85,7 +86,9 @@ const ChatBotChat = () => {
   //   try {
   //     setLoading(true);
 
-  //     if (!socket.connected) {
+  //     if (socket.connected) {
+  //       setSocketConnected(true);
+  //     } else {
   //       setSocketConnected(false);
   //       toast.custom(
   //         (t) => (
@@ -122,7 +125,6 @@ const ChatBotChat = () => {
   //   } catch (error) {
   //   } finally {
   //     setLoading(false);
-  //     if (socket.connected) setSocketConnected(true);
   //   }
   // }, []);
 
@@ -167,9 +169,11 @@ const ChatBotChat = () => {
             </div>
           )}
 
-          <HighlightPopover renderPopover={renderPopover}>
+          <HighlightPopover
+            renderPopover={({selection}) => <WordMeaningPopover selection={selection} />}
+          >
             <div className="flex flex-col h-[95vh]" ref={chatContainerRef}>
-              {!newChat && messages.length > 0 ? <ChatbotMessages /> : <NewChat />}
+              {messages.length > 0 ? <ChatbotMessages /> : <NewChat />}
             </div>
           </HighlightPopover>
 

@@ -102,6 +102,7 @@ export default AllFeature;
 const styles = {
   container: {
     marginTop: {xs: 12, sm: 15},
+    marginBottom: {xs: 12, sm: 20},
     px: "2px",
   },
   featureTitle: {

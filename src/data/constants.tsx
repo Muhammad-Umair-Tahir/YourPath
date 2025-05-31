@@ -23,6 +23,7 @@ import job from "../assets/images/AllFeatures/job.webp";
 import sco from "../assets/images/AllFeatures/sco.webp";
 import sta from "../assets/images/AllFeatures/sta.webp";
 import {Card} from "@/types";
+import axios from "axios";
 
 export const NavItems = [
   {
@@ -123,75 +124,44 @@ export const featureContent = {
   subHeading: "And Features That Foster Collaboration and Success",
   feature: [
     {
-      title: "Intelligent Chatbot",
+      title: "Subject Specific AI Tutor",
       description:
-        "AI-powered chatbot with RAG technology for instant, accurate, and multilingual support. Enables hands-free interaction with voice recognition.",
+        "Instant, structured help for Math, Physics, Coding, SAT, and A/O Levels. Tutors provide step by step explanations, not just answers.",
       icon: <MessageSquare style={styles.icons} />,
       img: chatbot,
     },
     {
-      title: "Student Matching Platform",
-      description:
-        "Matches students based on interests and goals. Offers chat and AI-suggested study groups.",
+      title: "Interactive Videos & Animations",
+      description: "Real-time, AI-generated animated explanations for complex concepts.",
       icon: <Users style={styles.icons} />,
       img: sco,
     },
     {
-      title: "Personalized Learning Assistant",
-      description:
-        "Tailored study materials and schedules using RAG. Tracks engagement and integrates with LMS for seamless access to course content.",
+      title: "GeoGebra Simulations (Coming Soon)",
+      description: "Interactive math and physics simulations to visualize concepts dynamically.",
       icon: <BookOpen style={styles.icons} />,
       img: pla,
     },
     {
-      title: "Mental Health and Wellness Support",
+      title: "Adaptive Learning Paths",
       description:
-        "Empathetic AI-powered chatbot for mental health support. Ensures anonymity and links to relevant resources using RAG.",
+        "AI tracks progress, identifies weak areas, and recommends custom learning journeys.",
       icon: <Heart style={styles.icons} />,
       img: aih,
     },
     {
-      title: "AI-based Resume Builder",
-      description:
-        "ATS-friendly resume creation with AI customization based on student data and preferences.",
+      title: "Study Hub (Coming Soon)",
+      description: "Upload your notes and get AI generated summaries, quizzes, and revision help.",
       icon: <FileText style={styles.icons} />,
       img: aibr,
     },
     {
-      title: "Job Postings",
-      description:
-        "Integrates with job platforms, matches postings with student skills, and provides relevant alerts.",
+      title: "Voice Support in Local Languages",
+      description: "Learn in your preferred language for better understanding.",
       icon: <Briefcase style={styles.icons} />,
       img: job,
     },
-    {
-      title: "Student-Based Interactive Blog",
-      description:
-        "Platform for students to write, contribute, and collaborate on academic topics and projects.",
-      icon: <PenTool style={styles.icons} />,
-      img: blog,
-    },
-    {
-      title: "AI Powered Virtual Tutoring",
-      description:
-        "Platform for students to write, contribute, and collaborate on academic topics and projects.",
-      icon: <Book style={styles.icons} />,
-      img: ait,
-    },
-    {
-      title: "Accomodation",
-      description:
-        "Since we are a platform that takes care of a student throughout his/her learning journey. And without a roof on your head, how you are going to work! We provide details regarding hostels, flats, and co-working spaces.",
-      icon: <Home style={styles.icons} />,
-      img: hostels,
-    },
-    {
-      title: "Comprehensive Student Analytics",
-      description:
-        "Visualizes student data using RAG, generates predictive insights, and offers customizable admin views.",
-      icon: <BarChart2 style={styles.icons} />,
-      img: sta,
-    },
+
     {
       title: "Events Happening",
       description: "A platform where we'll keep you posted regarding events going on near you.",
@@ -203,9 +173,9 @@ export const featureContent = {
 
 export const AboutContent = {
   featureTitle: "About Us",
-  mainHeading: "We are building AI powered learning platform to learn.",
+  mainHeading: "Your AI Tutor for Math, Physics & Coding.",
   subHeading:
-    "MyPath is the world’s first AI powered unified, personalized learning platform made for students to learn, connect, and grow.",
+    "MyPath helps you learn tough subjects with easy explanations, smart videos, and your own AI tutor, so you can study better, faster, and with confidence.",
 };
 
 export const benchmarkContent = {
@@ -248,22 +218,6 @@ export const benchmarkContent = {
   ],
 };
 
-// export const OurTeam = {
-//   title: "Our Core Team",
-//   subTitle:
-//     "At our core, there is no Iron Man's nuclear reactor. These are the developers & designers whose hard work of day & night drives this AI Vision.",
-//   team: [
-//     {role: "Founder", img: "/Team/founder.webp", name: "Noor Ul Hassan",linkedin:"wwww.google.com"},
-//     {role: "Co-founder", img: "/Team/cofounder.webp", name: "Athar Naveed",linkedin:"wwww.google.com"},
-//     {role: "Gen AI Developer", img: "/Team/genai.webp", name: "Fahad Rashid",linkedin:"wwww.google.com"},
-//     {role: "Backend Developer", img: "/Team/backend.webp", name: "Khawaja M. Bilal",linkedin:"wwww.google.com"},
-//     {role: "Frontend Developer", img: "/Team/frontend.webp", name: "Hurr Ali",linkedin:"wwww.google.com"},
-//     {role: "Quality Assurance", img: "/Team/tester.webp", name: "M. Umair Tahir",linkedin:"wwww.google.com"},
-//     {role: "Graphic Designer", img: "/Team/uiux.webp", name: "Mohib Atif",linkedin:"wwww.google.com"},
-//     {role: "Social Media Manager", img: "/Team/ladies.webp", name: "Zunaira Maalik",linkedin:"wwww.google.com"},
-//   ],
-// };
-
 export const quickLinks = [
   {
     title: "Try MyPath",
@@ -281,24 +235,41 @@ export const quickLinks = [
 
 export const pricingPlans = [
   {
-    title: "Free",
-    price: "Rs. 0",
-    features: ["ChatBot (30 requests/day)", "Student Matching Platform", "Flexible Trial"],
+    title: "Chill Plan",
+    price: 0,
+    features: [
+      "ChatBot (15 requests/day)",
+      "1 video/day",
+      "3 quizes/day",
+      "Deep Thinking",
+      "Internet Access",
+      "Subject Specific AI Tutor",
+    ],
     buttonText: "Get Started",
   },
   {
-    title: "Pro",
-    price: "Rs. 1000",
-    features: ["Full access", "All the Features", "Flexible Trial"],
-    buttonText: "Upgrade to Pro",
+    title: "Exam Plan",
+    price: 1500,
+    features: [
+      "All the Features",
+      "5 videos/day",
+      "Unlimited quizes/day",
+      "Deep Thinking",
+      "Internet Access",
+    ],
+    buttonText: "Get Started",
     highlighted: true,
     recommended: true,
   },
   {
-    title: "Basic",
-    price: "Rs. 600",
-    features: ["Customize your Plan", "Chatbot + Blog", "Flexible Trial"],
-    buttonText: "Choose Basic",
+    title: "Institutional Plan",
+    features: [
+      "Bulk access to AI Tutors for Math, Physics & Coding",
+      "Central dashboard to manage student progress",
+      "API integration into school platforms",
+      "Curriculum-aligned content & progress tracking",
+    ],
+    buttonText: "Contact Us",
   },
 ];
 export const BannerContent = [
@@ -386,3 +357,19 @@ export const cards: Card[] = [
       "Forget generic quizzes that don’t match what you actually need to practice! Our AI chatbot generates personalized quizzes based on your progress, helping you reinforce weak areas and build confidence. Get real-time feedback and watch yourself improve with every question!",
   },
 ];
+
+export const getUserLocation = async () => {
+  const res = await axios.get("https://ipinfo.io/json?token=5755adbf32fc7b");
+  if (res.status === 200) {
+    return res.data;
+  }
+};
+
+export const getUSDPrice = async (amount: number) => {
+  const res = await axios.get(
+    `https://v6.exchangerate-api.com/v6/d98e121f0841ca92e1727c1a/pair/PKR/USD/${amount}`,
+  );
+  if (res.status === 200) {
+    return res.data;
+  }
+};

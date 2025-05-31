@@ -4,30 +4,41 @@
 // ----------------------------
 import ReactMarkdown from "react-markdown";
 import remarkMath from "remark-math";
-import rehypeKatex from "rehype-katex";
 import remarkGfm from "remark-gfm";
-import rehypeSanitize from "rehype-sanitize";
-import {CodeBlock} from "../CodeBlock";
+import rehypeKatex from "rehype-katex";
+import "katex/dist/katex.min.css"; // Import KaTeX styles
+import Latex from "react-latex-next";
+import CodeBlock from "../CodeBlock";
 
 // ----------------------------
 // Custom markdown code starts here
 // ----------------------------
 const CustomMarkdown = ({content}: {content: string | undefined}) => {
+  console.log(`content: ${JSON.stringify(content)}`);
+
   return (
     <div className="max-w-full overflow-hidden">
       <div className="overflow-hidden">
         <ReactMarkdown
-          children={content?.toString()}
-          remarkPlugins={[remarkMath, remarkGfm]} // Enable LaTeX syntax in Markdown
-          rehypePlugins={[rehypeKatex, rehypeSanitize]}
+          children={content}
+          remarkPlugins={[remarkMath, remarkGfm]} // Enable LaTeX and GitHub-flavored markdown
+          rehypePlugins={[rehypeKatex]} // REMOVED rehypeSanitize - it was breaking math rendering
           components={{
-            // ----------------------------
-            // Code starts here
-            // ----------------------------
             code: ({inline, className, children, ...props}: any) => {
               const match = /language-(\w+)/.exec(className || "");
               const language = match ? match[1] : "bash";
-
+              if (language === "latex") {
+                return (
+                  <span className="inline-flex items-center group relative">
+                    <Latex
+                      className="font-mono text-xs sm:text-sm px-1.5 sm:px-2.5 py-0.5 sm:py-1 rounded-md bg-gray-100 text-gray-800 border border-gray-200 shadow-sm transition-all duration-200 group-hover:shadow-md group-hover:border-gray-300 break-words"
+                      {...props}
+                    >
+                      {`$${children}$`}
+                    </Latex>
+                  </span>
+                );
+              }
               return !inline && match ? (
                 <CodeBlock language={language} value={String(children)} />
               ) : (
@@ -36,7 +47,6 @@ const CustomMarkdown = ({content}: {content: string | undefined}) => {
                     className="
                       font-mono text-xs sm:text-sm px-1.5 sm:px-2.5 py-0.5 sm:py-1 rounded-md
                       bg-gray-100 text-gray-800 border border-gray-200
-                      
                       shadow-sm
                       transition-all duration-200
                       group-hover:shadow-md group-hover:border-gray-300 
@@ -56,11 +66,8 @@ const CustomMarkdown = ({content}: {content: string | undefined}) => {
                 </span>
               );
             },
-            // ----------------------------
-            // Code ends here
-            // ----------------------------
             strong: ({children}) => (
-              <strong className="font-semibold text-base sm:text-lg">{children}</strong>
+              <strong className="font-semibold text-lg sm:text-xl">{children}</strong>
             ),
             h1: ({children}) => (
               <h1 className="text-2xl sm:text-3xl font-bold my-3 sm:my-5">{children}</h1>
@@ -73,9 +80,9 @@ const CustomMarkdown = ({content}: {content: string | undefined}) => {
             ),
             p: ({children}) => (
               <>
-                <p className="text-base sm:text-lg leading-relaxed my-3 sm:my-5 break-words max-w-xs sm:max-w-lg lg:max-w-2xl text-dark-custom-dark-blue">
+                <span className="text-base sm:text-lg leading-relaxed my-3 sm:my-5 break-words max-w-xs sm:max-w-lg lg:max-w-2xl text-dark-custom-dark-blue">
                   {children}
-                </p>
+                </span>
                 <hr className="my-4 sm:my-8 last:hidden h-[0.2px] border-light-light-white " />
               </>
             ),
@@ -89,16 +96,14 @@ const CustomMarkdown = ({content}: {content: string | undefined}) => {
               <ol className="list-decimal px-4 sm:pl-5 my-2 sm:my-3">{children}</ol>
             ),
             li: ({children}) => (
-              <li className="mb-1 sm:mb-2 text-dark-custom-dark-blue">{children}</li>
+              <li className="mb-1 sm:mb-2 text-dark-custom-dark-blue text-lg">{children}</li>
             ),
             a: ({href, children}) => {
-              // Extract text (title) and fallback to URL if empty
               const title = String(children) || href;
-
               return (
                 <div className="my-2">
                   <span className="text-sm sm:text-base font-medium text-gray-700">
-                    <span className="font-semibold">Title:</span>{" "}
+                    <span className="font-semibold">Link:</span>{" "}
                     <a
                       href={href}
                       className="text-dark-logo-primary hover:text-blue-700 underline"
@@ -132,13 +137,11 @@ const CustomMarkdown = ({content}: {content: string | undefined}) => {
             td: ({children}) => <td className="border px-4 py-2">{children}</td>,
             em: ({children}) => <em className="font-bold">{children}</em>,
             sup: ({children}) => <sup className="font-bold">{children}</sup>,
-            span: ({children, ...props}) => {
-              return (
-                <span className="text-base sm:text-lg my-1 sm:my-2" {...props}>
-                  {children}
-                </span>
-              );
-            },
+            span: ({children, ...props}) => (
+              <span className="text-base sm:text-lg my-1 sm:my-2" {...props}>
+                {children}
+              </span>
+            ),
           }}
         />
       </div>

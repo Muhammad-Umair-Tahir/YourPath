@@ -3,7 +3,7 @@
 import {io} from "socket.io-client";
 import Cookies from "js-cookie";
 const token = Cookies.get("serviceToken");
-export const socket = io("http://20.193.133.147:8000", {
+export const socket = io("https://ureecr23udx6wd6iraaxnxgrui.srv.us", {
   path: "/socket.io",
   transports: ["websocket"],
   ackTimeout: 60,

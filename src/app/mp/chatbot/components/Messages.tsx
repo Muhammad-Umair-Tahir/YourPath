@@ -8,8 +8,8 @@ import {ChevronDown} from "lucide-react";
 import {socket} from "@/lib/socketClient";
 import {useChatbotStore} from "../../store/chatbotStore";
 import Cookies from "js-cookie";
+
 const ChatbotMessages = memo(() => {
-  // const [timer, setTimer] = useState<number>(0);
   const token = Cookies.get("serviceToken");
   const messages = useChatbotStore(useCallback((state) => state.messages, []));
   const sessionID = useChatbotStore(useCallback((state) => state.sessionID, []));
@@ -17,28 +17,13 @@ const ChatbotMessages = memo(() => {
   const [isButtonVisible, setIsButtonVisible] = useState(false);
   const [thinkingMessage, setThinkingMessage] = useState<string | null>(null);
   const [thinkingMode, setThinkingMode] = useState<boolean>(false);
-  const [isDropdown, setIsDropdown] = useState<boolean>(false);
+  const [isDropdown, setIsDropdown] = useState<boolean>(true);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
+
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({behavior: "smooth"});
   };
-
-  // useEffect(() => {
-  //   let startTime: number;
-
-  //   if (thinking) {
-  //     startTime = Date.now();
-  //     const interval = setInterval(() => {
-  //       const elapsedSeconds = Math.floor((Date.now() - startTime) / 1000);
-  //       setTimer(elapsedSeconds);
-  //     }, 1000);
-
-  //     return () => clearInterval(interval);
-  //   } else {
-  //     setTimer(0);
-  //   }
-  // }, [thinking]);
 
   const handleScroll = () => {
     if (scrollContainerRef.current) {
@@ -58,58 +43,88 @@ const ChatbotMessages = memo(() => {
       };
     }
   }, []);
+
   useEffect(() => scrollToBottom(), [messages]);
+
   useEffect(() => {
     if (!socket.connected) socket.connect();
 
     const handleResponseChunk = (data: {type: string; role: Role; chunk: string}) => {
-      setMessages((prev: any) => {
-        const lastMessage = prev[prev.length - 1];
-        const newMessage = {
-          type: data.type,
-          content: data.chunk,
-          role: data.role,
-          conversation_id: sessionID,
-          category: "chat",
-        };
+      setMessages((prev: any[]) => {
+        if (data.type === "thinking_start") {
+          return [
+            ...prev,
+            {
+              type: "thinking",
+              content: data.chunk || "Thinking...",
+              role: data.role,
+              conversation_id: sessionID,
+              category: "chat",
+            },
+          ];
+        }
 
-        if (data.type === "thinking_content") {
-          setThinkingMessage(data.chunk);
-          return prev; // Don't modify messages during thinking
-        } else if (data.type === "thinking_start") {
-          setThinkingMode(true);
-          return prev;
-        } else if (data.type === "thinking_end") {
-          setThinkingMode(false); // Clear thinking state
-          return prev;
-        } else {
+        // When actual content starts coming, remove all thinking messages
+        if (data.type === "content_start" || data.type === "content") {
+          const filteredPrev = prev.filter((msg: any) => msg.type !== "thinking");
+
+          const lastMessage = filteredPrev[filteredPrev.length - 1];
+          const newMessage = {
+            type: data.type,
+            content: data.chunk,
+            role: data.role,
+            conversation_id: sessionID,
+            category: "chat",
+          };
+
           if (lastMessage?.role === "PathAI") {
-            // Append the new chunk to the last message's content
-            return prev.map((msg: any, index: any) =>
-              index === prev.length - 1 ? {...msg, content: msg.content + newMessage.content} : msg,
+            return filteredPrev.map((msg: any, index: any) =>
+              index === filteredPrev.length - 1
+                ? {...msg, content: msg.content + newMessage.content}
+                : msg,
             );
           }
 
-          // If there's no previous PathAI message, add as a new message
-          return [...prev, newMessage];
+          return [...filteredPrev, newMessage];
         }
+
+        // For thinking content updates
+        if (data.type === "thinking_content") {
+          return prev.map((msg: any, i: number) =>
+            msg.type === "thinking" && i === prev.length - 1 ? {...msg, content: data.chunk} : msg,
+          );
+        }
+
+        // Default case - filter out thinking messages and add new content
+        const filteredPrev = prev.filter((msg: any) => msg.type !== "thinking");
+        return [
+          ...filteredPrev,
+          {
+            type: data.type,
+            content: data.chunk,
+            role: data.role,
+            conversation_id: sessionID,
+            category: "chat",
+          },
+        ];
       });
     };
     socket.emit("join_room", {
       user_id: token,
       chat_id: sessionID,
     });
+
     socket.on("reconnect", () => {
       socket.emit("join_room", {user_id: token, chat_id: sessionID});
     });
 
     socket.on("response_chunk", handleResponseChunk);
 
-    // Cleanup: Remove event listeners when the effect re-runs or component unmounts
     return () => {
       socket.off("response_chunk", handleResponseChunk);
     };
   }, [sessionID]);
+
   return (
     <>
       <div
@@ -142,89 +157,50 @@ const ChatbotMessages = memo(() => {
                 </div>
               ) : (
                 <>
-                  {/* // : message.content === "Erasing" && thinking ? (
-                //   // Thinking Spinner
-                //   <div className="flex items-center space-x-2">
-                //     <Image 
-                //       src={"/assets/images/widget/trash/trash.gif"}
-                //       width={150}
-                //       height={150}
-                //       alt={"Clearing Chat"}
-                //       unoptimized={true}
-                //     />
-                //   </div>
-                // ) : message.content === "Visualizing" && thinking ? (
-                //   // Visualization Spinner
-                //   <div className="flex items-center space-x-2">
-                //     <div className="loader animate-spin rounded-full h-6 w-6 border-t-2 border-b-2 border-blue-500"></div>
-                //     <span className="text-gray-500 dark:text-gray-300">
-                //       Generating Visualization... {timer}s
-                //     </span>
-                //   </div>
-                // )*/}
-                  <div className="flex items-center gap-1">
-                    <Image
-                      src="/Logo/logo.svg"
-                      width={60}
-                      height={60}
-                      alt="MyPath AI"
-                      className=""
-                      priority={false}
-                    />
-                    <p className="text-lg font-poppins">PathAI</p>
-                  </div>
-                  <div className={`grid gap-3 px-1 max-w-full group`}>
-                    {/* Display both text content and visualization if available */}
-                    {message.content && (
-                      <div className="chatbot">
-                        <bdi className="leading-10 font-sans">
-                          <CustomMarkdown content={message.content} />
-                        </bdi>
-                        {thinkingMode && (
-                          <div className="flex justify-start my-20">
-                            <div className="inline-block h-[20vh] overflow-y-auto rounded-xl break-words max-w-xs sm:max-w-xl lg:max-w-3xl p-1">
-                              <div className="flex items-center space-x-2 p-4">
-                                <div className="loader animate-spin rounded-full h-6 w-6 border-t-2 border-b-2 border-blue-500"></div>
-                                {isDropdown ? (
-                                  <span className="text-gray-500">{thinkingMessage}</span>
-                                ) : (
-                                  <div className="flex justify-between">
-                                    <ChevronDown />
-                                    <span className="text-gray-500 ">{"Thinking"}</span>
-                                  </div>
-                                )}
+                  {message.type === "thinking" ? (
+                    <div className="flex items-center space-x-2 p-4">
+                      <div className="loader animate-spin rounded-full h-6 w-6 border-t-2 border-b-2 border-blue-500"></div>
+                      <span className="text-gray-500">{message.content}</span>
+                    </div>
+                  ) : (
+                    <>
+                      <div className="flex items-center gap-1">
+                        <Image src="/Logo/logo.svg" width={60} height={60} alt="MyPath AI" />
+                        <p className="text-lg font-poppins">PathAI</p>
+                      </div>
+                      <div className="grid gap-3 px-1 max-w-full group">
+                        {message.content && (
+                          <div className="chatbot">
+                            <bdi className="leading-10 font-sans">
+                              <CustomMarkdown content={message.content} />
+                            </bdi>
+                            <div className="flex items-center gap-2">
+                              <div className="icon">
+                                <CopyButton selection={message.content} />
+                              </div>
+                              <div className="icon">
+                                <ThumbsUp />
+                              </div>
+                              <div className="icon">
+                                <ThumbsDown />
                               </div>
                             </div>
                           </div>
                         )}
-                        <div className="flex items-center gap-2">
-                          <div className="icon">
-                            <CopyButton selection={message.content} />
+                        {message.visualization && (
+                          <div className="video mt-4">
+                            <video
+                              controls
+                              className="w-full rounded-lg"
+                              src={`/api/visualize/${message.visualization}`}
+                            >
+                              Your browser does not support the video tag.
+                            </video>
                           </div>
-                          {/* <div className="icon">
-                            <ShareButton />
-                          </div> */}
-                          <div className="icon">
-                            <ThumbsUp />
-                          </div>
-                          <div className="icon">
-                            <ThumbsDown />
-                          </div>
-                        </div>
+                        )}
                       </div>
-                    )}
-                    {message.visualization && (
-                      <div className="video mt-4">
-                        <video
-                          controls
-                          className="w-full rounded-lg"
-                          src={`/api/visualize/${message.visualization}`}
-                        >
-                          Your browser does not support the video tag.
-                        </video>
-                      </div>
-                    )}
-                  </div>
+                    </>
+                  )}
                 </>
               )}
             </div>
@@ -232,11 +208,8 @@ const ChatbotMessages = memo(() => {
         ))}
         <div ref={messagesEndRef} />
       </div>
-      {/*
-      // ------------------------ 
-      // Scroll to Bottom Button 
-      // ------------------------
-      */}
+
+      {/* Scroll to Bottom Button */}
       {isButtonVisible && (
         <button
           className="fixed bottom-[9rem] left-1/2 transform -translate-x-1/2 bg-dark-logo-primary text-white rounded-full p-1 shadow-lg hover:scale-110 transition-transform"
@@ -248,6 +221,7 @@ const ChatbotMessages = memo(() => {
     </>
   );
 });
+
 ChatbotMessages.displayName = "ChatbotMessages";
 
 export default ChatbotMessages;
