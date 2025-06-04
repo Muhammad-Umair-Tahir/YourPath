@@ -32,7 +32,7 @@ const Navbar = () => {
             alt={"MyPath Logo"}
             priority={false}
           />
-          <h1 className="hidden md:flex text-xl font-bold text-dark-logo-primary">MyPath</h1>
+          {/* <h1 className="hidden md:flex text-xl font-bold text-dark-logo-primary">MyPath</h1> */}
         </button>
       </div>
 

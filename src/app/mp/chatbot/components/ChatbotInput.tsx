@@ -260,7 +260,7 @@ const ChatbotInputField = memo(() => {
   return (
     <>
       <div className="fixed bottom-0 left-0 right-0 max-w-xl md:max-w-2xl lg:max-w-3xl mx-auto md:px-4 pb-2 lg:pb-6">
-        <div className="flex flex-col relative border rounded-xl border-dark-custom-blue-stroke bg-white p-1 lg:p-2">
+        <div className="flex flex-col relative border rounded-xl shadow-sm shadow-neutral-100 border-neutral-300 bg-white p-1 lg:p-2">
           <textarea
             disabled={thinking}
             ref={textareaRef}
@@ -301,19 +301,14 @@ const ChatbotInputField = memo(() => {
                 </button>
               </Tooltip> */}
 
-              <Tooltip title="Internet Search" placement="top">
+              <Tooltip title="Search the Internet" placement="top">
                 <button
                   disabled={thinking}
                   onClick={handleSetInternet}
                   className={`${internet && "bg-slate-100"} chatIconButton group`}
-                  aria-label="internet search"
+                  aria-label="Search the internet"
                 >
-                  <GlobeIcon className="chatIcon" />
-                  <span
-                    className={`${internet ? "flex" : "hidden group-hover:flex"} text-xs font-semibold`}
-                  >
-                    Search Internet
-                  </span>
+                  <GlobeIcon className="chatIcon text-neutral-700" />
                 </button>
               </Tooltip>
             </div>
@@ -325,8 +320,7 @@ const ChatbotInputField = memo(() => {
                   className="chatIconButton group"
                   aria-label="Send message"
                 >
-                  <Send className="chatIcon" />
-                  <span className="chatSpan">Send</span>
+                  <Send className="chatIcon text-neutral-700" />
                 </button>
               </Tooltip>
             </div>

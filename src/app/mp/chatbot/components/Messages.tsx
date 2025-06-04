@@ -4,7 +4,7 @@ import {useState, useRef, useEffect, memo, useCallback} from "react";
 import {Role} from "@/types";
 import CustomMarkdown from "../../components/global/ReactMarkdown";
 import {CopyButton, ShareButton, ThumbsDown, ThumbsUp} from "../../components/CopyButton";
-import {ChevronDown} from "lucide-react";
+import {ChevronDown, Loader2} from "lucide-react";
 import {socket} from "@/lib/socketClient";
 import {useChatbotStore} from "../../store/chatbotStore";
 import Cookies from "js-cookie";
@@ -144,14 +144,14 @@ const ChatbotMessages = memo(() => {
               }`}
             >
               {message.role !== "PathAI" ? (
-                <div className="grid items-center gap-2 justify-end">
+                <div className="grid items-center group gap-2 justify-end">
                   {/* User Message */}
-                  <div className="whitespace-pre-wrap py-2 px-4 lg:p-4 rounded-xl bg-[#E6EFFF] font-poppins">
+                  <div className="whitespace-pre-wrap py-2 px-4 lg:p-4 rounded-2xl rounded-br-sm bg-[#E6EFFF] border border-text-blue/20 font-poppins">
                     <bdi>{message.content}</bdi>
                   </div>
 
                   {/* Copy Button outside the chat bubble */}
-                  <div className="flex justify-end">
+                  <div className="flex justify-end group-hover:opacity-100 opacity-0 transition-opacity duration-300">
                     <CopyButton selection={message.content} />
                   </div>
                 </div>
@@ -159,14 +159,14 @@ const ChatbotMessages = memo(() => {
                 <>
                   {message.type === "thinking" ? (
                     <div className="flex items-center space-x-2 p-4">
-                      <div className="loader animate-spin rounded-full h-6 w-6 border-t-2 border-b-2 border-blue-500"></div>
+                      <Loader2 className="animate-spin dark:text-logo-primary text-text-blue" />
                       <span className="text-gray-500">{message.content}</span>
                     </div>
                   ) : (
                     <>
                       <div className="flex items-center gap-1">
-                        <Image src="/Logo/logo.svg" width={60} height={60} alt="MyPath AI" />
-                        <p className="text-lg font-poppins">PathAI</p>
+                        <Image src="/Logo/logo.svg" width={50} height={50} alt="MyPath AI" />
+                        {/* <p className="text-lg font-poppins">PathAI</p> */}
                       </div>
                       <div className="grid gap-3 px-1 max-w-full group">
                         {message.content && (
@@ -174,7 +174,7 @@ const ChatbotMessages = memo(() => {
                             <bdi className="leading-10 font-sans">
                               <CustomMarkdown content={message.content} />
                             </bdi>
-                            <div className="flex items-center gap-2">
+                            <div className="flex items-center mt-1 gap-3">
                               <div className="icon">
                                 <CopyButton selection={message.content} />
                               </div>

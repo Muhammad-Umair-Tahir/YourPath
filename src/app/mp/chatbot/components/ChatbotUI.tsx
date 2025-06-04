@@ -15,7 +15,7 @@ const ChatbotUI = () => {
 
   return (
     <>
-      <div className="grid">
+      <div className="grid bg-back-white">
         <ChatBotChat />
         {/* {!newUser ? <ChatBotChat /> : <NewUserModal checkNewUser={checkNewUser} />} */}
         {/* <ChatBotChat /> */}
