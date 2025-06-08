@@ -136,7 +136,6 @@ const ChatHistoryModal = ({setShowChatHistory}: {setShowChatHistory: (value: boo
   };
 
   const confirmClear = async (chat_id: string) => {
-    console.log(`chat id here: ${JSON.stringify(chat_id)}`);
     setDeleteChatId(chat_id);
     setDeleteChat(true);
     await handleClearChat(chat_id);
@@ -146,7 +145,6 @@ const ChatHistoryModal = ({setShowChatHistory}: {setShowChatHistory: (value: boo
   // Clearing Chat function
   // ------------------
   const handleClearChat = async (chat_id: any) => {
-    console.log(`deletedChatId: ${chat_id}`);
     try {
       const resp = await clearChat(chat_id);
 

@@ -205,7 +205,6 @@ export const meaningFetcher = async (word: string): Promise<MeaningFetchType> =>
 };
 
 export const clearChat = async (deleteChatId: string | null) => {
-  console.log(`deleteChatId: ${deleteChatId}`);
   try {
     const resp = await fetch("/api/chatbot", {
       method: "DELETE",
@@ -214,7 +213,7 @@ export const clearChat = async (deleteChatId: string | null) => {
       },
       body: JSON.stringify({deleteChatId}),
     });
-    console.log(`response: ${JSON.stringify(resp)}`);
+
     if (resp.status === 200) {
       return {message: "Chat history cleared", status: resp.status};
     }

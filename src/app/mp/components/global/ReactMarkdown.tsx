@@ -14,8 +14,6 @@ import CodeBlock from "../CodeBlock";
 // Custom markdown code starts here
 // ----------------------------
 const CustomMarkdown = ({content}: {content: string | undefined}) => {
-  console.log(`content: ${JSON.stringify(content)}`);
-
   return (
     <div className="max-w-full overflow-hidden">
       <div className="overflow-hidden">

@@ -1,6 +1,5 @@
 "use client";
 import {getUSDPrice, getUserLocation, pricingPlans} from "@/data/constants";
-import {get} from "lodash";
 import Link from "next/link";
 import {useEffect, useState} from "react";
 
@@ -57,10 +56,10 @@ const Plans = () => {
                 plan.title === "Institutional Plan"
                   ? "" // No price for Institutional Plan
                   : plan.title === "Exam Plan" && country !== "PK"
-                    ? `$ ${price.toFixed(2)}` // Special formatting for Exam Plan outside Pakistan
+                    ? `$ ${Math.round(price)}` // Special formatting for Exam Plan outside Pakistan
                     : country === "PK"
                       ? `PKR. ${plan.price}` // Pakistani prices in Rs.
-                      : `$ ${plan.price?.toFixed(2)}` // All other countries in USD
+                      : `$ ${Math.round(plan?.price || 0)}` // All other countries in USD
               }
             </div>
 

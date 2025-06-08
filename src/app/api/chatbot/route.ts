@@ -79,7 +79,7 @@ export async function GET() {
 export async function DELETE(request: NextRequest) {
   try {
     const data = await request.json();
-    console.log(`data: ${JSON.stringify(data)}`);
+
     if (!data.conversationId) {
       return NextResponse.json(
         {message: "Conversation ID is required.", status: 400},
