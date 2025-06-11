@@ -78,7 +78,7 @@ const CustomMarkdown = ({content}: {content: string | undefined}) => {
             ),
             p: ({children}) => (
               <>
-                <span className="text-base sm:text-lg leading-relaxed my-3 sm:my-5 break-words max-w-xs sm:max-w-lg lg:max-w-2xl text-dark-custom-dark-blue">
+                <span className="text-base sm:text-[17px] leading-relaxed my-3 sm:my-5 break-words max-w-xs sm:max-w-lg lg:max-w-2xl text-dark-custom-dark-blue">
                   {children}
                 </span>
                 <hr className="my-4 sm:my-8 last:hidden h-[0.2px] border-light-light-white " />

@@ -106,12 +106,6 @@ const ProfileDropdown = () => {
           {/* Online Indicator - Fixed positioning */}
           <span className="absolute -bottom-0.5 -right-0.5 block size-3 rounded-full bg-green-500 border-2 border-white"></span>
         </div>
-
-        {/* Dropdown Chevron */}
-        <ChevronDown
-          className={`hidden sm:block h-4 w-4 text-gray-500 transition-transform duration-200 ${open ? "rotate-180" : ""
-            }`}
-        />
       </div>
 
       {/* Dropdown Menu */}

@@ -29,8 +29,9 @@ yarn-error.log*
 pnpm-lock.yaml
 package-lock.json
 
-# local env files
+# env files
 .env*.local
+.env
 
 # Auto Generated PWA files
 **/public/sw.js
