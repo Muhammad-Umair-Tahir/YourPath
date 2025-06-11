@@ -51,11 +51,11 @@ const ChatbotInputField = memo(() => {
   // Focus the input field whenever the chatbot receives a response
   // Commenting to increase the performance
   // ------------------------
-  // useEffect(() => {
-  //   if (!thinking) {
-  //     textareaRef.current?.focus();
-  //   }
-  // }, [thinking]);
+  useEffect(() => {
+    if (!thinking) {
+      textareaRef.current?.focus();
+    }
+  }, [thinking]);
 
   // ------------------------
   // Setting dynamic height for the user input field

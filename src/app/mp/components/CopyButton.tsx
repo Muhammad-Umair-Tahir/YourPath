@@ -2,6 +2,7 @@
 import {useState} from "react";
 import {Copy, Check, Trash2, MoreVertical, ThumbsUpIcon, ThumbsDownIcon} from "lucide-react";
 import {Tooltip} from "@mui/material";
+import {clearChat} from "../mpHandler/chatbotChatHandler";
 export const CopyButton = ({selection, color = undefined}: {selection: string; color?: string}) => {
   const [copied, setCopied] = useState<boolean>(false);
   // -----------------------

@@ -22,8 +22,11 @@ export const forgotPasswordEmail = async (value: any) => {
 
 export const newPasswordHandler = async (values: any) => {
   try {
-    const res = await axios.patch("https://campuscompanionserver.fly.dev", values);
-    console.log(`res.data: ${JSON.stringify(res.data)}`);
+    const res = await axios.patch(
+      `https://campuscompanionserver.fly.dev/v1/auth/forgot/reset?token=${values.token}`,
+      values,
+    );
+
     if (res.status == 200) {
       return {message: "Password updated successfully!", status: res.status};
     }

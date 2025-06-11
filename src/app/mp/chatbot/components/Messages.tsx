@@ -57,7 +57,7 @@ const ChatbotMessages = memo(() => {
             {
               type: "thinking",
               content: data.chunk || "Thinking...",
-              role: data.role,
+              role: "PathAI",
               conversation_id: sessionID,
               category: "chat",
             },
