@@ -62,7 +62,7 @@ export const profileDropdownLinks = [
   {
     title: "My Profile",
     href: "/mp/",
-    icon: <User2 className="icon-color mr-3" />,
+    icon: <User2 className="text-neutral-500 size-5 mr-3" />,
   },
   // {
   //   title: "Settings",

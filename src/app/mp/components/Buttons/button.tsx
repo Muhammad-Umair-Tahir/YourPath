@@ -23,8 +23,8 @@ const Button = ({title, icon, route}: {title: string; icon: any; route?: any}) =
   return (
     <>
       <Tooltip title={title} arrow={true} placement="bottom">
-        <button onClick={handleButton}>
-          <div className="text-gray-600">{icon}</div>
+        <button onClick={handleButton} className="">
+          <div className="text-neutral-700 ">{icon}</div>
         </button>
       </Tooltip>
     </>
