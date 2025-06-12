@@ -1,0 +1,71 @@
+"use client";
+
+import React from "react";
+
+interface HighlightedMessageProps {
+    content: string;
+    className?: string;
+}
+
+const FLAGS = ["@quiz", "@visualize", "quiz", "visualize"];
+
+const HighlightedMessage: React.FC<HighlightedMessageProps> = ({
+    content,
+    className = "",
+}) => {
+    const getHighlightedText = () => {
+        let text = content;
+        let spans = [];
+        let lastIndex = 0;
+
+        // Find all flag occurrences
+        FLAGS.forEach(flag => {
+            const regex = new RegExp(`^${flag}\\b|\\s${flag}\\b`, "g");
+            let match;
+
+            while ((match = regex.exec(text)) !== null) {
+                // Add non-flag text before this match
+                if (match.index > lastIndex) {
+                    spans.push({
+                        text: text.slice(lastIndex, match.index),
+                        isFlag: false
+                    });
+                }
+
+                // Add the flag
+                const flagStart = match.index + (match[0].startsWith(" ") ? 1 : 0);
+                spans.push({
+                    text: text.slice(flagStart, flagStart + flag.length),
+                    isFlag: true
+                });
+
+                lastIndex = flagStart + flag.length;
+            }
+        });
+
+        // Add remaining text after last flag
+        if (lastIndex < text.length) {
+            spans.push({
+                text: text.slice(lastIndex),
+                isFlag: false
+            });
+        }
+
+        return spans;
+    };
+
+    return (
+        <div className={className}>
+            {getHighlightedText().map((span, i) => (
+                <span
+                    key={i}
+                    className={span.isFlag ? "text-blue-500 font-medium" : ""}
+                >
+                    {span.text}
+                </span>
+            ))}
+        </div>
+    );
+};
+
+export default HighlightedMessage; 

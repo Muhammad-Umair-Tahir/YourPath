@@ -8,6 +8,7 @@ import { ChevronDown, Loader2 } from "lucide-react";
 import { socket } from "@/lib/socketClient";
 import { useChatbotStore } from "../../store/chatbotStore";
 import Cookies from "js-cookie";
+import HighlightedMessage from "../../components/global/HighlightedMessage";
 
 const ChatbotMessages = memo(() => {
   const token = Cookies.get("serviceToken");
@@ -144,15 +145,15 @@ const ChatbotMessages = memo(() => {
           >
             <div
               className={`inline-block rounded-xl break-words overflow-x-scroll scroll-container p-1 ${message.role !== "PathAI"
-                  ? "text-light-light-black max-w-2xl lg:max-w-xl"
-                  : "text-light-light-black max-w-xs sm:max-w-xl lg:max-w-3xl"
+                ? "text-light-light-black max-w-2xl lg:max-w-xl"
+                : "text-light-light-black max-w-xs sm:max-w-xl lg:max-w-3xl"
                 }`}
             >
               {message.role !== "PathAI" ? (
                 <div className="grid items-center group gap-2 justify-end">
                   {/* User Message */}
                   <div className="whitespace-pre-wrap py-2 px-4 lg:p-4 rounded-2xl rounded-br-sm bg-[#E6EFFF] border border-text-blue/20 font-poppins">
-                    <bdi>{message.content}</bdi>
+                    <HighlightedMessage content={message.content} />
                   </div>
 
                   {/* Copy Button outside the chat bubble */}
@@ -217,10 +218,10 @@ const ChatbotMessages = memo(() => {
       {/* Scroll to Bottom Button */}
       {isButtonVisible && (
         <button
-          className="fixed bottom-[9rem] left-1/2 transform -translate-x-1/2 bg-dark-logo-primary text-white rounded-full p-1 shadow-lg hover:scale-110 transition-transform"
+          className="fixed bottom-32 right-8 p-2 bg-white rounded-full shadow-lg hover:bg-gray-50 transition-colors"
           onClick={scrollToBottom}
         >
-          <ChevronDown />
+          <ChevronDown className="w-5 h-5 text-gray-600" />
         </button>
       )}
     </>

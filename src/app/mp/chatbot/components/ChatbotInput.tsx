@@ -13,6 +13,7 @@ import QuizModal from "../../components/Quiz/quiz";
 import InlineQuiz from "../../components/Quiz/InlineQuiz";
 import { socket } from "@/lib/socketClient";
 import Cookies from "js-cookie";
+import HighlightedInput from "../../components/global/HighlightedInput";
 
 const ChatbotInputField = memo(() => {
   const store = stateStore();
@@ -300,16 +301,14 @@ const ChatbotInputField = memo(() => {
       {/* Chat Input */}
       <div className={`fixed bottom-0 left-0 right-0 max-w-xl md:max-w-2xl lg:max-w-3xl mx-auto md:px-4 pb-2 lg:pb-6 ${mode === "quiz" ? "z-50" : ""}`}>
         <div className="flex flex-col relative border rounded-xl shadow-sm shadow-neutral-100 border-neutral-300 bg-white p-1 lg:p-2">
-          <textarea
-            disabled={thinking || mode === "quiz"}
-            ref={textareaRef}
+          <HighlightedInput
+            textareaRef={textareaRef}
             value={inputMessage}
             onChange={handleInputMessage}
             onKeyDown={handleKeyPress}
-            className={`${isQuiz ? "text-blue-500" : "text-black "} bg-white min-h-10 w-full p-3 outline-none resize-none overflow-y-scroll ${mode === "quiz" ? "text-gray-400" : ""
-              }`}
+            disabled={thinking || mode === "quiz"}
+            className="bg-white min-h-10 w-full p-3 outline-none resize-none overflow-y-scroll"
             placeholder={mode === "quiz" ? "Chat is disabled in quiz mode" : "Message PathAI"}
-            rows={1}
           />
           <div
             className={`text-sm text-red-500 ${remainingWords < 0 ? "absolute" : "hidden"} bottom-2 right-14 sm:right-20`}

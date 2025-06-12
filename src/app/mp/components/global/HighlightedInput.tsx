@@ -1,0 +1,104 @@
+"use client";
+
+import React from "react";
+
+interface HighlightedInputProps {
+    value: string;
+    onChange: (e: React.ChangeEvent<HTMLTextAreaElement>) => void;
+    onKeyDown: (e: React.KeyboardEvent<HTMLTextAreaElement>) => void;
+    placeholder: string;
+    disabled?: boolean;
+    className?: string;
+    textareaRef?: React.RefObject<HTMLTextAreaElement>;
+}
+
+const FLAGS = ["@quiz", "@visualize", "quiz", "visualize"];
+
+const HighlightedInput: React.FC<HighlightedInputProps> = ({
+    value,
+    onChange,
+    onKeyDown,
+    placeholder,
+    disabled,
+    className,
+    textareaRef,
+}) => {
+    // Create a div with the same content to measure text positions
+    const getHighlightedText = () => {
+        let text = value;
+        let spans = [];
+        let lastIndex = 0;
+
+        // Find all flag occurrences
+        FLAGS.forEach(flag => {
+            const regex = new RegExp(`^${flag}\\b|\\s${flag}\\b`, "g");
+            let match;
+
+            while ((match = regex.exec(text)) !== null) {
+                // Add non-flag text before this match
+                if (match.index > lastIndex) {
+                    spans.push({
+                        text: text.slice(lastIndex, match.index),
+                        isFlag: false
+                    });
+                }
+
+                // Add the flag
+                const flagStart = match.index + (match[0].startsWith(" ") ? 1 : 0);
+                spans.push({
+                    text: text.slice(flagStart, flagStart + flag.length),
+                    isFlag: true
+                });
+
+                lastIndex = flagStart + flag.length;
+            }
+        });
+
+        // Add remaining text after last flag
+        if (lastIndex < text.length) {
+            spans.push({
+                text: text.slice(lastIndex),
+                isFlag: false
+            });
+        }
+
+        return spans;
+    };
+
+    return (
+        <div className="relative">
+            {/* Hidden textarea for actual input */}
+            <textarea
+                ref={textareaRef}
+                value={value}
+                onChange={onChange}
+                onKeyDown={onKeyDown}
+                disabled={disabled}
+                className={`${className} opacity-0 absolute inset-0`}
+                placeholder={placeholder}
+                style={{ resize: "none" }}
+            />
+
+            {/* Visible div showing highlighted content */}
+            <div
+                className={`${className} pointer-events-none whitespace-pre-wrap break-words`}
+                style={{ minHeight: "2.5rem" }}
+            >
+                {value ? (
+                    getHighlightedText().map((span, i) => (
+                        <span
+                            key={i}
+                            className={span.isFlag ? "text-blue-500 font-medium" : "text-black"}
+                        >
+                            {span.text}
+                        </span>
+                    ))
+                ) : (
+                    <span className="text-gray-400">{placeholder}</span>
+                )}
+            </div>
+        </div>
+    );
+};
+
+export default HighlightedInput; 
