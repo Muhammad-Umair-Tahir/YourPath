@@ -1,18 +1,19 @@
 "use client";
 import Image from "next/image";
-import {useState, useRef, useEffect, memo, useCallback} from "react";
-import {Role} from "@/types";
+import { useState, useRef, useEffect, memo, useCallback } from "react";
+import { Role } from "@/types";
 import CustomMarkdown from "../../components/global/ReactMarkdown";
-import {CopyButton, ShareButton, ThumbsDown, ThumbsUp} from "../../components/CopyButton";
-import {ChevronDown, Loader2} from "lucide-react";
-import {socket} from "@/lib/socketClient";
-import {useChatbotStore} from "../../store/chatbotStore";
+import { CopyButton, ShareButton, ThumbsDown, ThumbsUp } from "../../components/CopyButton";
+import { ChevronDown, Loader2 } from "lucide-react";
+import { socket } from "@/lib/socketClient";
+import { useChatbotStore } from "../../store/chatbotStore";
 import Cookies from "js-cookie";
 
 const ChatbotMessages = memo(() => {
   const token = Cookies.get("serviceToken");
   const messages = useChatbotStore(useCallback((state) => state.messages, []));
   const sessionID = useChatbotStore(useCallback((state) => state.sessionID, []));
+  const mode = useChatbotStore(useCallback((state) => state.mode, []));
   const setMessages = useChatbotStore(useCallback((state) => state.setMessages, []));
   const [isButtonVisible, setIsButtonVisible] = useState(false);
   const [thinkingMessage, setThinkingMessage] = useState<string | null>(null);
@@ -22,12 +23,12 @@ const ChatbotMessages = memo(() => {
   const scrollContainerRef = useRef<HTMLDivElement>(null);
 
   const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({behavior: "smooth"});
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   };
 
   const handleScroll = () => {
     if (scrollContainerRef.current) {
-      const {scrollTop, scrollHeight, clientHeight} = scrollContainerRef.current;
+      const { scrollTop, scrollHeight, clientHeight } = scrollContainerRef.current;
       const isNearBottom = scrollHeight - scrollTop - clientHeight < 200;
       setIsButtonVisible(!isNearBottom);
     }
@@ -49,7 +50,7 @@ const ChatbotMessages = memo(() => {
   useEffect(() => {
     if (!socket.connected) socket.connect();
 
-    const handleResponseChunk = (data: {type: string; role: Role; chunk: string}) => {
+    const handleResponseChunk = (data: { type: string; role: Role; chunk: string }) => {
       setMessages((prev: any[]) => {
         if (data.type === "thinking_start") {
           return [
@@ -80,7 +81,7 @@ const ChatbotMessages = memo(() => {
           if (lastMessage?.role === "PathAI") {
             return filteredPrev.map((msg: any, index: any) =>
               index === filteredPrev.length - 1
-                ? {...msg, content: msg.content + newMessage.content}
+                ? { ...msg, content: msg.content + newMessage.content }
                 : msg,
             );
           }
@@ -91,7 +92,7 @@ const ChatbotMessages = memo(() => {
         // For thinking content updates
         if (data.type === "thinking_content") {
           return prev.map((msg: any, i: number) =>
-            msg.type === "thinking" && i === prev.length - 1 ? {...msg, content: data.chunk} : msg,
+            msg.type === "thinking" && i === prev.length - 1 ? { ...msg, content: data.chunk } : msg,
           );
         }
 
@@ -115,7 +116,7 @@ const ChatbotMessages = memo(() => {
     });
 
     socket.on("reconnect", () => {
-      socket.emit("join_room", {user_id: token, chat_id: sessionID});
+      socket.emit("join_room", { user_id: token, chat_id: sessionID });
     });
 
     socket.on("response_chunk", handleResponseChunk);
@@ -124,6 +125,11 @@ const ChatbotMessages = memo(() => {
       socket.off("response_chunk", handleResponseChunk);
     };
   }, [sessionID]);
+
+  // Hide messages during quiz mode
+  if (mode === "quiz") {
+    return null;
+  }
 
   return (
     <>
@@ -137,11 +143,10 @@ const ChatbotMessages = memo(() => {
             className={`flex ${message.role !== "PathAI" ? "justify-end" : "justify-start"}`}
           >
             <div
-              className={`inline-block rounded-xl break-words overflow-x-scroll scroll-container p-1 ${
-                message.role !== "PathAI"
+              className={`inline-block rounded-xl break-words overflow-x-scroll scroll-container p-1 ${message.role !== "PathAI"
                   ? "text-light-light-black max-w-2xl lg:max-w-xl"
                   : "text-light-light-black max-w-xs sm:max-w-xl lg:max-w-3xl"
-              }`}
+                }`}
             >
               {message.role !== "PathAI" ? (
                 <div className="grid items-center group gap-2 justify-end">

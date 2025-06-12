@@ -2,24 +2,24 @@
 // ------------------------
 // Imports
 // ------------------------
-import {useRef, useEffect, useCallback, useState} from "react";
-import {HighlightPopover} from "@omsimos/react-highlight-popover";
+import { useRef, useEffect, useCallback, useState } from "react";
+import { HighlightPopover } from "@omsimos/react-highlight-popover";
 import renderPopover from "./Popover";
 import ChatbotMessages from "./Messages";
-import {useChatbotStore} from "../../store/chatbotStore";
-import {oneChabotMessage} from "../../components/global/constants";
-import {ChatbotMessageType} from "@/types";
-import {fetchChatHistory} from "../../mpHandler/chatbotChatHandler";
+import { useChatbotStore } from "../../store/chatbotStore";
+import { oneChabotMessage } from "../../components/global/constants";
+import { ChatbotMessageType } from "@/types";
+import { fetchChatHistory } from "../../mpHandler/chatbotChatHandler";
 import ChatbotInputField from "./ChatbotInput";
 import NewChat from "./NewChat";
-import {socket} from "@/lib/socketClient";
+import { socket } from "@/lib/socketClient";
 import toast from "react-hot-toast";
 import Loader from "../../components/Loaders/Loader";
 import WordMeaningPopover from "./Popover";
 // Chatbot chat code starts here
 // ------------------------
 const ChatBotChat = () => {
-  const {newChat, fetchChat, messages, sessionID, setMessages} = useChatbotStore();
+  const { newChat, fetchChat, messages, sessionID, mode, setMessages } = useChatbotStore();
   const [socketConnected, setSocketConnected] = useState(true);
   const [timer, setTimer] = useState<number>(0);
   const [title, setTitle] = useState<string>("");
@@ -105,6 +105,21 @@ const ChatBotChat = () => {
   }, [refresh, timer]); // Rerun effect when refresh or timer changes
 
   const chatContainerRef = useRef<HTMLDivElement>(null);
+
+  // Disable scrolling during quiz mode
+  useEffect(() => {
+    if (mode === "quiz") {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "auto";
+    }
+
+    // Cleanup on unmount
+    return () => {
+      document.body.style.overflow = "auto";
+    };
+  }, [mode]);
+
   return (
     <div className="sm:mx-4 md:mx-20 lg:mx-28 md:w-[35rem] lg:w-[47rem] xl:w-[47rem] max-w-3xl xl:mx-auto pt-10">
       {loading ? (
@@ -120,9 +135,12 @@ const ChatBotChat = () => {
           )}
 
           <HighlightPopover
-            renderPopover={({selection}) => <WordMeaningPopover selection={selection} />}
+            renderPopover={({ selection }) => <WordMeaningPopover selection={selection} />}
           >
-            <div className="flex flex-col h-[95vh]" ref={chatContainerRef}>
+            <div
+              className={`flex flex-col h-[95vh] ${mode === "quiz" ? "overflow-hidden" : ""}`}
+              ref={chatContainerRef}
+            >
               {messages.length > 0 ? <ChatbotMessages /> : <NewChat />}
             </div>
           </HighlightPopover>
