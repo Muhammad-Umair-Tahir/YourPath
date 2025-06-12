@@ -18,6 +18,8 @@ const config: Config = {
         "text-blue": "rgb(51, 102, 255)",
         "light-blue": "rgba(51, 102, 255, 0.08)",
         "back-white": "#F8F7F6",
+        "logo-primary-gradient": "#1E4AA1",
+        "logo-primary": "#1D68FF",
         light: {
           "light-white": "#E6EFFF",
           "golden-white": "#d3ffff",

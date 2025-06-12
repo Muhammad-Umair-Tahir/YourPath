@@ -15,8 +15,8 @@ const UserImage = (data: any) => {
           className="w-10 h-10 rounded-full border border-light-light-black"
         />
       ) : (
-        <div className={`${data.friendName ? 'size-12' : data.name ? 'size-16' : 'size-14'}  flex items-center justify-center border border-light-light-black rounded-full`}>
-          <p className="text-black">
+        <div className={`${data.friendName ? 'size-12' : data.name ? 'size-16' : 'size-14'}  flex items-center justify-center border border-text-blue/20 bg-text-blue/10 rounded-full`}>
+          <p className="text-text-blue">
             {userName[0].toUpperCase()}
           </p>
         </div>
