@@ -23,6 +23,11 @@ const ChatbotMessages = memo(() => {
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
 
+  // Hide messages during quiz mode
+  if (mode === "quiz") {
+    return null;
+  }
+
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   };
@@ -127,91 +132,91 @@ const ChatbotMessages = memo(() => {
     };
   }, [sessionID]);
 
-  // Hide messages during quiz mode
-  if (mode === "quiz") {
-    return null;
-  }
-
   return (
     <>
       <div
         className="flex-1 py-8 lg:px-8 xl:pr-14 xl:pl-0 space-y-6 mx-auto mb-20 md:mb-32 sm:w-[35rem] md:w-[39rem] lg:w-[50rem] scroll-container"
         ref={scrollContainerRef}
       >
-        {messages.map((message: any, index: number) => (
-          <div
-            key={index}
-            className={`flex ${message.role !== "PathAI" ? "justify-end" : "justify-start"}`}
-          >
-            <div
-              className={`inline-block rounded-xl break-words overflow-x-scroll scroll-container p-1 ${message.role !== "PathAI"
-                ? "text-light-light-black max-w-2xl lg:max-w-xl"
-                : "text-light-light-black max-w-xs sm:max-w-xl lg:max-w-3xl"
-                }`}
-            >
-              {message.role !== "PathAI" ? (
-                <div className="grid items-center group gap-2 justify-end">
-                  {/* User Message */}
-                  <div className="whitespace-pre-wrap py-2 px-4 lg:p-4 rounded-2xl rounded-br-sm bg-[#E6EFFF] border border-text-blue/20 font-poppins">
-                    <HighlightedMessage content={message.content} />
-                  </div>
+        {messages.map((message: any, index: number) => {
+          // Skip rendering if message has no content
+          if (!message || typeof message.content === 'undefined') return null;
 
-                  {/* Copy Button outside the chat bubble */}
-                  <div className="flex justify-end group-hover:opacity-100 opacity-0 transition-opacity duration-300">
-                    <CopyButton selection={message.content} />
-                  </div>
-                </div>
-              ) : (
-                <>
-                  {message.type === "thinking" ? (
-                    <div className="flex items-center space-x-2 p-4">
-                      <Loader2 className="animate-spin dark:text-logo-primary text-text-blue" />
-                      <span className="text-gray-500">{message.content}</span>
+          return (
+            <div
+              key={index}
+              className={`flex ${message.role !== "PathAI" ? "justify-end" : "justify-start"}`}
+            >
+              <div
+                className={`inline-block rounded-xl break-words overflow-x-scroll scroll-container p-1 ${message.role !== "PathAI"
+                  ? "text-light-light-black max-w-2xl lg:max-w-xl"
+                  : "text-light-light-black max-w-xs sm:max-w-xl lg:max-w-3xl"
+                  }`}
+              >
+                {message.role !== "PathAI" ? (
+                  <div className="grid items-center group gap-2 justify-end">
+                    {/* User Message */}
+                    <div className="whitespace-pre-wrap py-2 px-4 lg:p-4 rounded-2xl rounded-br-sm bg-[#E6EFFF] border border-text-blue/20 font-poppins">
+                      <HighlightedMessage content={message.content} />
                     </div>
-                  ) : (
-                    <>
-                      <div className="flex items-center gap-1">
-                        <Image src="/Logo/logo.svg" width={50} height={50} alt="MyPath AI" />
-                        {/* <p className="text-lg font-poppins">PathAI</p> */}
+
+                    {/* Copy Button outside the chat bubble */}
+                    <div className="flex justify-end group-hover:opacity-100 opacity-0 transition-opacity duration-300">
+                      <CopyButton selection={message.content} />
+                    </div>
+                  </div>
+                ) : (
+                  <>
+                    {message.type === "thinking" ? (
+                      <div className="flex items-center space-x-2 p-4">
+                        <Loader2 className="animate-spin dark:text-logo-primary text-text-blue" />
+                        <span className="text-gray-500">{message.content}</span>
                       </div>
-                      <div className="grid gap-3 px-1 max-w-full group">
-                        {message.content && (
-                          <div className="chatbot">
-                            <bdi className="leading-10 font-sans">
-                              <CustomMarkdown content={message.content} />
-                            </bdi>
-                            <div className="flex items-center mt-1 gap-3">
-                              <div className="icon">
-                                <CopyButton selection={message.content} />
-                              </div>
-                              <div className="icon">
-                                <ThumbsUp />
-                              </div>
-                              <div className="icon">
-                                <ThumbsDown />
+                    ) : (
+                      <>
+                        <div className="flex items-center gap-1">
+                          <Image src="/Logo/logo.svg" width={50} height={50} alt="MyPath AI" />
+                          {/* <p className="text-lg font-poppins">PathAI</p> */}
+                        </div>
+                        <div className="grid gap-3 px-1 max-w-full group">
+                          {message.content && (
+                            <div className="chatbot">
+                              <bdi className="leading-10 font-sans">
+                                <CustomMarkdown content={message.content} />
+                              </bdi>
+                              <div className="flex items-center mt-1 gap-3">
+                                <div className="icon">
+                                  <CopyButton selection={message.content} />
+                                </div>
+                                <div className="icon">
+                                  <ThumbsUp />
+                                </div>
+                                <div className="icon">
+                                  <ThumbsDown />
+                                </div>
                               </div>
                             </div>
-                          </div>
-                        )}
-                        {message.visualization && (
-                          <div className="video mt-4">
-                            <video
-                              controls
-                              className="w-full rounded-lg"
-                              src={`/api/visualize/${message.visualization}`}
-                            >
-                              Your browser does not support the video tag.
-                            </video>
-                          </div>
-                        )}
-                      </div>
-                    </>
-                  )}
-                </>
-              )}
+                          )}
+                          {message.visualization && (
+                            <div className="video mt-4">
+                              <video
+                                controls
+                                className="w-full rounded-lg"
+                                src={`/api/visualize/${message.visualization}`}
+                              >
+                                Your browser does not support the video tag.
+                              </video>
+                            </div>
+                          )}
+                        </div>
+                      </>
+                    )}
+                  </>
+                )}
+              </div>
             </div>
-          </div>
-        ))}
+          );
+        })}
         <div ref={messagesEndRef} />
       </div>
 

@@ -3,7 +3,7 @@
 import React from "react";
 
 interface HighlightedInputProps {
-    value: string;
+    value: string | undefined;
     onChange: (e: React.ChangeEvent<HTMLTextAreaElement>) => void;
     onKeyDown: (e: React.KeyboardEvent<HTMLTextAreaElement>) => void;
     placeholder: string;
@@ -15,7 +15,7 @@ interface HighlightedInputProps {
 const FLAGS = ["@quiz", "@visualize", "quiz", "visualize"];
 
 const HighlightedInput: React.FC<HighlightedInputProps> = ({
-    value,
+    value = "",
     onChange,
     onKeyDown,
     placeholder,
@@ -25,6 +25,13 @@ const HighlightedInput: React.FC<HighlightedInputProps> = ({
 }) => {
     // Create a div with the same content to measure text positions
     const getHighlightedText = () => {
+        if (!value) {
+            return [{
+                text: "",
+                isFlag: false
+            }];
+        }
+
         let text = value;
         let spans = [];
         let lastIndex = 0;
@@ -62,6 +69,14 @@ const HighlightedInput: React.FC<HighlightedInputProps> = ({
             });
         }
 
+        // If no spans were created (no matches found), return the entire text
+        if (spans.length === 0) {
+            return [{
+                text: text,
+                isFlag: false
+            }];
+        }
+
         return spans;
     };
 
@@ -70,7 +85,7 @@ const HighlightedInput: React.FC<HighlightedInputProps> = ({
             {/* Hidden textarea for actual input */}
             <textarea
                 ref={textareaRef}
-                value={value}
+                value={value || ""}
                 onChange={onChange}
                 onKeyDown={onKeyDown}
                 disabled={disabled}

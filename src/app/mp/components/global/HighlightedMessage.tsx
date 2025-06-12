@@ -3,17 +3,25 @@
 import React from "react";
 
 interface HighlightedMessageProps {
-    content: string;
+    content: string | undefined;
     className?: string;
 }
 
 const FLAGS = ["@quiz", "@visualize", "quiz", "visualize"];
 
 const HighlightedMessage: React.FC<HighlightedMessageProps> = ({
-    content,
+    content = "",
     className = "",
 }) => {
     const getHighlightedText = () => {
+        // If content is undefined or null, return empty array
+        if (!content) {
+            return [{
+                text: "",
+                isFlag: false
+            }];
+        }
+
         let text = content;
         let spans = [];
         let lastIndex = 0;
@@ -49,6 +57,14 @@ const HighlightedMessage: React.FC<HighlightedMessageProps> = ({
                 text: text.slice(lastIndex),
                 isFlag: false
             });
+        }
+
+        // If no spans were created (no matches found), return the entire text
+        if (spans.length === 0) {
+            return [{
+                text: text,
+                isFlag: false
+            }];
         }
 
         return spans;

@@ -23,6 +23,7 @@ const ChatbotInputField = memo(() => {
     thinking,
     remainingWords,
     allowedWords,
+    agentName,
     inputMessage,
     newChat,
     mode,
@@ -108,6 +109,7 @@ const ChatbotInputField = memo(() => {
       category: "chat",
       internet: internet,
       content: trimmedMessage,
+      agentName: agentName ?? undefined,
     };
     if (inputMessage.startsWith("@visualize") || inputMessage.startsWith("visualize"))
       newMessage.category = "visualize";
