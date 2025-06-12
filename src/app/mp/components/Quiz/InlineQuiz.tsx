@@ -163,7 +163,7 @@ const InlineQuiz = ({ sessionId }: { sessionId: string | undefined }) => {
                     </div>
 
                     {/* Answer Options */}
-                    <div className="grid grid-cols-2 gap-4">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         {quiz[quizCurrentQuestion].options.map((option, index) => (
                             <button
                                 key={index}
