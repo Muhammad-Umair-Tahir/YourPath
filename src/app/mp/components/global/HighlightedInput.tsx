@@ -9,7 +9,7 @@ interface HighlightedInputProps {
     placeholder: string;
     disabled?: boolean;
     className?: string;
-    textareaRef?: React.RefObject<HTMLTextAreaElement>;
+    textareaRef?: React.RefObject<HTMLTextAreaElement | null>;
 }
 
 const FLAGS = ["@quiz", "@visualize", "quiz", "visualize"];
@@ -82,21 +82,24 @@ const HighlightedInput: React.FC<HighlightedInputProps> = ({
 
     return (
         <div className="relative">
-            {/* Hidden textarea for actual input */}
+            {/* Actual textarea - visible for cursor but with transparent text */}
             <textarea
                 ref={textareaRef}
                 value={value || ""}
                 onChange={onChange}
                 onKeyDown={onKeyDown}
                 disabled={disabled}
-                className={`${className} opacity-0 absolute inset-0`}
+                className={`${className} relative z-10 text-transparent caret-black selection:bg-blue-200`}
                 placeholder={placeholder}
-                style={{ resize: "none" }}
+                style={{
+                    resize: "none",
+                    background: "transparent"
+                }}
             />
 
-            {/* Visible div showing highlighted content */}
+            {/* Visible div showing highlighted content - positioned behind textarea */}
             <div
-                className={`${className} pointer-events-none whitespace-pre-wrap break-words`}
+                className={`${className} absolute inset-0 z-0 pointer-events-none whitespace-pre-wrap break-words`}
                 style={{ minHeight: "2.5rem" }}
             >
                 {value ? (

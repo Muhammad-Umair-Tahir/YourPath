@@ -5,6 +5,7 @@ import quizStore from "@/app/mp/store/quizStore";
 import { useChatbotStore } from "../../store/chatbotStore";
 import CustomMarkdown from "../global/ReactMarkdown";
 import { quizResultHandler } from "../../mpHandler/quizHandler";
+import { createChatAlert } from "../global/constants";
 
 const InlineQuiz = ({ sessionId }: { sessionId: string | undefined }) => {
     const { quiz, quiz_id, setShowQuiz, setTotalScore, resetQuiz } = quizStore();
@@ -13,7 +14,8 @@ const InlineQuiz = ({ sessionId }: { sessionId: string | undefined }) => {
         quizSelectedAnswers,
         setQuizCurrentQuestion,
         setQuizSelectedAnswers,
-        resetQuizState
+        resetQuizState,
+        setMessages
     } = useChatbotStore();
 
     const [selectedAnswer, setSelectedAnswer] = useState<number | null>(null);
@@ -78,8 +80,40 @@ const InlineQuiz = ({ sessionId }: { sessionId: string | undefined }) => {
     }, []);
 
     const handleQuizComplete = () => {
+        // Get the final score from either local state or total score
+        const finalScore = score;
+
+        // Add completion alert to chat
+        const completionAlert = createChatAlert({
+            conversation_id: sessionId,
+            alertType: "quiz-complete",
+            title: "Quiz Completed!",
+            message: `You scored ${finalScore} out of ${quiz.length} questions.`,
+            score: `${finalScore}/${quiz.length}`
+        });
+
+        setMessages((prevMessages) => [...prevMessages, completionAlert]);
+
         resetQuiz(); // Reset quiz store
         resetQuizState(); // Reset chatbot state (returns to chat mode)
+        setScore(0);
+        setShowResult(false);
+        setAnalysisMessage("");
+    };
+
+    const handleCancelQuiz = () => {
+        // Add cancellation alert to chat
+        const cancellationAlert = createChatAlert({
+            conversation_id: sessionId,
+            alertType: "quiz-cancel",
+            title: "Quiz Cancelled",
+            message: "You cancelled the quiz. No results were generated."
+        });
+
+        setMessages((prevMessages) => [...prevMessages, cancellationAlert]);
+
+        resetQuiz();
+        resetQuizState();
         setScore(0);
         setShowResult(false);
         setAnalysisMessage("");
@@ -100,8 +134,10 @@ const InlineQuiz = ({ sessionId }: { sessionId: string | undefined }) => {
         if (quizCurrentQuestion < quiz.length - 1) {
             setQuizCurrentQuestion(quizCurrentQuestion + 1);
         } else {
+            const finalScore = score + (selectedAnswer === quiz[quizCurrentQuestion].correct_answer ? 1 : 0);
+            setScore(finalScore);
             setShowResult(true);
-            setTotalScore(score + (selectedAnswer === quiz[quizCurrentQuestion].correct_answer ? 1 : 0));
+            setTotalScore(finalScore);
         }
     };
 
@@ -153,8 +189,27 @@ const InlineQuiz = ({ sessionId }: { sessionId: string | undefined }) => {
     return (
         <div className="w-full max-w-xl md:max-w-2xl lg:max-w-3xl mx-auto p-4 pb-32">
             <div className="overflow-hidden">
-                {/* Header */}
-                    <h2 className="text-md font-semibold text-gray-800">Question {quizCurrentQuestion + 1}</h2>
+                {/* Header with Progress */}
+                <div className="mb-6">
+                    <div className="flex justify-between items-center mb-2">
+                        <h2 className="text-lg font-semibold text-gray-800">Question {quizCurrentQuestion + 1} of {quiz.length}</h2>
+                        <button
+                            onClick={handleCancelQuiz}
+                            className="text-gray-400 hover:text-gray-600 transition-colors duration-200"
+                            title="Cancel Quiz"
+                        >
+                            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12"></path>
+                            </svg>
+                        </button>
+                    </div>
+                    <div className="w-full bg-gray-200 rounded-full h-1">
+                        <div
+                            className="bg-blue-500 h-1 rounded-full transition-all duration-300"
+                            style={{ width: `${((quizCurrentQuestion + 1) / quiz.length) * 100}%` }}
+                        ></div>
+                    </div>
+                </div>
 
                 {/* Question Content */}
                 <div className="">
@@ -189,19 +244,17 @@ const InlineQuiz = ({ sessionId }: { sessionId: string | undefined }) => {
                     </div>
 
                     {/* Next Button */}
-                    {selectedAnswer !== null && (
-                        <div className="flex mt-5 justify-center">
-                            <button
-                                onClick={handleNextQuestion}
-                                className="px-6 py-2 bg-logo-primary text-white rounded-md hover:bg-logo-primary-gradient transition-colors duration-200 flex items-center space-x-1"
-                            >
-                                <span>{quizCurrentQuestion < quiz.length - 1 ? "Next" : "Finish"}</span>
-                                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7"></path>
-                                </svg>
-                            </button>
-                        </div>
-                    )}
+                    <div className="flex mt-6 justify-center">
+                        <button
+                            onClick={handleNextQuestion}
+                            className={`px-6 py-2 bg-logo-primary text-white rounded-md hover:bg-logo-primary-gradient transition-colors duration-200 flex items-center space-x-2 ${selectedAnswer === null ? "invisible cursor-not-allowed" : ""}`}
+                        >
+                            <span>{quizCurrentQuestion < quiz.length - 1 ? "Next" : "Finish"}</span>
+                            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7"></path>
+                            </svg>
+                        </button>
+                    </div>
                 </div>
             </div>
         </div>

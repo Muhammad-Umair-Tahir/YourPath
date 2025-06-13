@@ -121,7 +121,7 @@ const ChatBotChat = () => {
   }, [mode]);
 
   return (
-    <div className="sm:mx-4 md:mx-20 lg:mx-28 md:w-[35rem] lg:w-[47rem] xl:w-[47rem] max-w-3xl xl:mx-auto pt-10">
+    <div className="mx-4 md:mx-20 lg:mx-28 md:w-[35rem] lg:w-[47rem] xl:w-[47rem] max-w-3xl xl:mx-auto pt-10">
       {loading ? (
         <div className="flex items-center justify-center h-[90vh]">
           <Loader size={48} />

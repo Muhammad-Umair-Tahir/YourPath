@@ -1,7 +1,7 @@
 // ----------------------------
 // Imports
 // ----------------------------
-import {Role, StateType} from "@/types";
+import { Role, StateType } from "@/types";
 import {
   Bot,
   Users2,
@@ -15,7 +15,7 @@ import {
 
 import Cookies from "js-cookie";
 import toast from "react-hot-toast";
-import {CodeIcon, NewtonIcon, SatIcon} from "../CopyButton";
+import { CodeIcon, NewtonIcon, SatIcon } from "../CopyButton";
 
 // ----------------------------
 // Types
@@ -30,13 +30,13 @@ interface sideNavigationType {
 // Sidebar Navigation
 // ----------------------------
 export const sideNavigation: sideNavigationType[] = [
-  {title: "PathAI", icon: <Bot className="icon-color" />, href: "/mp/chatbot"},
+  { title: "PathAI", icon: <Bot className="icon-color" />, href: "/mp/chatbot" },
   {
     title: "Student Matching Platform",
     icon: <Users2 className="icon-color" />,
     href: "/mp/matching_platform",
   },
-  {title: "Messages", icon: <MessagesSquare className="icon-color" />, href: "/mp/messages"},
+  { title: "Messages", icon: <MessagesSquare className="icon-color" />, href: "/mp/messages" },
   // { title: "Resume Builder AI", icon: <Bot />, href: "/mp/resume-builder" },
   // { title: "Job Postings", icon: <BriefcaseIcon />, href: "/mp/jobs" },
   // { title: "Virtual Learning Platform", icon: <GraduationCap />, href: "/mp/learning" },
@@ -223,4 +223,31 @@ export const oneChabotMessage = ({
     updatedAt: date,
   };
   return message;
+};
+
+export const createChatAlert = ({
+  conversation_id,
+  alertType,
+  title,
+  message,
+  score,
+}: {
+  conversation_id: string | undefined;
+  alertType: "success" | "error" | "warning" | "info" | "quiz-complete" | "quiz-cancel";
+  title?: string;
+  message: string;
+  score?: string;
+}) => {
+  const date = new Date();
+  return {
+    conversation_id: conversation_id,
+    type: "alert",
+    alertType: alertType,
+    category: "system",
+    title: title,
+    content: message,
+    score: score,
+    createdAt: date,
+    updatedAt: date,
+  };
 };

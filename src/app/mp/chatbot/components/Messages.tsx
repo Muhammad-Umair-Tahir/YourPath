@@ -9,6 +9,7 @@ import { socket } from "@/lib/socketClient";
 import { useChatbotStore } from "../../store/chatbotStore";
 import Cookies from "js-cookie";
 import HighlightedMessage from "../../components/global/HighlightedMessage";
+import ChatAlert from "../../components/global/ChatAlert";
 
 const ChatbotMessages = memo(() => {
   const token = Cookies.get("serviceToken");
@@ -22,11 +23,6 @@ const ChatbotMessages = memo(() => {
   const [isDropdown, setIsDropdown] = useState<boolean>(true);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
-
-  // Hide messages during quiz mode
-  if (mode === "quiz") {
-    return null;
-  }
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -132,15 +128,34 @@ const ChatbotMessages = memo(() => {
     };
   }, [sessionID]);
 
+  // Hide messages during quiz mode - moved to end after all hooks
+  if (mode === "quiz") {
+    return null;
+  }
+
   return (
     <>
       <div
-        className="flex-1 py-8 lg:px-8 xl:pr-14 xl:pl-0 space-y-6 mx-auto mb-20 md:mb-32 sm:w-[35rem] md:w-[39rem] lg:w-[50rem] scroll-container"
+        className="flex-1 py-8 lg:px-8 xl:pr-14 xl:pl-0 space-y-6 mx-auto mb-20 md:mb-32 w-full md:w-[39rem] lg:w-[50rem] scroll-container"
         ref={scrollContainerRef}
       >
         {messages.map((message: any, index: number) => {
           // Skip rendering if message has no content
           if (!message || typeof message.content === 'undefined') return null;
+
+          // Render chat alerts (system notifications)
+          if (message.type === "alert") {
+            return (
+              <div key={index}>
+                <ChatAlert
+                  type={message.alertType}
+                  title={message.title}
+                  message={message.content}
+                  score={message.score}
+                />
+              </div>
+            );
+          }
 
           return (
             <div

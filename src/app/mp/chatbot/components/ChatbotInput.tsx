@@ -35,7 +35,7 @@ const ChatbotInputField = memo(() => {
     setMessages,
     setThinking,
   } = useChatbotStore();
-  const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const [internet, setInternet] = useState(false);
   const [atDropdown, setAtDropdown] = useState(false);
 
