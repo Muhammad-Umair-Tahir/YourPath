@@ -38,8 +38,6 @@ const ChatbotInputField = memo(() => {
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const [internet, setInternet] = useState(false);
   const [atDropdown, setAtDropdown] = useState(false);
-
-  const [isQuiz, setIsQuiz] = useState<boolean>(false);
   const [selectedIndex, setSelectedIndex] = useState<number>(0);
 
   // Auto switch to quiz mode when quiz is shown
@@ -111,9 +109,11 @@ const ChatbotInputField = memo(() => {
       content: trimmedMessage,
       agentName: agentName ?? undefined,
     };
-    if (inputMessage.startsWith("@visualize") || inputMessage.startsWith("visualize"))
+
+    // Check for command at the beginning of the message
+    if (trimmedMessage.startsWith("@visualize") || trimmedMessage === "visualize")
       newMessage.category = "visualize";
-    if (inputMessage.startsWith("@quiz") || inputMessage.startsWith("quiz"))
+    if (trimmedMessage.startsWith("@quiz") || trimmedMessage === "quiz")
       newMessage.category = "quiz";
 
     setMessages((prevMessages) => [...prevMessages, newMessage]);
@@ -185,7 +185,6 @@ const ChatbotInputField = memo(() => {
       ]);
     } finally {
       setThinking(false);
-      setIsQuiz(false);
     }
   };
 
@@ -196,11 +195,22 @@ const ChatbotInputField = memo(() => {
 
       const value = e.target.value;
       setInputMessage(value);
-      setSelectedIndex(0);
-      if (e.target.value === "@") {
+
+      // Show dropdown only if @ is at the beginning or immediately after a space
+      // and is the last character (user is typing a command)
+      const lastAtPos = value.lastIndexOf('@');
+      const isAtStart = lastAtPos === 0;
+      const isAfterSpace = lastAtPos > 0 && value[lastAtPos - 1] === ' ';
+      const isAtEnd = lastAtPos === value.length - 1;
+
+      if ((isAtStart || isAfterSpace) && isAtEnd) {
         setAtDropdown(true);
-        setIsQuiz(true);
+      } else {
+        setAtDropdown(false);
       }
+
+      setSelectedIndex(0);
+
       // -----------------------
       // Count words: Split by spaces and filter out empty entries
       // -----------------------
@@ -209,6 +219,7 @@ const ChatbotInputField = memo(() => {
     },
     [allowedWords, mode],
   );
+
   // -----------------------
   // When the enter is pressed the message will be sent, else the cursor will be moved to the new line
   // -----------------------
@@ -281,7 +292,23 @@ const ChatbotInputField = memo(() => {
 
   const handleDropupOption = (option: string) => {
     setAtDropdown(false);
-    setInputMessage("@" + option);
+
+    // Get cursor position
+    const cursorPos = textareaRef.current?.selectionStart || 0;
+    const beforeCursor = inputMessage.substring(0, cursorPos);
+    const afterCursor = inputMessage.substring(cursorPos);
+
+    // Find the position of the @ that triggered the dropdown
+    const lastAtPos = beforeCursor.lastIndexOf('@');
+    if (lastAtPos !== -1) {
+      // Replace the @ with the selected command
+      const newValue = beforeCursor.substring(0, lastAtPos) + '@' + option + ' ' + afterCursor;
+      setInputMessage(newValue);
+    } else {
+      // Fallback if no @ is found
+      setInputMessage('@' + option + ' ' + afterCursor);
+    }
+
     textareaRef.current?.focus();
   };
 
@@ -289,6 +316,23 @@ const ChatbotInputField = memo(() => {
     // Don't allow internet toggle in quiz mode
     if (mode === "quiz") return;
     setInternet(!internet);
+  };
+
+  // Custom highlight patterns for the input
+  const getHighlightPatterns = () => {
+    // Only highlight commands at the beginning of the input
+    if (inputMessage.startsWith('@')) {
+      const commandMatch = inputMessage.match(/^(@[a-zA-Z]+)/);
+      if (commandMatch && commandMatch[1]) {
+        // Escape special regex characters in the command
+        const escapedCommand = commandMatch[1].replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        return [{
+          pattern: new RegExp(`^${escapedCommand}\\b`, 'g'),
+          className: 'text-blue-500 font-semibold'
+        }];
+      }
+    }
+    return [];
   };
 
   return (
@@ -311,6 +355,7 @@ const ChatbotInputField = memo(() => {
             disabled={thinking || mode === "quiz"}
             className="bg-white min-h-10 w-full p-3 outline-none resize-none overflow-y-scroll"
             placeholder={mode === "quiz" ? "Chat is disabled in quiz mode" : "Message PathAI"}
+            highlightPatterns={getHighlightPatterns()}
           />
           <div
             className={`text-sm text-red-500 ${remainingWords < 0 ? "absolute" : "hidden"} bottom-2 right-14 sm:right-20`}

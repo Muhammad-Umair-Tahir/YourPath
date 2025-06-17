@@ -2,6 +2,11 @@
 
 import React from "react";
 
+interface HighlightPattern {
+    pattern: RegExp;
+    className: string;
+}
+
 interface HighlightedInputProps {
     value: string | undefined;
     onChange: (e: React.ChangeEvent<HTMLTextAreaElement>) => void;
@@ -10,6 +15,13 @@ interface HighlightedInputProps {
     disabled?: boolean;
     className?: string;
     textareaRef?: React.RefObject<HTMLTextAreaElement | null>;
+    highlightPatterns?: HighlightPattern[];
+}
+
+interface TextSpan {
+    text: string;
+    isFlag: boolean;
+    className?: string;
 }
 
 const FLAGS = ["@quiz", "@visualize", "quiz", "visualize"];
@@ -22,9 +34,10 @@ const HighlightedInput: React.FC<HighlightedInputProps> = ({
     disabled,
     className,
     textareaRef,
+    highlightPatterns,
 }) => {
     // Create a div with the same content to measure text positions
-    const getHighlightedText = () => {
+    const getHighlightedText = (): TextSpan[] => {
         if (!value) {
             return [{
                 text: "",
@@ -32,8 +45,60 @@ const HighlightedInput: React.FC<HighlightedInputProps> = ({
             }];
         }
 
+        // If custom patterns are provided, use those instead of default FLAGS
+        if (highlightPatterns && highlightPatterns.length > 0) {
+            let text = value;
+            let spans: TextSpan[] = [];
+            let lastIndex = 0;
+
+            // Find matches for each custom pattern
+            for (const { pattern, className } of highlightPatterns) {
+                let match;
+                // Reset regex lastIndex
+                pattern.lastIndex = 0;
+
+                while ((match = pattern.exec(text)) !== null) {
+                    // Add non-flag text before this match
+                    if (match.index > lastIndex) {
+                        spans.push({
+                            text: text.slice(lastIndex, match.index),
+                            isFlag: false
+                        });
+                    }
+
+                    // Add the highlighted text
+                    spans.push({
+                        text: match[0],
+                        isFlag: true,
+                        className
+                    });
+
+                    lastIndex = match.index + match[0].length;
+                }
+            }
+
+            // Add remaining text after last match
+            if (lastIndex < text.length) {
+                spans.push({
+                    text: text.slice(lastIndex),
+                    isFlag: false
+                });
+            }
+
+            // If no spans were created (no matches found), return the entire text
+            if (spans.length === 0) {
+                return [{
+                    text,
+                    isFlag: false
+                }];
+            }
+
+            return spans;
+        }
+
+        // Default behavior using FLAGS
         let text = value;
-        let spans = [];
+        let spans: TextSpan[] = [];
         let lastIndex = 0;
 
         // Find all flag occurrences
@@ -54,7 +119,8 @@ const HighlightedInput: React.FC<HighlightedInputProps> = ({
                 const flagStart = match.index + (match[0].startsWith(" ") ? 1 : 0);
                 spans.push({
                     text: text.slice(flagStart, flagStart + flag.length),
-                    isFlag: true
+                    isFlag: true,
+                    className: "text-blue-500 font-medium"
                 });
 
                 lastIndex = flagStart + flag.length;
@@ -106,7 +172,7 @@ const HighlightedInput: React.FC<HighlightedInputProps> = ({
                     getHighlightedText().map((span, i) => (
                         <span
                             key={i}
-                            className={span.isFlag ? "text-blue-500 font-medium" : "text-black"}
+                            className={span.isFlag ? (span.className || "text-blue-500 font-medium") : "text-black"}
                         >
                             {span.text}
                         </span>
