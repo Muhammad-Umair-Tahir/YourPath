@@ -24,7 +24,7 @@ const AgentButton = ({
   active = false,
   onClick,
 }: AgentButtonProps) => {
-  const setAgentName = useChatbotStore().setAgentName;
+  const setAgentName = useChatbotStore((state) => state.setAgentName);
   // Handle button click:
   // First call parent's onClick to update active state,
   // then continue with additional actions based on title.

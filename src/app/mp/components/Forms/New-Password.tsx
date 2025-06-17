@@ -102,7 +102,7 @@ const NewPasswordForm = () => {
 
                   if (resp?.status === 200) {
                     alert("Password updated successfully! Please sign in.");
-                    router.push("/signin");
+                    router.push("/mp/login");
                   } else if (resp?.status === 404) {
                     setError(resp?.message || "An error occurred");
                   } else {

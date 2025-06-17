@@ -23,9 +23,9 @@ const ChatbotInputField = memo(() => {
     allowedWords,
     inputMessage,
     newChat,
+    agentName,
     setSessionID,
     setNewChat,
-
     setInputMessage,
     setRemainingWords,
     setMessages,
@@ -90,6 +90,7 @@ const ChatbotInputField = memo(() => {
       role: store.user?.role,
       category: "chat",
       internet: internet,
+      agentName: agentName,
       content: trimmedMessage,
     };
     if (inputMessage.startsWith("@visualize") || inputMessage.startsWith("visualize"))

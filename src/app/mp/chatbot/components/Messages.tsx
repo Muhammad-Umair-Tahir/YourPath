@@ -50,6 +50,7 @@ const ChatbotMessages = memo(() => {
     if (!socket.connected) socket.connect();
 
     const handleResponseChunk = (data: {type: string; role: Role; chunk: string}) => {
+      console.log(`data: ${JSON.stringify(data)}`);
       setMessages((prev: any[]) => {
         if (data.type === "thinking_start") {
           return [
