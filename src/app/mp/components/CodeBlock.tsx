@@ -100,7 +100,7 @@ const CodeBlock: React.FC<CodeBlockProps> = ({
   // Memoized render function to prevent unnecessary re-renders
   const renderMermaid = useCallback(async () => {
     if (!isMermaid || !mermaidContainerRef.current) return;
-    
+
     // Check if we've already rendered this exact content
     if (hasRenderedRef.current === value || isRenderingRef.current) {
       return;
@@ -126,11 +126,11 @@ const CodeBlock: React.FC<CodeBlockProps> = ({
 
       // Render the diagram
       const { svg } = await mermaid.render(id, value);
-      
+
       // Update the DOM immediately and mark as rendered
       if (mermaidContainerRef.current) {
         mermaidContainerRef.current.innerHTML = svg;
-        
+
         // Optional styling
         const svgElement = mermaidContainerRef.current.querySelector('svg');
         if (svgElement) {
@@ -138,11 +138,11 @@ const CodeBlock: React.FC<CodeBlockProps> = ({
           svgElement.style.height = 'auto';
           svgElement.style.borderRadius = '8px';
         }
-        
+
         hasRenderedRef.current = value;
         setRenderedSvg(svg);
       }
-      
+
       setIsLoading(false);
 
     } catch (error) {
@@ -163,7 +163,7 @@ const CodeBlock: React.FC<CodeBlockProps> = ({
         setRenderedSvg(null);
         setMermaidError(null);
         setIsLoading(false);
-        
+
         // Render the new content
         renderMermaid();
       }

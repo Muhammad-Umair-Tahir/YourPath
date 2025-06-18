@@ -138,7 +138,11 @@ export const chatbotChat = async (message: ChatbotMessageType) => {
 // -----------------------
 
 export const visualizer = async (sessionID: string | undefined) => {
-  const resp = await axios.get("/api/visualize");
+  const token = Cookies.get("serviceToken");
+  const resp = await axios.post(`/api/visualize`, {
+    chatId: sessionID,
+    token: token,
+  });
 
   if (resp.status === 200) {
     const botMessage: ChatbotMessageType = {
