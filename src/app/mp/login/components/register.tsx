@@ -3,16 +3,16 @@
 // Imports
 // -------------------------------
 import toast from "react-hot-toast";
-import {useRouter} from "next/navigation";
-import {useState} from "react";
-import {Formik, Form, Field, ErrorMessage} from "formik";
-import {Eye, EyeOff, Mail, Lock, User2Icon, LockKeyhole, ChevronLeft} from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { Formik, Form, Field, ErrorMessage } from "formik";
+import { Eye, EyeOff, Mail, Lock, User2Icon, LockKeyhole, ChevronLeft, AlertCircle, X } from "lucide-react";
 import stateStore from "@/store/zuStore";
-import {UserRegisterHandler} from "../../mpHandler/regloHandler";
+import { UserRegisterHandler } from "../../mpHandler/regloHandler";
 import * as Yup from "yup";
 import Link from "next/link";
 import Image from "next/image";
-import {getUserLocation} from "@/data/constants";
+import { getUserLocation } from "@/data/constants";
 
 // -------------------------------
 // Register code starts here
@@ -89,6 +89,7 @@ const Register = () => {
           validationSchema={registerValidation}
           onSubmit={async (values) => {
             setLoading(true);
+            setMessage(""); // Clear any existing errors
             try {
               const res = await getUserLocation();
               values.ipAddress = res.data.ip;
@@ -122,13 +123,30 @@ const Register = () => {
         >
           {() => (
             <Form className="space-y-4 lg:my-10">
+              {/* Error Display */}
+              {message && (
+                <div className="mb-4 p-4 bg-red-50 border border-red-200 rounded-lg flex items-start gap-3 shadow-sm">
+                  <AlertCircle className="h-5 w-5 text-red-500 mt-0.5 flex-shrink-0" />
+                  <div className="flex-1">
+                    <p className="text-sm text-red-700 font-medium">{message}</p>
+                  </div>
+                  <button
+                    onClick={() => setMessage("")}
+                    className="text-red-400 hover:text-red-600 transition-colors"
+                    aria-label="Dismiss error"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                </div>
+              )}
+
               {/* Name */}
               <div className="relative">
                 <Field
                   type="text"
                   name="name"
                   placeholder="Your full name here"
-                  className="w-full border border-gray-300 rounded-md py-2 pl-10 pr-3 text-black bg-white"
+                  className="reglo-input-field"
                 />
                 <User2Icon className="absolute left-3 top-2.5 h-5 w-5 text-blue-600" />
                 <ErrorMessage name="name" component="div" className="text-red-500 text-sm mt-1" />
@@ -140,7 +158,7 @@ const Register = () => {
                   type="email"
                   name="email"
                   placeholder="info@mypath.one"
-                  className="w-full border border-gray-300 rounded-md py-2 pl-10 pr-3 text-black bg-white"
+                  className="reglo-input-field"
                 />
                 <Mail className="absolute left-3 top-2.5 h-5 w-5 text-blue-600" />
                 <ErrorMessage name="email" component="div" className="text-red-500 text-sm mt-1" />
@@ -152,7 +170,7 @@ const Register = () => {
                 <Field
                   as="select"
                   name="gender"
-                  className="w-full border border-gray-300 rounded-md py-2 pl-10 pr-3 text-black bg-white"
+                  className="reglo-input-field"
                 >
                   <option value="" disabled>
                     Select a Gender
@@ -169,7 +187,7 @@ const Register = () => {
                   type={showPassword ? "text" : "password"}
                   name="password"
                   placeholder="••••••••"
-                  className="w-full border border-gray-300 rounded-md py-2 pl-10 pr-10 text-black bg-white"
+                  className="reglo-input-field"
                 />
                 <Lock className="absolute left-3 top-2.5 h-5 w-5 text-blue-600" />
                 <button
@@ -196,7 +214,7 @@ const Register = () => {
                   type={showPassword ? "text" : "password"}
                   name="cpassword"
                   placeholder="••••••••"
-                  className="w-full border border-gray-300 rounded-md py-2 pl-10 pr-10 text-black bg-white"
+                  className="reglo-input-field"
                 />
                 <LockKeyhole className="absolute left-3 top-2.5 h-5 w-5 text-blue-600" />
                 <button
@@ -249,12 +267,6 @@ const Register = () => {
             </Form>
           )}
         </Formik>
-
-        {message && (
-          <div className="bg-red-500 text-white text-center my-5 p-2 rounded-md">
-            <p>{message}</p>
-          </div>
-        )}
 
         <p className="mt-4 text-center text-sm text-gray-700">
           Already have an account?{" "}

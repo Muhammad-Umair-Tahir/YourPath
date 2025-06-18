@@ -24,13 +24,13 @@ export const CopyButton = ({selection, color = undefined}: {selection: string; c
         <Tooltip arrow={true} title={"Copy"} placement="bottom">
           <button onClick={() => handleCopyMessage(selection)}>
             <Copy
-              className={`size-4 ${color == undefined ? "text-dark-custom-dark-blue" : "text-white"}`}
+              className={`size-3.5 ${color == undefined ? "text-neutral-400" : "text-white"}`}
             />
           </button>
         </Tooltip>
       ) : (
         <Check
-          className={`size-4 ${color == undefined ? "text-dark-custom-dark-blue" : "text-white"}`}
+          className={`size-3.5 ${color == undefined ? "dark:text-logo-primary text-text-blue" : "text-white"}`}
         />
       )}
     </>
@@ -119,7 +119,7 @@ export const ThumbsUp = () => {
       <Tooltip arrow={true} title={"Thank You!"} placement="bottom">
         <button onClick={handleClick}>
           <ThumbsUpIcon
-            className={`size-4 ${clicked ? "text-dark-logo-primary" : "text-gray-400"} hover:scale-110 transition-all duration-200`}
+            className={`size-3.5 ${clicked ? "text-dark-logo-primary" : "text-neutral-400"} hover:scale-110 transition-all duration-200`}
           />
         </button>
       </Tooltip>
@@ -152,7 +152,7 @@ export const ThumbsDown = () => {
       <Tooltip arrow={true} title={"No Thank You!"} placement="bottom">
         <button onClick={handleClick}>
           <ThumbsDownIcon
-            className={`size-4 ${clicked ? "text-red-500" : "text-gray-400"} hover:scale-110 transition-all duration-200`}
+            className={`size-3.5 ${clicked ? "text-red-500" : "text-neutral-400"} hover:scale-110 transition-all duration-200`}
           />
         </button>
       </Tooltip>

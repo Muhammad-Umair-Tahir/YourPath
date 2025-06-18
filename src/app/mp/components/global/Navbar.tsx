@@ -32,14 +32,14 @@ const Navbar = () => {
             alt={"MyPath Logo"}
             priority={false}
           />
-          <h1 className="hidden md:flex text-xl font-bold text-dark-logo-primary">MyPath</h1>
+          {/* <h1 className="hidden md:flex text-xl font-bold text-dark-logo-primary">MyPath</h1> */}
         </button>
       </div>
 
       {/* Right side - About link */}
       <div>
         <nav className="flex">
-          <ul className="flex items-center mr-2 gap-4">
+          <ul className="flex items-center mr-5 gap-5">
             {navLinks.map((link, index) => (
               <li key={index} className="flex items-center gap-2">
                 <Button title={link.title} icon={<link.icon />} route={route} />

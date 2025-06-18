@@ -2,12 +2,12 @@
 // Imports
 // ----------------------------
 "use client";
-import {useRouter} from "next/navigation";
-import {Formik, Form, Field} from "formik";
-import {Eye, EyeOff, Mail, Lock, ChevronLeft} from "lucide-react";
-import {useState} from "react";
+import { useRouter } from "next/navigation";
+import { Formik, Form, Field } from "formik";
+import { Eye, EyeOff, Mail, Lock, ChevronLeft, AlertCircle, X } from "lucide-react";
+import { useState } from "react";
 import stateStore from "@/store/zuStore";
-import {UserLoginHandler} from "../../mpHandler/regloHandler";
+import { UserLoginHandler } from "../../mpHandler/regloHandler";
 // import GoogleAuth from "../../components/global/GoogleAuth";
 import toast from "react-hot-toast";
 import Link from "next/link";
@@ -48,10 +48,12 @@ const Login = () => {
             Glad to have you back. Please login to continue your learning path!
           </p>
         </div>
+
         <Formik
-          initialValues={{email: "", password: "", rememberMe: false}}
+          initialValues={{ email: "", password: "", rememberMe: false }}
           onSubmit={async (values) => {
             setLoading(true);
+            setMessage(""); // Clear any existing errors
             try {
               const resp = await UserLoginHandler(values);
 
@@ -79,6 +81,23 @@ const Login = () => {
         >
           {() => (
             <Form className="space-y-4 reglo-form lg:my-10">
+              {/* Error Message */}
+              {message && (
+                <div className="mb-4 p-4 bg-red-50 border border-red-200 rounded-lg flex items-start gap-3 shadow-sm">
+                  <AlertCircle className="h-5 w-5 text-red-500 mt-0.5 flex-shrink-0" />
+                  <div className="flex-1">
+                    <p className="text-sm text-red-700 font-medium">{message}</p>
+                  </div>
+                  <button
+                    onClick={() => setMessage("")}
+                    className="text-red-400 hover:text-red-600 transition-colors"
+                    aria-label="Dismiss error"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                </div>
+              )}
+
               <div className="relative">
                 <Field
                   type="email"
@@ -105,9 +124,9 @@ const Login = () => {
                   className="absolute right-3 top-2.5 text-gray-400"
                 >
                   {showPassword ? (
-                    <Eye className="h-5 w-5 text-dark-custom-blue" />
+                    <Eye className="h-5 w-5 text-text-blue" />
                   ) : (
-                    <EyeOff className="h-5 w-5 text-dark-custom-blue" />
+                    <EyeOff className="h-5 w-5 text-text-blue" />
                   )}
                 </button>
               </div>
@@ -137,11 +156,6 @@ const Login = () => {
         </Formik>
 
         {/* <GoogleAuth title={"Sign in"} /> */}
-        {message && (
-          <div className="bg-red-500 text-white text-center my-5 p-2">
-            <p>{message}</p>
-          </div>
-        )}
 
         <p className="text-center text-sm mt-4 text-dark-custom-dark-blue lg:mt-5 xl:-ml-20">
           Don&apos;t have an account?{" "}

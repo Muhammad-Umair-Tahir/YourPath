@@ -1,27 +1,19 @@
 import {
   MessageSquare,
-  Home,
   BookOpen,
   Heart,
   Users,
   FileText,
   Briefcase,
-  PenTool,
-  BarChart2,
   Calendar,
-  Book,
 } from "lucide-react";
 import pla from "../assets/images/AllFeatures/pla.webp";
 import aibr from "../assets/images/AllFeatures/aibr.webp";
 import aih from "../assets/images/AllFeatures/aih.webp";
-import ait from "../assets/images/AllFeatures/ait.webp";
-import blog from "../assets/images/AllFeatures/blog.webp";
 import chatbot from "../assets/images/AllFeatures/chatbot.webp";
 import events from "../assets/images/AllFeatures/events.webp";
-import hostels from "../assets/images/AllFeatures/hostels.webp";
 import job from "../assets/images/AllFeatures/job.webp";
 import sco from "../assets/images/AllFeatures/sco.webp";
-import sta from "../assets/images/AllFeatures/sta.webp";
 import {Card} from "@/types";
 import axios from "axios";
 

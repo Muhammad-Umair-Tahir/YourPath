@@ -41,6 +41,7 @@
     "lodash": "^4.17.21",
     "lucide-react": "^0.453.0",
     "mathjax": "^3.2.2",
+    "mermaid": "^11.6.0",
     "moment": "^2.30.1",
     "next": "15.2.3",
     "next-cloudinary": "^6.14.1",

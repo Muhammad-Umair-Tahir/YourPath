@@ -138,11 +138,15 @@ type ChatbotMessageType = {
   newChat?: boolean;
   role?: Role;
   type?: string;
-  content?: string | {quiz: QuizType[]; quiz_id: string};
+  content?: string | { quiz: QuizType[]; quiz_id: string };
   quiz_id?: string;
   agentName?: string;
   internet?: boolean;
   visualization?: string;
+  // Alert-specific properties
+  alertType?: "success" | "error" | "warning" | "info" | "quiz-complete" | "quiz-cancel";
+  title?: string;
+  score?: string;
 };
 
 type StateQuizType = {
