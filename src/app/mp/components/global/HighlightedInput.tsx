@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useRef } from "react";
 
 interface HighlightPattern {
     pattern: RegExp;
@@ -36,6 +36,30 @@ const HighlightedInput: React.FC<HighlightedInputProps> = ({
     textareaRef,
     highlightPatterns,
 }) => {
+    const highlightedContentRef = useRef<HTMLDivElement>(null);
+    const internalTextareaRef = useRef<HTMLTextAreaElement>(null);
+
+    // Use the provided ref or fall back to internal ref
+    const actualTextareaRef = textareaRef || internalTextareaRef;
+
+    // Synchronize textarea scroll with highlighted content
+    useEffect(() => {
+        const textarea = actualTextareaRef.current;
+        const highlightedContent = highlightedContentRef.current;
+
+        if (!textarea || !highlightedContent) return;
+
+        const syncScroll = () => {
+            highlightedContent.scrollTop = textarea.scrollTop;
+            highlightedContent.scrollLeft = textarea.scrollLeft;
+        };
+
+        textarea.addEventListener('scroll', syncScroll);
+        return () => {
+            textarea.removeEventListener('scroll', syncScroll);
+        };
+    }, [actualTextareaRef]);
+
     // Create a div with the same content to measure text positions
     const getHighlightedText = (): TextSpan[] => {
         if (!value) {
@@ -150,7 +174,7 @@ const HighlightedInput: React.FC<HighlightedInputProps> = ({
         <div className="relative">
             {/* Actual textarea - visible for cursor but with transparent text */}
             <textarea
-                ref={textareaRef}
+                ref={actualTextareaRef}
                 value={value || ""}
                 onChange={onChange}
                 onKeyDown={onKeyDown}
@@ -165,8 +189,12 @@ const HighlightedInput: React.FC<HighlightedInputProps> = ({
 
             {/* Visible div showing highlighted content - positioned behind textarea */}
             <div
+                ref={highlightedContentRef}
                 className={`${className} absolute inset-0 z-0 pointer-events-none whitespace-pre-wrap break-words`}
-                style={{ minHeight: "2.5rem" }}
+                style={{
+                    minHeight: "2.5rem",
+                    overflow: "hidden" // Hide scrollbars but allow content to flow
+                }}
             >
                 {value ? (
                     getHighlightedText().map((span, i) => (

@@ -79,7 +79,15 @@ const ChatbotInputField = memo(() => {
 
     const adjustHeight = () => {
       textarea.style.height = "auto";
-      textarea.style.height = `${Math.min(textarea.scrollHeight, 250)}px`;
+      const maxHeight = 120; // Maximum height before scrolling (in pixels)
+
+      if (textarea.scrollHeight > maxHeight) {
+        textarea.style.height = `${maxHeight}px`;
+        textarea.style.overflowY = "auto"; // Enable vertical scrolling
+      } else {
+        textarea.style.height = `${textarea.scrollHeight}px`;
+        textarea.style.overflowY = "hidden"; // Hide scroll when not needed
+      }
     };
 
     const handleResize = () => requestAnimationFrame(adjustHeight);
@@ -106,8 +114,8 @@ const ChatbotInputField = memo(() => {
       role: store.user?.role,
       category: "chat",
       internet: internet,
+      agentName: agentName,
       content: trimmedMessage,
-      agentName: agentName ?? undefined,
     };
 
     // Check for command at the beginning of the message
@@ -353,7 +361,7 @@ const ChatbotInputField = memo(() => {
             onChange={handleInputMessage}
             onKeyDown={handleKeyPress}
             disabled={thinking || mode === "quiz"}
-            className="bg-white min-h-10 w-full p-3 outline-none resize-none overflow-y-scroll"
+            className="bg-white min-h-10 w-full p-3 outline-none resize-none max-h-[120px]"
             placeholder={mode === "quiz" ? "Chat is disabled in quiz mode" : "Message PathAI"}
             highlightPatterns={getHighlightPatterns()}
           />
@@ -368,11 +376,11 @@ const ChatbotInputField = memo(() => {
                 <button
                   disabled={thinking || mode === "quiz"}
                   onClick={handleSetInternet}
-                  className={`${internet && "bg-slate-100"} chatIconButton group ${mode === "quiz" ? "opacity-50 cursor-not-allowed" : ""
+                  className={` chatIconButton group ${internet ? "bg-neutral-700 hover:bg-neutral-700" : "hover:bg-slate-100"} ${mode === "quiz" ? "opacity-50 cursor-not-allowed" : ""
                     }`}
                   aria-label="Search the internet"
                 >
-                  <GlobeIcon className="chatIcon text-neutral-700" />
+                  <GlobeIcon className={`chatIcon ${internet ? "text-white" : "text-neutral-400"}`} />
                 </button>
               </Tooltip>
             </div>
