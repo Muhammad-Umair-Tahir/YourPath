@@ -1,23 +1,23 @@
 "use client";
-import { Tooltip } from "@mui/material";
-import { GlobeIcon, Paperclip, Send, Trash2Icon } from "lucide-react";
-import { memo, useCallback, useEffect, useRef, useState } from "react";
-import { useChatbotStore } from "../../store/chatbotStore";
-import { ChatbotMessageType } from "@/types";
+import {Tooltip} from "@mui/material";
+import {GlobeIcon, Paperclip, Send, Trash2Icon} from "lucide-react";
+import {memo, useCallback, useEffect, useRef, useState} from "react";
+import {useChatbotStore} from "../../store/chatbotStore";
+import {ChatbotMessageType} from "@/types";
 import stateStore from "@/store/zuStore";
-import { chatbotChat, createChatbotChat, visualizer } from "../../mpHandler/chatbotChatHandler";
-import { dropUpOptions, oneChabotMessage } from "../../components/global/constants";
+import {chatbotChat, createChatbotChat, visualizer} from "../../mpHandler/chatbotChatHandler";
+import {dropUpOptions, oneChabotMessage} from "../../components/global/constants";
 import DropUp from "../../components/Dropdown/dropUp";
 import quizStore from "@/app/mp/store/quizStore";
 import QuizModal from "../../components/Quiz/quiz";
 import InlineQuiz from "../../components/Quiz/InlineQuiz";
-import { socket } from "@/lib/socketClient";
+import {socket} from "@/lib/socketClient";
 import Cookies from "js-cookie";
 import HighlightedInput from "../../components/global/HighlightedInput";
 
 const ChatbotInputField = memo(() => {
   const store = stateStore();
-  const { showQuiz, setQuiz, setShowQuiz, setQuizId } = quizStore();
+  const {showQuiz, setQuiz, setShowQuiz, setQuizId} = quizStore();
   const {
     sessionID,
     thinking,
@@ -206,9 +206,9 @@ const ChatbotInputField = memo(() => {
 
       // Show dropdown only if @ is at the beginning or immediately after a space
       // and is the last character (user is typing a command)
-      const lastAtPos = value.lastIndexOf('@');
+      const lastAtPos = value.lastIndexOf("@");
       const isAtStart = lastAtPos === 0;
-      const isAfterSpace = lastAtPos > 0 && value[lastAtPos - 1] === ' ';
+      const isAfterSpace = lastAtPos > 0 && value[lastAtPos - 1] === " ";
       const isAtEnd = lastAtPos === value.length - 1;
 
       if ((isAtStart || isAfterSpace) && isAtEnd) {
@@ -307,14 +307,14 @@ const ChatbotInputField = memo(() => {
     const afterCursor = inputMessage.substring(cursorPos);
 
     // Find the position of the @ that triggered the dropdown
-    const lastAtPos = beforeCursor.lastIndexOf('@');
+    const lastAtPos = beforeCursor.lastIndexOf("@");
     if (lastAtPos !== -1) {
       // Replace the @ with the selected command
-      const newValue = beforeCursor.substring(0, lastAtPos) + '@' + option + ' ' + afterCursor;
+      const newValue = beforeCursor.substring(0, lastAtPos) + "@" + option + " " + afterCursor;
       setInputMessage(newValue);
     } else {
       // Fallback if no @ is found
-      setInputMessage('@' + option + ' ' + afterCursor);
+      setInputMessage("@" + option + " " + afterCursor);
     }
 
     textareaRef.current?.focus();
@@ -329,15 +329,17 @@ const ChatbotInputField = memo(() => {
   // Custom highlight patterns for the input
   const getHighlightPatterns = () => {
     // Only highlight commands at the beginning of the input
-    if (inputMessage.startsWith('@')) {
+    if (inputMessage.startsWith("@")) {
       const commandMatch = inputMessage.match(/^(@[a-zA-Z]+)/);
       if (commandMatch && commandMatch[1]) {
         // Escape special regex characters in the command
-        const escapedCommand = commandMatch[1].replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-        return [{
-          pattern: new RegExp(`^${escapedCommand}\\b`, 'g'),
-          className: 'text-blue-500 font-semibold'
-        }];
+        const escapedCommand = commandMatch[1].replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        return [
+          {
+            pattern: new RegExp(`^${escapedCommand}\\b`, "g"),
+            className: "text-blue-500 font-semibold",
+          },
+        ];
       }
     }
     return [];
@@ -353,7 +355,9 @@ const ChatbotInputField = memo(() => {
       )}
 
       {/* Chat Input */}
-      <div className={`fixed bottom-0 left-0 right-0 max-w-xl md:max-w-2xl lg:max-w-3xl mx-auto md:px-4 pb-2 lg:pb-6 ${mode === "quiz" ? "z-50" : ""}`}>
+      <div
+        className={`fixed bottom-0 left-0 right-0 max-w-xl md:max-w-2xl lg:max-w-3xl mx-auto md:px-4 pb-2 lg:pb-6 ${mode === "quiz" ? "z-50" : ""}`}
+      >
         <div className="flex flex-col relative border rounded-xl shadow-sm shadow-neutral-100 border-neutral-300 bg-white p-1 lg:p-2">
           <HighlightedInput
             textareaRef={textareaRef}
@@ -361,7 +365,7 @@ const ChatbotInputField = memo(() => {
             onChange={handleInputMessage}
             onKeyDown={handleKeyPress}
             disabled={thinking || mode === "quiz"}
-            className="bg-white min-h-10 w-full p-3 outline-none resize-none max-h-[120px]"
+            className="bg-white min-h-10 w-full p-3 outline-none resize-none max-h-[60px]"
             placeholder={mode === "quiz" ? "Chat is disabled in quiz mode" : "Message PathAI"}
             highlightPatterns={getHighlightPatterns()}
           />
@@ -376,11 +380,14 @@ const ChatbotInputField = memo(() => {
                 <button
                   disabled={thinking || mode === "quiz"}
                   onClick={handleSetInternet}
-                  className={` chatIconButton group ${internet ? "bg-neutral-700 hover:bg-neutral-700" : "hover:bg-slate-100"} ${mode === "quiz" ? "opacity-50 cursor-not-allowed" : ""
-                    }`}
+                  className={` chatIconButton group ${internet ? "bg-neutral-700 hover:bg-neutral-700" : "hover:bg-slate-100"} ${
+                    mode === "quiz" ? "opacity-50 cursor-not-allowed" : ""
+                  }`}
                   aria-label="Search the internet"
                 >
-                  <GlobeIcon className={`chatIcon ${internet ? "text-white" : "text-neutral-400"}`} />
+                  <GlobeIcon
+                    className={`chatIcon ${internet ? "text-white" : "text-neutral-400"}`}
+                  />
                 </button>
               </Tooltip>
             </div>
@@ -389,8 +396,9 @@ const ChatbotInputField = memo(() => {
                 <button
                   disabled={thinking || mode === "quiz"}
                   onClick={handleSendMessage}
-                  className={`chatIconButton group ${mode === "quiz" ? "opacity-50 cursor-not-allowed" : ""
-                    }`}
+                  className={`chatIconButton group ${
+                    mode === "quiz" ? "opacity-50 cursor-not-allowed" : ""
+                  }`}
                   aria-label="Send message"
                 >
                   <Send className="chatIcon text-neutral-700" />
