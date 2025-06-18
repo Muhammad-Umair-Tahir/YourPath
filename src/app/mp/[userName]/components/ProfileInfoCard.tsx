@@ -7,9 +7,10 @@ interface ProfileInfoCardProps {
     createdAt: string | Date;
     onEditName: () => void;
     onEditEmail: () => void;
+    onEditPassword: () => void;
 }
 
-const ProfileInfoCard = ({ userName, email, createdAt, onEditName, onEditEmail }: ProfileInfoCardProps) => (
+const ProfileInfoCard = ({ userName, email, createdAt, onEditName, onEditEmail, onEditPassword }: ProfileInfoCardProps) => (
     <div className="bg-[#eaf0ff] border border-text-blue/20 p-6 rounded-xl shadow-sm space-y-6">
         <ProfileInfoItem
             label="Full Name"
@@ -21,6 +22,13 @@ const ProfileInfoCard = ({ userName, email, createdAt, onEditName, onEditEmail }
             label="Email"
             value={email || "Enter Email"}
             onEdit={onEditEmail}
+            showEdit
+        />
+        <ProfileInfoItem
+            label="Password"
+            value={"*******"}
+            valueColor="font-medium text-[#4c6fff]"
+            onEdit={onEditPassword}
             showEdit
         />
         <ProfileInfoItem

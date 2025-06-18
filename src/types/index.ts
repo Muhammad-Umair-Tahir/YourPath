@@ -69,6 +69,8 @@ type FriendRequestType = {
   updatedAt: Date;
 };
 
+type ThemeType = "light" | "dark" | "system";
+
 type StateType = {
   user: UserType | null;
   userName: string;
@@ -84,6 +86,7 @@ type StateType = {
   selectedChat: ChatHistoryType | null;
   friendProfile: boolean;
   chats: ChatHistoryType[];
+  theme: ThemeType;
   setChats: (chats: ChatHistoryType[]) => void;
   setUser: (user: UserType) => void;
   setUserName: (name: string) => void;
@@ -98,6 +101,7 @@ type StateType = {
   setMessages: (newMessages: MessageType[] | ((prev: MessageType[]) => MessageType[])) => void;
   setSelectedChat: (selectedChat: ChatHistoryType | null) => void;
   setFriendProfile: (settingfriendProfile: boolean) => void;
+  setTheme: (theme: ThemeType) => void;
 };
 
 type FriendRequestCardProps = {
@@ -230,4 +234,5 @@ export type {
   StateQuizType,
   QuizType,
   MainAppStoreType,
+  ThemeType,
 };

@@ -25,7 +25,7 @@ const Login = () => {
   const setReglo = stateStore((state) => state.setReglo);
   const route = useRouter();
   return (
-    <div className="flex gap-10 lg:gap-2 mx-2 lg:mx-0 h-screen items-center justify-between bg-white text-black">
+    <div className="flex gap-10 lg:gap-2 md:mx-2 mx-4 lg:mx-0 h-screen items-center justify-between bg-white text-black">
       <div className="img hidden lg:flex">
         <div className="box w-[51vw] h-screen flex items-center justify-center">
           <div className="relative w-[70%] h-[70%]">
@@ -40,11 +40,11 @@ const Login = () => {
       </div>
       <div className="login-form w-full max-w-[500px] lg:max-w-[600px] xl:max-w-[700px] mx-auto md:pr-4 lg:mx-5 xl:mx-auto">
         <div className="details my-4">
-          <Link href={"/"} className="my-2 text-[#1D68FF] flex items-center hover:underline">
-            <ChevronLeft /> &nbsp;Go to Home
+          <Link href={"/"} className="my-2 text-[#1D68FF] text-sm md:text-base flex items-center hover:underline">
+            <ChevronLeft className="size-5 md:size-6"/>&nbsp;Go to Home
           </Link>
-          <h1 className="text-3xl font-bold text-[#1D68FF] text-[40px] my-2">Welcome back!</h1>
-          <p className="text-sm text-dark-custom-dark-blue dark:text-[#1D68FF]">
+          <h1 className="md:text-3xl text-2xl font-medium text-[#1D68FF] my-2">Welcome back!</h1>
+          <p className="text-sm text-dark-custom-dark-blue dark:text-[#1D68FF]/80">
             Glad to have you back. Please login to continue your learning path!
           </p>
         </div>
@@ -161,7 +161,7 @@ const Login = () => {
           Don&apos;t have an account?{" "}
           <button
             onClick={setReglo}
-            className="text-dark-custom-dark-blue dark:text-[#1D68FF] font-semibold hover:underline"
+            className="text-dark-custom-dark-blue dark:text-[#1D68FF] font-medium hover:underline"
           >
             Register
           </button>

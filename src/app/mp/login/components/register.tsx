@@ -50,7 +50,7 @@ const Register = () => {
   });
 
   return (
-    <div className="flex flex-row-reverse gap-10 lg:gap-2 md:pl-4 mx-2 lg:mx-1 h-screen items-center justify-between bg-white text-black">
+    <div className="flex flex-row-reverse gap-10 lg:gap-2 md:pl-4 md:mx-2 mx-4 h-screen items-center justify-between bg-white text-black">
       <div className="img hidden lg:flex">
         <div className="box w-[51vw] h-screen flex items-center justify-center">
           <div className="relative w-[70%] h-[70%]">
@@ -65,11 +65,11 @@ const Register = () => {
       </div>
       <div className="register-form mx-auto lg:mx-5 xl:mx-auto">
         <div className="details my-4">
-          <Link href={"/"} className="my-2 text-blue-600 flex items-center hover:underline">
-            <ChevronLeft /> &nbsp;Go to Home
+          <Link href={"/"} className="my-2 text-blue-600 text-sm md:text-base flex items-center hover:underline">
+            <ChevronLeft className="size-5 md:size-6"/>&nbsp;Go to Home
           </Link>
-          <h1 className="text-3xl font-bold text-[#1D68FF] text-[40px] my-2">Create an Account</h1>
-          <p className="text-sm text-700 text-[#1D68FF]">
+          <h1 className="md:text-3xl text-2xl font-medium text-[#1D68FF] my-2">Create an Account</h1>
+          <p className="text-sm text-700 text-[#1D68FF]/80">
             Start your journey with smarter learning. Sign up and take the first step toward
             effortless understanding!
           </p>
@@ -244,7 +244,7 @@ const Register = () => {
                   onChange={(e) => setPermission(e.target.checked)}
                   className="mt-1 h-4 w-4 text-blue-600 border-gray-300 rounded"
                 />
-                <label htmlFor="terms" className="text-sm text-[#1D68FF]">
+                <label htmlFor="terms" className="text-sm text-[#1D68FF]/80">
                   By using MyPath you agree to our{" "}
                   <Link href="/terms&Conditions" className="underline text-blue-600">
                     Terms & Conditions
@@ -270,7 +270,7 @@ const Register = () => {
 
         <p className="mt-4 text-center text-sm text-gray-700">
           Already have an account?{" "}
-          <button onClick={setReglo} className="text-blue-600 font-semibold hover:underline">
+          <button onClick={setReglo} className="text-blue-600 font-medium hover:underline">
             Login
           </button>
         </p>

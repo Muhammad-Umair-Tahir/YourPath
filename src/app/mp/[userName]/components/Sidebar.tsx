@@ -1,5 +1,5 @@
 import Link from "next/link";
-import {User, LogOut, Bolt} from "lucide-react";
+import { User, LogOut, Bolt } from "lucide-react";
 
 const SIDEBAR_ITEMS = [
   {
@@ -8,12 +8,12 @@ const SIDEBAR_ITEMS = [
     href: null,
     isActive: true,
   },
-  // {
-  //     icon: Bolt,
-  //     label: "Settings",
-  //     href: "/mp/settings",
-  //     isActive: false,
-  // },
+  {
+    icon: Bolt,
+    label: "Settings",
+    href: "/mp/settings",
+    isActive: false,
+  },
 ] as const;
 
 interface SidebarProps {
@@ -23,7 +23,7 @@ interface SidebarProps {
   onLogout: () => void;
 }
 
-const Sidebar = ({userName, isOpen, onClose, onLogout}: SidebarProps) => {
+const Sidebar = ({ userName, isOpen, onClose, onLogout }: SidebarProps) => {
   const sidebarClasses = `
     fixed md:relative
     md:w-[20vw] w-[260px]
@@ -59,13 +59,9 @@ const Sidebar = ({userName, isOpen, onClose, onLogout}: SidebarProps) => {
 
     return (
       <li key={index} className={itemClasses}>
-        {item.href ? (
-          <Link href={item.href} className="flex items-center gap-2 w-full" onClick={onClose}>
-            {content}
-          </Link>
-        ) : (
-          <div className="flex items-center gap-2 w-full">{content}</div>
-        )}
+        <Link href={item.label === "My Profile" ? `/mp/${userName}` : item.href} className="flex items-center gap-2 w-full" onClick={onClose}>
+          {content}
+        </Link>
       </li>
     );
   };
