@@ -101,6 +101,7 @@ const ProfileSettings = () => {
 
           {/* Profile Info Card */}
           <ProfileInfoCard
+            createdAt={user?.createdAt || ""}
             userName={userName || ""}
             email={user?.email || ""}
             onEditName={handleEditName}

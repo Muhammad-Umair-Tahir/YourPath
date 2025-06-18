@@ -138,6 +138,8 @@ type ChatbotMessageType = {
   newChat?: boolean;
   role?: Role;
   type?: string;
+  // for quiz errors, TODO: fix this
+  details?: string;
   content?: string | { quiz: QuizType[]; quiz_id: string };
   quiz_id?: string;
   agentName?: string;
