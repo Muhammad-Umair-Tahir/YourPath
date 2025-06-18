@@ -169,6 +169,22 @@ const ChatbotInputField = memo(() => {
         },
       ]);
       const botResponse = await chatbotChat(newMessage);
+      console.log("botresponse", botResponse);
+
+      if(botResponse.category === "quiz" && typeof botResponse.content === "object" && "detail" in botResponse.content){
+        console.log("running quiz handleer");
+        setMessages((prevMessages) => [
+          ...prevMessages.filter((msg) => msg.content !== "Thinking"),
+          {
+            newChat: newChat,
+            conversation_id: sessionID,
+            role: "PathAI",
+            category: "chat",
+            // @ts-ignore
+            content: botResponse.content?.detail ?? "There was not enough content to generate a quiz. Please try again.",
+          },
+        ]);
+      }
 
       if (
         botResponse.category === "quiz" &&
@@ -391,6 +407,19 @@ const ChatbotInputField = memo(() => {
                 </button>
               </Tooltip>
             </div>
+            {/* <div className="left flex">
+              <Tooltip title="Search the Internet" placement="top">
+                <button
+                  disabled={thinking || mode === "quiz"}
+                  onClick={handleVisualizer}
+                  className={` chatIconButton group ${internet ? "bg-neutral-700 hover:bg-neutral-700" : "hover:bg-slate-100"} ${mode === "quiz" ? "opacity-50 cursor-not-allowed" : ""
+                    }`}
+                  aria-label="Visualize"
+                >
+                  <Wand2 className={`chatIcon ${internet ? "text-white" : "text-neutral-400"}`} />
+                </button>
+              </Tooltip>
+            </div> */}
             <div className="right">
               <Tooltip title="Send Message" placement="top">
                 <button

@@ -1,13 +1,15 @@
 import ProfileInfoItem from "./ProfileInfoItem";
+import { format } from 'date-fns';
 
 interface ProfileInfoCardProps {
     userName: string;
     email: string;
+    createdAt: string | Date;
     onEditName: () => void;
     onEditEmail: () => void;
 }
 
-const ProfileInfoCard = ({ userName, email, onEditName, onEditEmail }: ProfileInfoCardProps) => (
+const ProfileInfoCard = ({ userName, email, createdAt, onEditName, onEditEmail }: ProfileInfoCardProps) => (
     <div className="bg-[#eaf0ff] border border-text-blue/20 p-6 rounded-xl shadow-sm space-y-6">
         <ProfileInfoItem
             label="Full Name"
@@ -23,7 +25,7 @@ const ProfileInfoCard = ({ userName, email, onEditName, onEditEmail }: ProfileIn
         />
         <ProfileInfoItem
             label="Account created"
-            value="May 20, 2025"
+            value={format(new Date(createdAt ?? ""), "MMM d, yyyy")}
             valueColor="font-medium text-[#4c6fff]"
         />
     </div>
