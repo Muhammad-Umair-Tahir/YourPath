@@ -25,7 +25,7 @@ const quizStore = create<ExtendedQuizType>()(
       }),
     }),
     {
-      name: "user-storage", // Persisted storage name
+      name: "mypath-user-storage", // Persisted storage name
     },
   ),
 );
