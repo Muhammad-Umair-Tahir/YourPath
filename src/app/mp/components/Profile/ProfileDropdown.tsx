@@ -1,21 +1,21 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
+import {useState, useRef, useEffect} from "react";
 import Link from "next/link";
-import { User2Icon, LogOut, ChevronDown, ExternalLink } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
-import { generateColor, getInitials, profileDropdownLinks } from "../global/constants";
+import {User2Icon, LogOut, ChevronDown, ExternalLink} from "lucide-react";
+import {motion, AnimatePresence} from "framer-motion";
+import {generateColor, getInitials, profileDropdownLinks} from "../global/constants";
 import stateStore from "@/store/zuStore";
 import Cookies from "js-cookie";
-import { useChatbotStore } from "../../store/chatbotStore";
+import {useChatbotStore} from "../../store/chatbotStore";
 import Image from "next/image";
 
 const ProfileDropdown = () => {
   const [open, setOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const avatarRef = useRef<HTMLDivElement>(null);
-  const { user, userName } = stateStore();
-  const { setFetchChat, setNewChat } = useChatbotStore();
+  const {user, userName} = stateStore();
+  const {setFetchChat, setNewChat} = useChatbotStore();
 
   const handleDropdown = () => setOpen(!open);
 
@@ -97,8 +97,10 @@ const ProfileDropdown = () => {
                 className="size-full rounded-full object-cover"
               />
             ) : (
-              <div className={`size-full rounded-full flex items-center justify-center ${avatarColor}`}>
-                <span className="font-medium text-sm text-white">{getInitials(userName)}</span>
+              <div
+                className={`size-full rounded-full flex items-center justify-center ${avatarColor}`}
+              >
+                <span className="font-medium text-sm ">{getInitials(userName)}</span>
               </div>
             )}
           </div>
@@ -113,10 +115,10 @@ const ProfileDropdown = () => {
         {open && (
           <motion.div
             ref={dropdownRef}
-            initial={{ opacity: 0, y: 10, scale: 0.95 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 10, scale: 0.95 }}
-            transition={{ duration: 0.15, ease: "easeOut" }}
+            initial={{opacity: 0, y: 10, scale: 0.95}}
+            animate={{opacity: 1, y: 0, scale: 1}}
+            exit={{opacity: 0, y: 10, scale: 0.95}}
+            transition={{duration: 0.15, ease: "easeOut"}}
             className="absolute top-full right-0 mt-2 w-64 z-50 origin-top-right"
             role="menu"
             aria-orientation="vertical"
@@ -125,7 +127,9 @@ const ProfileDropdown = () => {
               {/* User Info Header */}
               <div className="px-4 py-3 bg-gray-50">
                 <div className="flex items-center gap-3">
-                  <div className={`size-12 rounded-full flex items-center justify-center ${avatarColor}`}>
+                  <div
+                    className={`size-12 rounded-full flex items-center justify-center ${avatarColor}`}
+                  >
                     {user?.img ? (
                       <Image
                         width={48}

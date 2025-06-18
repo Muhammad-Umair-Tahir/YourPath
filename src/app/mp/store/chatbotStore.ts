@@ -59,7 +59,7 @@ export const useChatbotStore = create<ExtendedChatbotType>()(
         })),
     }),
     {
-      name: "chatbot-store", // Key for localStorage
+      name: "myPath-chatbot-store", // Key for localStorage
     },
   ),
 );
