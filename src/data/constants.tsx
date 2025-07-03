@@ -1,12 +1,4 @@
-import {
-  MessageSquare,
-  BookOpen,
-  Heart,
-  Users,
-  FileText,
-  Briefcase,
-  Calendar,
-} from "lucide-react";
+import {MessageSquare, BookOpen, Heart, Users, FileText, Briefcase, Calendar} from "lucide-react";
 import pla from "../assets/images/AllFeatures/pla.webp";
 import aibr from "../assets/images/AllFeatures/aibr.webp";
 import aih from "../assets/images/AllFeatures/aih.webp";
@@ -352,6 +344,7 @@ export const cards: Card[] = [
 
 export const getUserLocation = async () => {
   const res = await axios.get("https://ipinfo.io/json?token=5755adbf32fc7b");
+
   if (res.status === 200) {
     return res.data;
   }

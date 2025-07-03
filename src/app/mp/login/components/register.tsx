@@ -3,16 +3,26 @@
 // Imports
 // -------------------------------
 import toast from "react-hot-toast";
-import { useRouter } from "next/navigation";
-import { useState } from "react";
-import { Formik, Form, Field, ErrorMessage } from "formik";
-import { Eye, EyeOff, Mail, Lock, User2Icon, LockKeyhole, ChevronLeft, AlertCircle, X } from "lucide-react";
+import {useRouter} from "next/navigation";
+import {useState} from "react";
+import {Formik, Form, Field, ErrorMessage} from "formik";
+import {
+  Eye,
+  EyeOff,
+  Mail,
+  Lock,
+  User2Icon,
+  LockKeyhole,
+  ChevronLeft,
+  AlertCircle,
+  X,
+} from "lucide-react";
 import stateStore from "@/store/zuStore";
-import { UserRegisterHandler } from "../../mpHandler/regloHandler";
+import {UserRegisterHandler} from "../../mpHandler/regloHandler";
 import * as Yup from "yup";
 import Link from "next/link";
 import Image from "next/image";
-import { getUserLocation } from "@/data/constants";
+import {getUserLocation} from "@/data/constants";
 
 // -------------------------------
 // Register code starts here
@@ -92,31 +102,23 @@ const Register = () => {
             setMessage(""); // Clear any existing errors
             try {
               const res = await getUserLocation();
-              values.ipAddress = res.data.ip;
-              values.city = res.data.city;
-              values.country = res.data.country;
+
+              values.ipAddress = res.ip;
+              values.city = res.city;
+              values.country = res.country;
 
               const resp = await UserRegisterHandler(values);
 
-              if (resp.status === 200) {
-                toast.success("Let's Learn!", {
-                  duration: 3000,
-                  position: "top-center",
-                });
+              if (resp.status == 200) {
+                setMessage("Registration successful! Redirecting to OTP page...");
                 route.push("/mp/login/otp");
-              } else if (resp.status === 401) {
-                setMessage(resp?.message);
-                setLoading(false);
-              } else if (resp.status === 403) {
-                toast.error(resp.message ?? "An error occurred", {
-                  duration: 3000,
-                  position: "top-center",
-                });
-                setLoading(false);
-                route.push("/mp/login/otp");
+              } else if (resp.status == 409) {
+                setMessage("Email already exists. Please try another one.");
               }
             } catch (error: any) {
+              console.log(`error: ${JSON.stringify(error)}`);
               setMessage(error.message || "An error occurred");
+            } finally {
               setLoading(false);
             }
           }}
@@ -167,11 +169,7 @@ const Register = () => {
               {/* Gender */}
               <div className="relative">
                 <User2Icon className="absolute left-3 top-2.5 h-5 w-5 text-blue-600" />
-                <Field
-                  as="select"
-                  name="gender"
-                  className="reglo-input-field"
-                >
+                <Field as="select" name="gender" className="reglo-input-field">
                   <option value="" disabled>
                     Select a Gender
                   </option>
