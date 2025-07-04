@@ -7,6 +7,9 @@ import { Monitor, Moon, Sun, Save } from "lucide-react";
 import ThemeButton from "./ThemeButton";
 import stateStore from "@/store/zuStore";
 import SettingInput from "../../components/global/Settings/SettingInput";
+import axios from "axios";
+import Cookies from "js-cookie";
+import { getDirtyFields } from "../../../../../util/helpers";
 
 const SettingsContentArea = () => {
   const [successMessage, setSuccessMessage] = useState("");
@@ -30,12 +33,34 @@ const SettingsContentArea = () => {
   const [isVisible, setIsVisible] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  const fetchUser = async () => {
+    const token = Cookies.get("serviceToken");
+    try {
+      const response = await axios.get(`${process.env.NEXT_PUBLIC_BACKEND_URL}/v1/users/me`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        }
+      });
+      console.log("response", response);
+    } catch (error) {
+      console.log("error", error);
+    }
+  };
+
+  useEffect(() => {
+    fetchUser();
+  }, []);
+
+
+
   // Check for changes in any input
   useEffect(() => {
     const changed =
       bio !== initialValues.bio ||
       degree !== initialValues.degree ||
       institution !== initialValues.institution;
+
+    console.log("user", user);
 
     if (changed && !isVisible) {
       setIsVisible(true);
@@ -46,28 +71,82 @@ const SettingsContentArea = () => {
     setHasChanges(changed);
   }, [bio, degree, institution, initialValues, isVisible]);
 
-  // Save changes handler
-  const handleSaveChanges = () => {
-    // Start the slide-down animation
+  /**
+ * Handles saving profile changes to the server
+ * Only sends fields that have been modified to optimize network requests
+ */
+  const handleSaveChanges = async () => {
+    // Start the slide-down animation and clear any previous errors
     setIsSubmitting(true);
+    setErrorMessage("");
 
-    // Wait for animation before updating states
-    setTimeout(() => {
-      // Here you would typically send the data to your API
-      setSuccessMessage("Profile updated successfully!");
+    try {
+      // Get current form values
+      const currentValues = { bio, degree, institution };
 
-      // Update initial values to match current values
-      setInitialValues({
-        bio,
-        degree,
-        institution
-      });
+      // Use helper function to get only the changed fields
+      const changedFields = getDirtyFields(currentValues, initialValues);
 
-      // Reset states
-      setHasChanges(false);
-      setIsSubmitting(false);
-      setIsVisible(false);
-    }, 500); // Match this to the animation duration
+      // Early exit if no changes detected (safety check)
+      if (Object.keys(changedFields).length === 0) {
+        setIsSubmitting(false);
+        setIsVisible(false);
+        return;
+      }
+
+      // Get authentication token
+      const token = Cookies.get("serviceToken");
+
+      // Make PUT request to update user profile with only changed fields
+      await axios.put(
+        'https://campuscompanionserver.fly.dev/v1/users',
+        changedFields,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+            'Content-Type': 'application/json',
+          }
+        }
+      );
+
+      // Success handling: Update UI states after a brief delay for smooth animation
+      setTimeout(() => {
+        setSuccessMessage("Profile updated successfully!");
+
+        // Update initial values to current values so future comparisons work correctly
+        setInitialValues({
+          bio,
+          degree,
+          institution
+        });
+
+        // Reset all UI states to hide the save button and clear loading state
+        setHasChanges(false);
+        setIsSubmitting(false);
+        setIsVisible(false);
+      }, 300); // Brief delay for smooth user experience
+
+    } catch (error: any) {
+      console.error("Error updating profile:", error);
+
+      // Determine appropriate error message based on HTTP status code
+      let errorMsg = "Failed to update profile. Please try again.";
+
+      if (error.response?.status === 401) {
+        errorMsg = "Session expired. Please log in again.";
+      } else if (error.response?.status === 400) {
+        errorMsg = error.response.data?.message || "Invalid data provided.";
+      } else if (error.response?.status >= 500) {
+        errorMsg = "Server error. Please try again later.";
+      }
+
+      // Show error message and reset loading state (keep save button visible for retry)
+      setTimeout(() => {
+        setErrorMessage(errorMsg);
+        setIsSubmitting(false);
+        // Note: Don't hide the save button on error so user can retry
+      }, 300);
+    }
   };
 
   return (

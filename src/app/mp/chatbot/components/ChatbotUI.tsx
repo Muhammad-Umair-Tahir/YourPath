@@ -3,7 +3,7 @@
 // ------------------------
 "use client";
 import ChatHistoryModal from "../../components/Modal/ChatHistoryModal";
-import {useMainAppStore} from "../../store/mainAppStore";
+import { useMainAppStore } from "../../store/mainAppStore";
 // import {useState} from "react";
 import ChatBotChat from "./ChatBotChat";
 // import ChatBotChat from "./ChatBotChat";
@@ -11,11 +11,11 @@ import ChatBotChat from "./ChatBotChat";
 
 const ChatbotUI = () => {
   // const [newUser, checkNewUser] = useState<boolean>(true);
-  const {showChatHistory, setShowChatHistory} = useMainAppStore();
+  const { showChatHistory, setShowChatHistory } = useMainAppStore();
 
   return (
     <>
-      <div className="grid bg-back-white">
+      <div id='chatbot-ui' className="grid h-screen border border-red-500 bg-back-white">
         <ChatBotChat />
         {/* {!newUser ? <ChatBotChat /> : <NewUserModal checkNewUser={checkNewUser} />} */}
         {/* <ChatBotChat /> */}
