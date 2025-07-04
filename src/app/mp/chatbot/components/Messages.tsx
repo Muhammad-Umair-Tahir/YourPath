@@ -172,7 +172,7 @@ const ChatbotMessages = memo(() => {
                   <div className="grid items-center group gap-2 justify-end">
                     {/* User Message */}
                     <div className="whitespace-pre-wrap py-2 px-4 lg:p-4 rounded-2xl rounded-br-sm bg-[#E6EFFF] border border-text-blue/20 font-poppins">
-                      <HighlightedMessage content={message.content} />
+                      <HighlightedMessage content={message.content} attachments={message.attachments} />
                     </div>
 
                     {/* Copy Button outside the chat bubble */}

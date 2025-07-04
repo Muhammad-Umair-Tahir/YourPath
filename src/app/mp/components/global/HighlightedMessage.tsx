@@ -1,17 +1,21 @@
 "use client";
 
+import { File } from "lucide-react";
+import Image from "next/image";
 import React from "react";
 
 interface HighlightedMessageProps {
     content: string | undefined;
     className?: string;
+    attachments?: Array<{ name: string, type: string, size: number, url: string }>;
 }
 
-const FLAGS = ["@quiz", "@visualize", "quiz", "visualize"];
+const FLAGS = ["@quiz", "@visualize"];
 
 const HighlightedMessage: React.FC<HighlightedMessageProps> = ({
     content = "",
     className = "",
+    attachments = []
 }) => {
     const getHighlightedText = () => {
         // If content is undefined or null, return empty array
@@ -73,12 +77,39 @@ const HighlightedMessage: React.FC<HighlightedMessageProps> = ({
     return (
         <div className={className}>
             {getHighlightedText().map((span, i) => (
-                <span
-                    key={i}
-                    className={span.isFlag ? "text-blue-500 font-medium" : ""}
-                >
-                    {span.text}
-                </span>
+                <div key={i}>
+                    <span
+                        key={i}
+                        className={span.isFlag ? "text-blue-500 font-medium" : ""}
+                    >
+                        {span.text}
+                    </span>
+                    {/* {
+                        attachments && attachments.length > 0 && (
+                            <div className="flex flex-row gap-2 mt-3">
+                                {attachments.map((attachment, index) =>
+                                 attachment.type.startsWith("image/") ? (
+                                    <div key={index}>
+                                        <Image
+                                            key={index}
+                                            src={attachment.url}
+                                            alt={attachment.name}
+                                            width={100}
+                                            height={100}
+                                            className="w-20 h-20 rounded-lg"
+                                        />
+                                    </div>
+                                ) : (
+                                    <div key={index}>
+                                        <div className="w-20 h-20 rounded-lg bg-gray-200">
+                                            <File className="w-8 h-8" />
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        )
+                    } */}
+                </div>
             ))}
         </div>
     );

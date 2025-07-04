@@ -688,11 +688,11 @@ const ChatbotInputField = memo(() => {
           {hasAttachments && (
             <div className="mb-2 flex flex-row gap-2 flex-wrap">
               {attachmentsWithStatus.map((attachment, index) => (
-                <div key={index} className="flex w-fit relative h-full group items-center gap-3 p-1 bg-gray-50 hover:bg-gray-100 rounded-md border transition-all duration-300 ease-in-out animate-in slide-in-from-top-2 fade-in zoom-in-95">
+                <div key={index} className="flex w-fit relative h-full group items-center gap-1 p-1 bg-gray-50 hover:bg-gray-100 rounded-lg border transition-all duration-300 ease-in-out animate-in slide-in-from-top-2 fade-in zoom-in-95">
                   {/* File Preview/Icon */}
                   <div className="flex-shrink-0">
                     {attachment.status === 'uploading' ? (
-                      <div className="w-12 h-12 flex items-center justify-center bg-white rounded-md border">
+                      <div className="w-12 h-12 flex items-center justify-center">
                         <Loader2 className="w-6 h-6 animate-spin text-blue-500" />
                       </div>
                     ) : attachment.file.type.startsWith('image/') ? (
@@ -702,27 +702,29 @@ const ChatbotInputField = memo(() => {
                         className="w-12 h-12 object-cover rounded-md"
                       />
                     ) : (
-                      <div className="w-12 h-12 flex items-center justify-center bg-white rounded-md border">
+                      <div className="w-12 h-12 flex items-center justify-center">
                         {getFileIcon(attachment.file)}
                       </div>
                     )}
                   </div>
 
                   {/* File Info */}
-                  <div className="flex flex-col justify-center text-xs max-w-[80px]">
-                    <div className="font-medium truncate" title={attachment.file.name}>
-                      {attachment.file.name}
-                    </div>
-                    <div className="text-gray-500">
-                      {formatFileSize(attachment.file.size)}
-                    </div>
-                    {attachment.status === 'uploading' && (
-                      <div className="text-blue-500">Uploading...</div>
-                    )}
-                    {attachment.status === 'error' && (
-                      <div className="text-red-500">Upload failed</div>
-                    )}
-                  </div>
+                  {
+                    attachment.status === 'uploading' ? (
+                      <div className="flex flex-col justify-center text-xs text-neutral-700 max-w-[80px]">
+                        <div className="font-normal truncate" title={attachment.file.name}>
+                          {attachment.file.name}
+                        </div>
+                        <div className="text-gray-500">
+                          {formatFileSize(attachment.file.size)}
+                        </div>
+                      </div>
+                    )
+                      :
+                      attachment.status === 'error' && (
+                        <div className="text-red-500">Upload failed</div>
+                      )
+                  }
 
                   {/* Remove Button */}
                   <button
@@ -730,7 +732,7 @@ const ChatbotInputField = memo(() => {
                     className="flex-shrink-0 p-1 text-neutral-900 bg-white rounded-full absolute -right-2 -top-2 opacity-0 group-hover:opacity-100 transform scale-90 group-hover:scale-100 translate-x-1 group-hover:translate-x-0 transition-all duration-200 ease-in-out shadow-sm hover:shadow-md hover:bg-gray-50"
                     aria-label="Remove attachment"
                   >
-                    <X className="w-4 h-4" />
+                    <X className="w-3 h-3" />
                   </button>
                 </div>
               ))}
@@ -762,12 +764,12 @@ const ChatbotInputField = memo(() => {
               <div className="relative">
                 {renderButton(
                   <Paperclip
-                    className={`chatIcon ${hasAttachments ? "text-blue-500" : "text-neutral-400"}`}
+                    className={`chatIcon hover:text-logo-primary ${hasAttachments || attachmentDropdown ? "text-logo-primary" : "text-neutral-400"}`}
                   />,
                   handleAttachmentClick,
                   "Upload a file",
-                  hasAttachments ? "bg-blue-50 hover:bg-blue-100" : "hover:bg-slate-100",
-                  hasAttachments ? `${attachmentsWithStatus.length} file(s) attached` : "Upload a file",
+                  `${hasAttachments || attachmentDropdown ? "bg-blue-50 hover:bg-blue-100" : "hover:bg-logo-primary/10" }`,
+                  undefined
                 )}
                 {/* Attachment Dropdown */}
                 <GenericDropdown
@@ -780,12 +782,12 @@ const ChatbotInputField = memo(() => {
               </div>
               {renderButton(
                 <GlobeIcon
-                  className={`chatIcon ${internet ? "text-white" : "text-neutral-400"}`}
+                  className={`chatIcon hover:text-logo-primary ${internet ? "text-logo-primary" : "text-neutral-400"}`}
                 />,
                 handleSetInternet,
                 "Search the Internet",
+                "hover:bg-logo-primary/10",
                 "Search the internet",
-                internet ? "bg-neutral-700 hover:bg-neutral-700" : "hover:bg-slate-100"
               )}
             </div>
             <div className="right">
