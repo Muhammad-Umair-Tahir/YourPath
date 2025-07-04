@@ -1,6 +1,6 @@
 "use client";
 import { Tooltip } from "@mui/material";
-import { GlobeIcon, Paperclip, Send, X, FileText, File, Loader2 } from "lucide-react";
+import { GlobeIcon, Paperclip, Send, X, FileText, File as FileIcon, Loader2 } from "lucide-react";
 import { memo, useCallback, useEffect, useRef, useState, useMemo } from "react";
 import { useChatbotStore } from "../../store/chatbotStore";
 import { ChatbotMessageType } from "@/types";
@@ -275,6 +275,94 @@ const ChatbotInputField = memo(() => {
     return data.secure_url;
   };
 
+  // Clipboard paste handler for images
+  useEffect(() => {
+    const handlePaste = async (e: ClipboardEvent) => {
+      if (isQuizMode || thinking) return;
+
+      const clipboardItems = e.clipboardData?.items;
+      if (!clipboardItems) return;
+
+      // Check if we can add more files
+      if (!canAddMoreFiles) {
+        alert(`Maximum ${MAX_FILE_COUNT} files allowed`);
+        return;
+      }
+
+      // Look for image items in clipboard
+      const imageItems = Array.from(clipboardItems).filter(
+        item => item.type.startsWith('image/')
+      );
+
+      if (imageItems.length === 0) return;
+
+      // Process only the first image (most common case for pasting)
+      const imageItem = imageItems[0];
+      const imageBlob = imageItem.getAsFile();
+
+      if (!imageBlob) return;
+
+      // Check file size
+      if (imageBlob.size > MAX_INDIVIDUAL_FILE_SIZE) {
+        alert(`Image exceeds 5MB limit`);
+        return;
+      }
+
+      // Generate a filename with timestamp
+      const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
+      const fileExtension = imageItem.type.split('/')[1] || 'png';
+      const pastedFileName = `pasted-image-${timestamp}.${fileExtension}`;
+
+      // Create a File object from the Blob
+      const pastedFile = new window.File([imageBlob], pastedFileName, {
+        type: imageItem.type,
+        lastModified: Date.now(),
+      });
+
+      // Add to attachments with uploading status
+      const newAttachment: AttachmentWithStatus = {
+        file: pastedFile,
+        status: 'uploading',
+        progress: 0
+      };
+
+      setAttachmentsWithStatus(prev => [...prev, newAttachment]);
+
+      try {
+        // Upload to Cloudinary
+        const url = await uploadToCloudinary(pastedFile);
+
+        setAttachmentsWithStatus(current =>
+          current.map(item => {
+            if (item.file === pastedFile) {
+              return { ...item, status: 'complete' as const, url };
+            }
+            return item;
+          })
+        );
+      } catch (error) {
+        console.error(`Error uploading pasted image:`, error);
+
+        setAttachmentsWithStatus(current =>
+          current.map(item => {
+            if (item.file === pastedFile) {
+              return { ...item, status: 'error' as const };
+            }
+            return item;
+          })
+        );
+      }
+    };
+
+    // Add paste event listener to document
+    document.addEventListener('paste', handlePaste);
+
+    // Cleanup on unmount
+    return () => {
+      document.removeEventListener('paste', handlePaste);
+    };
+  }, [isQuizMode, thinking, canAddMoreFiles, setAttachmentsWithStatus]);
+
   // File upload handlers
   const handleAttachment = useCallback(async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
@@ -359,7 +447,7 @@ const ChatbotInputField = memo(() => {
     } else if (fileType.includes('document') || fileName.endsWith('.docx') || fileName.endsWith('.doc')) {
       return <FileText className="w-8 h-8 text-blue-500" />;
     } else {
-      return <File className="w-8 h-8 text-gray-500" />;
+      return <FileIcon className="w-8 h-8 text-gray-500" />;
     }
   };
 
@@ -768,7 +856,7 @@ const ChatbotInputField = memo(() => {
                   />,
                   handleAttachmentClick,
                   "Upload a file",
-                  `${hasAttachments || attachmentDropdown ? "bg-blue-50 hover:bg-blue-100" : "hover:bg-logo-primary/10" }`,
+                  `${hasAttachments || attachmentDropdown ? "bg-blue-50 hover:bg-blue-100" : "hover:bg-logo-primary/10"}`,
                   undefined
                 )}
                 {/* Attachment Dropdown */}

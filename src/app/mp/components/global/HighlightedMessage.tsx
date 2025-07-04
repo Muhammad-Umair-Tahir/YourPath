@@ -1,6 +1,6 @@
 "use client";
 
-import { File } from "lucide-react";
+import { File as FileIcon } from "lucide-react";
 import Image from "next/image";
 import React from "react";
 
@@ -84,31 +84,31 @@ const HighlightedMessage: React.FC<HighlightedMessageProps> = ({
                     >
                         {span.text}
                     </span>
-                    {/* {
+                    {
                         attachments && attachments.length > 0 && (
                             <div className="flex flex-row gap-2 mt-3">
                                 {attachments.map((attachment, index) =>
                                  attachment.type.startsWith("image/") ? (
-                                    <div key={index}>
+                                    <div key={index} className="w-full h-full w-full max-h-56">
                                         <Image
                                             key={index}
                                             src={attachment.url}
                                             alt={attachment.name}
-                                            width={100}
-                                            height={100}
-                                            className="w-20 h-20 rounded-lg"
+                                            width={1000}
+                                            height={1000}
+                                            className="w-full h-full max-h-56 object-cover rounded-lg"
                                         />
                                     </div>
                                 ) : (
                                     <div key={index}>
                                         <div className="w-20 h-20 rounded-lg bg-gray-200">
-                                            <File className="w-8 h-8" />
+                                            <FileIcon className="w-8 h-8" />
                                         </div>
                                     </div>
                                 ))}
                             </div>
                         )
-                    } */}
+                    }
                 </div>
             ))}
         </div>
