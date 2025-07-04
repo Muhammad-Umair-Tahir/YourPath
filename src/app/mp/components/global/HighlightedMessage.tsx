@@ -1,7 +1,5 @@
 "use client";
 
-import { File as FileIcon } from "lucide-react";
-import Image from "next/image";
 import React from "react";
 
 interface HighlightedMessageProps {
@@ -75,43 +73,21 @@ const HighlightedMessage: React.FC<HighlightedMessageProps> = ({
     };
 
     return (
-        <div className={className}>
-            {getHighlightedText().map((span, i) => (
-                <div key={i}>
-                    <span
-                        key={i}
-                        className={span.isFlag ? "text-blue-500 font-medium" : ""}
-                    >
-                        {span.text}
-                    </span>
-                    {
-                        attachments && attachments.length > 0 && (
-                            <div className="flex flex-row gap-2 mt-3">
-                                {attachments.map((attachment, index) =>
-                                 attachment.type.startsWith("image/") ? (
-                                    <div key={index} className="w-full h-full w-full max-h-56">
-                                        <Image
-                                            key={index}
-                                            src={attachment.url}
-                                            alt={attachment.name}
-                                            width={1000}
-                                            height={1000}
-                                            className="w-full h-full max-h-56 object-cover rounded-lg"
-                                        />
-                                    </div>
-                                ) : (
-                                    <div key={index}>
-                                        <div className="w-20 h-20 rounded-lg bg-gray-200">
-                                            <FileIcon className="w-8 h-8" />
-                                        </div>
-                                    </div>
-                                ))}
-                            </div>
-                        )
-                    }
-                </div>
-            ))}
-        </div>
+        <>
+
+            <div className={className}>
+                {getHighlightedText().map((span, i) => (
+                    <div key={i}>
+                        <span
+                            key={i}
+                            className={span.isFlag ? "text-blue-500 font-medium" : ""}
+                        >
+                            {span.text}
+                        </span>
+                    </div>
+                ))}
+            </div>
+        </>
     );
 };
 

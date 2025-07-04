@@ -363,6 +363,81 @@ const ChatbotInputField = memo(() => {
     };
   }, [isQuizMode, thinking, canAddMoreFiles, setAttachmentsWithStatus]);
 
+  // Handle drag and drop files from ChatBotChat
+  useEffect(() => {
+    const handleDragDropFiles = async (e: Event) => {
+      if (isQuizMode || thinking) return;
+
+      const customEvent = e as CustomEvent<{ files: File[] }>;
+      const files = customEvent.detail.files;
+
+      if (!files || files.length === 0) return;
+
+      // Validate total file count
+      if (attachmentsWithStatus.length + files.length > MAX_FILE_COUNT) {
+        alert(`Maximum ${MAX_FILE_COUNT} files allowed. You can add ${MAX_FILE_COUNT - attachmentsWithStatus.length} more file(s).`);
+        return;
+      }
+
+      // Add files with uploading status
+      const newAttachments = files.map(file => ({
+        file,
+        status: 'uploading' as const,
+        progress: 0
+      }));
+
+      setAttachmentsWithStatus(prev => [...prev, ...newAttachments]);
+
+      // Upload each file to Cloudinary
+      files.forEach(async (file) => {
+        try {
+          // Additional size validation
+          if (file.size > MAX_INDIVIDUAL_FILE_SIZE) {
+            setAttachmentsWithStatus(current =>
+              current.map(item => {
+                if (item.file === file) {
+                  return { ...item, status: 'error' as const };
+                }
+                return item;
+              })
+            );
+            alert(`File "${file.name}" exceeds 5MB limit`);
+            return;
+          }
+
+          const url = await uploadToCloudinary(file);
+
+          setAttachmentsWithStatus(current =>
+            current.map(item => {
+              if (item.file === file) {
+                return { ...item, status: 'complete' as const, url };
+              }
+              return item;
+            })
+          );
+        } catch (error) {
+          console.error(`Error uploading dragged file ${file.name}:`, error);
+
+          setAttachmentsWithStatus(current =>
+            current.map(item => {
+              if (item.file === file) {
+                return { ...item, status: 'error' as const };
+              }
+              return item;
+            })
+          );
+        }
+      });
+    };
+
+    // Listen for drag and drop files event
+    window.addEventListener('dragDropFiles', handleDragDropFiles);
+
+    return () => {
+      window.removeEventListener('dragDropFiles', handleDragDropFiles);
+    };
+  }, [isQuizMode, thinking, attachmentsWithStatus.length, setAttachmentsWithStatus]);
+
   // File upload handlers
   const handleAttachment = useCallback(async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;

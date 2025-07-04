@@ -16,6 +16,7 @@ import { socket } from "@/lib/socketClient";
 import toast from "react-hot-toast";
 import Loader from "../../components/Loaders/Loader";
 import WordMeaningPopover from "./Popover";
+import { Upload } from "lucide-react";
 // Chatbot chat code starts here
 // ------------------------
 const ChatBotChat = () => {
@@ -25,6 +26,102 @@ const ChatBotChat = () => {
   const [title, setTitle] = useState<string>("");
   const [refresh, setRefresh] = useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(false);
+
+  // Drag and drop state
+  const [isDragging, setIsDragging] = useState(false);
+  const [dragCounter, setDragCounter] = useState(0);
+
+  // File validation constants
+  const ALLOWED_FILE_TYPES = ['.jpg', '.jpeg', '.png', '.pdf', '.docx'];
+  const ALLOWED_MIME_TYPES = [
+    'image/jpeg',
+    'image/png',
+    'application/pdf',
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+  ];
+
+  // File validation function
+  const validateDroppedFiles = (files: FileList): File[] => {
+    const validFiles: File[] = [];
+    const invalidFiles: string[] = [];
+
+    Array.from(files).forEach(file => {
+      const fileExtension = '.' + file.name.split('.').pop()?.toLowerCase();
+      const isValidType = ALLOWED_FILE_TYPES.includes(fileExtension) && ALLOWED_MIME_TYPES.includes(file.type);
+
+      if (isValidType) {
+        validFiles.push(file);
+      } else {
+        invalidFiles.push(file.name);
+      }
+    });
+
+    if (invalidFiles.length > 0) {
+      toast.error(`Unsupported file type(s): ${invalidFiles.join(', ')}. Only JPG, PNG, PDF, and DOCX files are allowed.`);
+    }
+
+    return validFiles;
+  };
+
+  // Drag and drop event handlers
+  const handleDragEnter = useCallback((e: DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+
+    if (mode === "quiz") return; // Don't allow drag in quiz mode
+
+    setDragCounter(prev => prev + 1);
+
+    if (e.dataTransfer?.items && e.dataTransfer.items.length > 0) {
+      setIsDragging(true);
+    }
+  }, [mode]);
+
+  const handleDragLeave = useCallback((e: DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+
+    setDragCounter(prev => prev - 1);
+
+    if (dragCounter <= 1) {
+      setIsDragging(false);
+    }
+  }, [dragCounter]);
+
+  const handleDragOver = useCallback((e: DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+  }, []);
+
+  const handleDrop = useCallback((e: DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+
+    setIsDragging(false);
+    setDragCounter(0);
+
+    if (mode === "quiz") {
+      toast.error("File uploads are not allowed in quiz mode");
+      return;
+    }
+
+    const files = e.dataTransfer?.files;
+    if (files && files.length > 0) {
+      const validFiles = validateDroppedFiles(files);
+
+      if (validFiles.length > 0) {
+        // Trigger file upload by dispatching a custom event
+        // The ChatbotInput component will listen for this event
+        const fileEvent = new CustomEvent('dragDropFiles', {
+          detail: { files: validFiles }
+        });
+        window.dispatchEvent(fileEvent);
+
+        toast.success(`${validFiles.length} file(s) ready to upload`);
+      }
+    }
+  }, [mode, validateDroppedFiles]);
+
   // ------------------------
   // Fetching chat  here
   // ------------------------
@@ -120,8 +217,75 @@ const ChatBotChat = () => {
     };
   }, [mode]);
 
+  // Handle escape key and click outside to close drag overlay
+  const closeDragOverlay = useCallback(() => {
+    setIsDragging(false);
+    setDragCounter(0);
+  }, []);
+
+  const handleKeyDown = useCallback((e: KeyboardEvent) => {
+    if (e.key === 'Escape' && isDragging) {
+      closeDragOverlay();
+    }
+  }, [isDragging, closeDragOverlay]);
+
+  const handleWindowBlur = useCallback(() => {
+    if (isDragging) {
+      closeDragOverlay();
+    }
+  }, [isDragging, closeDragOverlay]);
+
+  // Set up drag and drop event listeners
+  useEffect(() => {
+    const handleDragEnterTyped = (e: DragEvent) => handleDragEnter(e);
+    const handleDragLeaveTyped = (e: DragEvent) => handleDragLeave(e);
+    const handleDragOverTyped = (e: DragEvent) => handleDragOver(e);
+    const handleDropTyped = (e: DragEvent) => handleDrop(e);
+
+    document.addEventListener('dragenter', handleDragEnterTyped);
+    document.addEventListener('dragleave', handleDragLeaveTyped);
+    document.addEventListener('dragover', handleDragOverTyped);
+    document.addEventListener('drop', handleDropTyped);
+
+    // Add escape key listener
+    document.addEventListener('keydown', handleKeyDown);
+
+    // Add window blur listener to handle cases where user drags outside window
+    window.addEventListener('blur', handleWindowBlur);
+
+    return () => {
+      document.removeEventListener('dragenter', handleDragEnterTyped);
+      document.removeEventListener('dragleave', handleDragLeaveTyped);
+      document.removeEventListener('dragover', handleDragOverTyped);
+      document.removeEventListener('drop', handleDropTyped);
+      document.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('blur', handleWindowBlur);
+    };
+  }, [handleDragEnter, handleDragLeave, handleDragOver, handleDrop, handleKeyDown, handleWindowBlur]);
+
   return (
     <div className="mx-4 md:mx-20 lg:mx-28 md:w-[35rem] lg:w-[47rem] xl:w-[47rem] max-w-3xl xl:mx-auto pt-10">
+      {/* Drag and Drop Overlay */}
+      {isDragging && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm cursor-pointer"
+          onClick={closeDragOverlay}
+        >
+          <div
+            className="border-2 border-dashed border-logo-primary bg-white/50 rounded-2xl p-12 m-8 flex flex-col items-center justify-center text-center max-w-md mx-auto shadow-2xl"
+            onClick={(e) => e.stopPropagation()} // Prevent closing when clicking on the drop zone itself
+          >
+            <Upload className="w-16 h-16 text-logo-primary mb-4" />
+            <h3 className="text-xl font-semibold text-gray-800 mb-2">
+              Drop your files here
+            </h3>
+            <p className="text-neutral-500 text-sm">
+              Supports JPG, PNG, PDF, and DOCX files
+            </p>
+          </div>
+        </div>
+      )}
+
       {loading ? (
         <div className="flex items-center justify-center h-[90vh]">
           <Loader size={48} />
