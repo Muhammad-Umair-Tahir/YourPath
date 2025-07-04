@@ -165,7 +165,7 @@ const ChatbotMessages = memo(() => {
               <div
                 className={`inline-block rounded-xl break-words overflow-x-scroll scroll-container p-1 ${message.role !== "PathAI"
                   ? "text-light-light-black max-w-2xl lg:max-w-xl"
-                  : "text-light-light-black max-w-xs sm:max-w-xl lg:max-w-3xl"
+                  : "text-light-light-black sm:max-w-xl lg:max-w-3xl"
                   }`}
               >
                 {message.role !== "PathAI" ? (

@@ -4,7 +4,7 @@ import type React from "react";
 import { useState, useEffect, useRef, useMemo, useCallback } from "react";
 import { Prism as SyntaxHighlighter } from "react-syntax-highlighter";
 import { dracula } from "react-syntax-highlighter/dist/esm/styles/prism";
-import { Check, Copy, Code, Terminal, FileCode, Download } from "lucide-react";
+import { Check, Copy, Code, Terminal, FileCode, Download, AlertOctagon } from "lucide-react";
 // import {useMainAppStore} from "../store/mainAppStore";
 
 interface CodeBlockProps {
@@ -62,6 +62,29 @@ const languageMap: Record<string, { label: string; icon: React.ReactNode }> = {
   },
 };
 
+// Helper function to extract a more user-friendly error message
+const extractMermaidErrorMessage = (error: any): string => {
+  if (!error) return "Unknown error occurred";
+
+  // Check if there's a specific syntax error message
+  if (typeof error === 'object' && error.str) {
+    // This is likely a Mermaid syntax error with detailed info
+    return `Syntax error: ${error.str}`;
+  }
+
+  // Extract message from Error object or string
+  const message = error.message || error.toString();
+
+  // Check for common patterns in Mermaid error messages
+  if (message.includes('Parse error')) {
+    const lines = message.split('\n');
+    // Return just the first line that explains the parse error
+    return lines.find((line: string) => line.includes('Parse error')) || "Diagram syntax error";
+  }
+
+  return message.substring(0, 100); // Limit length
+};
+
 const CodeBlock: React.FC<CodeBlockProps> = ({
   language,
   value,
@@ -100,7 +123,7 @@ const CodeBlock: React.FC<CodeBlockProps> = ({
   // Memoized render function to prevent unnecessary re-renders
   const renderMermaid = useCallback(async () => {
     if (!isMermaid || !mermaidContainerRef.current) return;
-    
+
     // Check if we've already rendered this exact content
     if (hasRenderedRef.current === value || isRenderingRef.current) {
       return;
@@ -119,6 +142,12 @@ const CodeBlock: React.FC<CodeBlockProps> = ({
         startOnLoad: false,
         theme: 'neutral',
         securityLevel: 'loose',
+        logLevel: 1, // Reduce log noise
+        suppressErrorRendering: true,
+        themeCSS: `
+          .error-text { display: none; }
+          .mermaidError { display: none; }
+        `,
       });
 
       // Generate unique ID using the hash
@@ -126,28 +155,29 @@ const CodeBlock: React.FC<CodeBlockProps> = ({
 
       // Render the diagram
       const { svg } = await mermaid.render(id, value);
-      
+
       // Update the DOM immediately and mark as rendered
       if (mermaidContainerRef.current) {
         mermaidContainerRef.current.innerHTML = svg;
-        
+
         // Optional styling
         const svgElement = mermaidContainerRef.current.querySelector('svg');
         if (svgElement) {
-          svgElement.style.maxWidth = '60%';
+          svgElement.style.maxWidth = '100%';
           svgElement.style.height = 'auto';
           svgElement.style.borderRadius = '8px';
         }
-        
+
         hasRenderedRef.current = value;
         setRenderedSvg(svg);
       }
-      
+
       setIsLoading(false);
 
     } catch (error) {
       console.error('Failed to render Mermaid diagram:', error);
-      setMermaidError('Failed to render diagram. Please check your syntax.');
+      const friendlyError = extractMermaidErrorMessage(error);
+      setMermaidError(friendlyError);
       setIsLoading(false);
     } finally {
       isRenderingRef.current = false;
@@ -163,9 +193,14 @@ const CodeBlock: React.FC<CodeBlockProps> = ({
         setRenderedSvg(null);
         setMermaidError(null);
         setIsLoading(false);
-        
+
         // Render the new content
-        renderMermaid();
+        renderMermaid().catch(error => {
+          // Additional safety catch for rendering errors
+          console.error("Error in mermaid rendering effect:", error);
+          setMermaidError("Failed to render diagram");
+          setIsLoading(false);
+        });
       }
     }
   }, [isMermaid, value, renderMermaid]);
@@ -176,43 +211,88 @@ const CodeBlock: React.FC<CodeBlockProps> = ({
     icon: <Code className="h-3.5 w-3.5" />,
   };
 
-  // If it's a Mermaid diagram, render it directly without code block styling
+  // If it's a Mermaid diagram with error, show code instead
+  if (isMermaid && mermaidError) {
+    return (
+      <div className="group relative my-6 rounded-xl w-full border border-red-300 shadow-md overflow-hidden">
+        <div className="flex items-center justify-between px-4 py-2 bg-red-50">
+          <div className="flex items-center space-x-2 text-sm text-red-700">
+            <AlertOctagon className="h-4 w-4" />
+            <span className="font-medium">Mermaid Diagram Error</span>
+          </div>
+          <div className="flex space-x-2">
+            <button
+              onClick={handleCopy}
+              className="flex items-center space-x-1.5 px-3 py-2 rounded-md text-xs font-medium text-red-700 border border-red-300 hover:bg-red-100"
+              aria-label="Copy code"
+            >
+              <Copy className="h-3.5 w-3.5" />
+              <span>Copy</span>
+            </button>
+          </div>
+        </div>
+
+        {/* Show error message */}
+        <div className="px-4 py-2 bg-red-50 border-t border-red-200 text-red-700 text-sm">
+          <p className="font-medium break-words">{mermaidError}</p>
+          <p className="text-xs mt-1 text-red-600">Please check your diagram syntax</p>
+        </div>
+
+        {/* Show code as fallback */}
+        <div className="w-full overflow-x-auto bg-white">
+          <SyntaxHighlighter
+            language="markdown"
+            style={dracula}
+            showLineNumbers={true}
+            wrapLines={true}
+            customStyle={{
+              margin: 0,
+              borderRadius: 0,
+              padding: "1rem",
+              fontSize: "0.9rem",
+              backgroundColor: "#fff",
+              color: "#374151"
+            }}
+            codeTagProps={{
+              className: "font-mono",
+              style: { whiteSpace: "pre-wrap", wordBreak: "break-word" }
+            }}
+          >
+            {value}
+          </SyntaxHighlighter>
+        </div>
+      </div>
+    );
+  }
+
+  // If it's a valid Mermaid diagram, render it
   if (isMermaid) {
     return (
-      <div className="my-4 w-full">
-        {mermaidError ? (
-          <div className="p-3 bg-red-50 text-red-700 rounded-md text-sm border border-red-200">
-            {mermaidError}
-            <pre className="mt-2 p-2 bg-gray-50 rounded text-xs overflow-auto">
-              {value}
-            </pre>
+      <div className="my-4 w-full overflow-x-auto">
+        <div className="flex flex-col">
+          <div
+            ref={mermaidContainerRef}
+            className="flex justify-center items-center min-h-[50px] w-full mermaid-container"
+            style={{ contain: 'layout style paint' }}
+          >
+            {isLoading && !hasRenderedRef.current && (
+              <div className="animate-pulse text-gray-500 text-sm">Loading diagram...</div>
+            )}
           </div>
-        ) : (
-          <div className="flex flex-col">
-            <div
-              ref={mermaidContainerRef}
-              className="flex justify-center items-center min-h-[50px] w-full mermaid-container"
-              style={{ contain: 'layout style paint' }}
-            >
-              {isLoading && !hasRenderedRef.current && (
-                <div className="animate-pulse text-gray-500 text-sm">Loading diagram...</div>
-              )}
-            </div>
-          </div>
-        )}
+        </div>
       </div>
     );
   }
 
   // For non-Mermaid code blocks, use the original styling
   return (
-    <div className="group relative my-6 rounded-xl w-full max-w-xs sm:max-w-[550px] lg:max-w-3xl xl:max-w-[750px] border border-dark-button-blue shadow-md transition-all duration-300 hover:shadow-lg">
+    <div className="group relative my-6 rounded-xl w-full border border-dark-button-blue shadow-md transition-all duration-300 hover:shadow-lg overflow-hidden">
       {/* Header with filename and language */}
       <div className="flex items-center justify-between px-4 py-2 bg-dark-text-hover">
         {fileName ? (
           <div className="flex items-center space-x-2 text-sm text-white/80">
             <FileCode className="h-4 w-4" />
-            <span className="font-medium">{fileName}</span>
+            <span className="font-medium truncate max-w-[180px]">{fileName}</span>
           </div>
         ) : (
           <div className="flex items-center space-x-2 text-sm text-white/80">
@@ -247,7 +327,7 @@ const CodeBlock: React.FC<CodeBlockProps> = ({
       </div>
 
       {/* Code content */}
-      <div className="relative max-w-full overflow-x-auto [&>pre]:!max-w-[calc(100vw-1rem)] lg:[&>pre]:!max-w-[calc(100vw-20rem)]">
+      <div className="w-full overflow-x-auto">
         <SyntaxHighlighter
           language={language}
           style={dracula}
@@ -265,10 +345,11 @@ const CodeBlock: React.FC<CodeBlockProps> = ({
             borderRadius: 0,
             padding: "1rem",
             fontSize: "0.9rem",
-            maxWidth: "100%", // Add this
+            width: "100%"
           }}
           codeTagProps={{
             className: "font-mono",
+            style: { whiteSpace: "pre" }
           }}
         >
           {value}
