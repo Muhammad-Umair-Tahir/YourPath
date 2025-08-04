@@ -5,13 +5,15 @@ import React from "react";
 interface HighlightedMessageProps {
     content: string | undefined;
     className?: string;
+    attachments?: Array<{ name: string, type: string, size: number, url: string }>;
 }
 
-const FLAGS = ["@quiz", "@visualize", "quiz", "visualize"];
+const FLAGS = ["@quiz", "@visualize"];
 
 const HighlightedMessage: React.FC<HighlightedMessageProps> = ({
     content = "",
     className = "",
+    attachments = []
 }) => {
     const getHighlightedText = () => {
         // If content is undefined or null, return empty array
@@ -71,16 +73,21 @@ const HighlightedMessage: React.FC<HighlightedMessageProps> = ({
     };
 
     return (
-        <div className={className}>
-            {getHighlightedText().map((span, i) => (
-                <span
-                    key={i}
-                    className={span.isFlag ? "text-blue-500 font-medium" : ""}
-                >
-                    {span.text}
-                </span>
-            ))}
-        </div>
+        <>
+
+            <div className={className}>
+                {getHighlightedText().map((span, i) => (
+                    <div key={i}>
+                        <span
+                            key={i}
+                            className={span.isFlag ? "text-blue-500 font-medium" : ""}
+                        >
+                            {span.text}
+                        </span>
+                    </div>
+                ))}
+            </div>
+        </>
     );
 };
 

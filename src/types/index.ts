@@ -153,6 +153,7 @@ type ChatbotMessageType = {
   alertType?: "success" | "error" | "warning" | "info" | "quiz-complete" | "quiz-cancel";
   title?: string;
   score?: string;
+  attachments?: Array<{ name: string, type: string, size: number, url: string }>;
 };
 
 type StateQuizType = {
