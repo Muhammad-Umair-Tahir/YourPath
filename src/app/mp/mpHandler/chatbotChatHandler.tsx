@@ -63,17 +63,17 @@ export const fetchChatHistory = async (sessionID: string | undefined) => {
   return [responseData.message.metadata.title, normalizedMessages];
 };
 
-export const createChatbotChat = async () => {
-  const response = await fetch("/api/createChatbotChat", {
-    method: "GET",
-    headers: {
-      "Content-Type": "application/json",
-    },
-  });
-  const responseMessage = await response.json();
+// export const createChatbotChat = async () => {
+//   const response = await fetch("/api/createChatbotChat", {
+//     method: "GET",
+//     headers: {
+//       "Content-Type": "application/json",
+//     },
+//   });
+//   const responseMessage = await response.json();
 
-  return responseMessage;
-};
+//   return responseMessage;
+// };
 
 // -----------------------
 // Sending message to chatbot

@@ -3,10 +3,10 @@
 // ------------------------
 // Imports
 // ------------------------
-import { useState } from "react";
+import {useState} from "react";
 import stateStore from "@/store/zuStore";
 import Cookies from "js-cookie";
-import { useChatbotStore } from "../../store/chatbotStore";
+import {useChatbotStore} from "../../store/chatbotStore";
 
 // Component imports
 import ProfileHeader from "../../components/global/Profile/ProfileHeader";
@@ -20,14 +20,12 @@ const ProfileSettings = () => {
   const [successMessage, setSuccessMessage] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
 
-  const { user, userName } = stateStore();
-  const { setFetchChat, setNewChat } = useChatbotStore();
+  const {user, userName} = stateStore();
 
   // Event Handlers
   const handleLogout = () => {
     Cookies.remove("serviceToken");
-    setFetchChat(false);
-    setNewChat(true);
+    localStorage.clear();
     location.reload();
   };
 

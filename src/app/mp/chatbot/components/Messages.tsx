@@ -1,17 +1,20 @@
 "use client";
 import Image from "next/image";
-import { useState, useRef, useEffect, memo, useCallback } from "react";
-import { Role } from "@/types";
+import {useState, useRef, useEffect, memo, useCallback} from "react";
 import CustomMarkdown from "../../components/global/ReactMarkdown";
-import { CopyButton, ThumbsDown, ThumbsUp } from "../../components/CopyButton";
-import { ChevronDown, FileIcon, Loader2, X, ExternalLink } from "lucide-react";
-import { socket } from "@/lib/socketClient";
-import { useChatbotStore } from "../../store/chatbotStore";
+import {CopyButton, ThumbsDown, ThumbsUp} from "../../components/CopyButton";
+import {ChevronDown, FileIcon, X, ExternalLink} from "lucide-react";
+import {socket} from "@/lib/socketClient";
+import {useChatbotStore} from "../../store/chatbotStore";
 import Cookies from "js-cookie";
 import HighlightedMessage from "../../components/global/HighlightedMessage";
 import ChatAlert from "../../components/global/ChatAlert";
+import quizStore from "../../store/quizStore";
+import QuizModal from "../../components/Quiz/quiz";
+import InlineQuiz from "../../components/Quiz/InlineQuiz";
 
 const ChatbotMessages = memo(() => {
+  const {showQuiz, setQuiz, setShowQuiz, setQuizId} = quizStore();
   const token = Cookies.get("serviceToken");
   const messages = useChatbotStore(useCallback((state) => state.messages, []));
   const sessionID = useChatbotStore(useCallback((state) => state.sessionID, []));
@@ -21,8 +24,9 @@ const ChatbotMessages = memo(() => {
   const [thinkingMessage, setThinkingMessage] = useState<string | null>(null);
   const [thinkingMode, setThinkingMode] = useState<boolean>(false);
   const [isDropdown, setIsDropdown] = useState<boolean>(true);
+  const [showThinking, setShowThinking] = useState(true);
+  const [currentMessage, setCurrentMessage] = useState("AI is thinking...");
 
-  // Attachment preview modal state
   const [selectedAttachment, setSelectedAttachment] = useState<{
     url: string;
     name: string;
@@ -34,22 +38,24 @@ const ChatbotMessages = memo(() => {
   const scrollContainerRef = useRef<HTMLDivElement>(null);
 
   const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+    messagesEndRef.current?.scrollIntoView({behavior: "smooth"});
   };
 
   const handleScroll = () => {
     if (scrollContainerRef.current) {
-      const { scrollTop, scrollHeight, clientHeight } = scrollContainerRef.current;
+      const {scrollTop, scrollHeight, clientHeight} = scrollContainerRef.current;
       const isNearBottom = scrollHeight - scrollTop - clientHeight < 200;
       setIsButtonVisible(!isNearBottom);
     }
   };
 
-  // Attachment preview handlers
-  const openAttachmentPreview = useCallback((attachment: { url: string; name: string; type: string }) => {
-    setSelectedAttachment(attachment);
-    setIsPreviewOpen(true);
-  }, []);
+  const openAttachmentPreview = useCallback(
+    (attachment: {url: string; name: string; type: string}) => {
+      setSelectedAttachment(attachment);
+      setIsPreviewOpen(true);
+    },
+    [],
+  );
 
   const closeAttachmentPreview = useCallback(() => {
     setIsPreviewOpen(false);
@@ -58,10 +64,10 @@ const ChatbotMessages = memo(() => {
 
   const downloadAttachment = useCallback(() => {
     if (selectedAttachment) {
-      const link = document.createElement('a');
+      const link = document.createElement("a");
       link.href = selectedAttachment.url;
       link.download = selectedAttachment.name;
-      link.target = '_blank';
+      link.target = "_blank";
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
@@ -73,116 +79,95 @@ const ChatbotMessages = memo(() => {
     if (scrollContainer) {
       scrollContainer.addEventListener("scroll", handleScroll);
       handleScroll();
-      return () => {
-        scrollContainer.removeEventListener("scroll", handleScroll);
-      };
+      return () => scrollContainer.removeEventListener("scroll", handleScroll);
     }
   }, []);
 
   useEffect(() => scrollToBottom(), [messages]);
 
-  // Handle escape key to close preview modal
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && isPreviewOpen) {
+      if (e.key === "Escape" && isPreviewOpen) {
         closeAttachmentPreview();
       }
     };
 
     if (isPreviewOpen) {
-      document.addEventListener('keydown', handleKeyDown);
-      document.body.style.overflow = 'hidden'; // Prevent background scrolling
+      document.addEventListener("keydown", handleKeyDown);
+      document.body.style.overflow = "hidden";
     }
 
     return () => {
-      document.removeEventListener('keydown', handleKeyDown);
-      document.body.style.overflow = 'auto';
+      document.removeEventListener("keydown", handleKeyDown);
+      document.body.style.overflow = "auto";
     };
   }, [isPreviewOpen, closeAttachmentPreview]);
 
-  useEffect(() => {
-    if (!socket.connected) socket.connect();
-
-    const handleResponseChunk = (data: { type: string; role: Role; chunk: string }) => {
+  const handleResponseChunk = useCallback(
+    (data: any) => {
+      console.log(`object`, data);
       setMessages((prev: any[]) => {
-        if (data.type === "thinking_start") {
-          return [
-            ...prev,
-            {
-              type: "thinking",
-              content: data.chunk || "Thinking...",
-              role: "PathAI",
-              conversation_id: sessionID,
-              category: "chat",
-            },
-          ];
-        }
+        const filteredPrev = prev.filter((msg: any) => msg.type !== "thinking");
+        const lastMessage = filteredPrev[filteredPrev.length - 1];
 
-        // When actual content starts coming, remove all thinking messages
-        if (data.type === "content_start" || data.type === "content") {
-          const filteredPrev = prev.filter((msg: any) => msg.type !== "thinking");
-
-          const lastMessage = filteredPrev[filteredPrev.length - 1];
-          const newMessage = {
-            type: data.type,
-            content: data.chunk,
-            role: data.role,
-            conversation_id: sessionID,
-            category: "chat",
-          };
-
-          if (lastMessage?.role === "PathAI") {
+        if (lastMessage?.role === "PathAI") {
+          if (!lastMessage.content.includes(data.chunk)) {
             return filteredPrev.map((msg: any, index: any) =>
               index === filteredPrev.length - 1
-                ? { ...msg, content: msg.content + newMessage.content }
+                ? {...msg, content: msg.content + (data.chunk || "")}
                 : msg,
             );
           }
-
-          return [...filteredPrev, newMessage];
+          return filteredPrev;
         }
 
-        // For thinking content updates
-        if (data.type === "thinking_content") {
-          return prev.map((msg: any, i: number) =>
-            msg.type === "thinking" && i === prev.length - 1 ? { ...msg, content: data.chunk } : msg,
-          );
-        }
-
-        // Default case - filter out thinking messages and add new content
-        const filteredPrev = prev.filter((msg: any) => msg.type !== "thinking");
         return [
           ...filteredPrev,
           {
-            type: data.type,
-            content: data.chunk,
-            role: data.role,
+            content: data.chunk || "",
+            role: "PathAI",
             conversation_id: sessionID,
             category: "chat",
           },
         ];
       });
+    },
+    [sessionID],
+  );
+
+  useEffect(() => {
+    const handleReconnect = () => {
+      socket.emit("join_room", {user_id: token, chat_id: sessionID});
     };
-    socket.emit("join_room", {
-      user_id: token,
-      chat_id: sessionID,
-    });
 
-    socket.on("reconnect", () => {
-      socket.emit("join_room", { user_id: token, chat_id: sessionID });
-    });
-
-    socket.on("response_chunk", handleResponseChunk);
+    socket.on("reconnect", handleReconnect);
+    socket.on("pathai_chunk", handleResponseChunk);
 
     return () => {
-      socket.off("response_chunk", handleResponseChunk);
+      socket.off("reconnect", handleReconnect);
+      socket.off("pathai_chunk", handleResponseChunk);
     };
-  }, [sessionID]);
+  }, [sessionID, token, handleResponseChunk]);
 
-  // Hide messages during quiz mode - moved to end after all hooks
-  if (mode === "quiz") {
-    return null;
-  }
+  if (mode === "quiz") return null;
+
+  const sampleMessages = [
+    "AI is thinking...",
+    "Processing your request...",
+    "Analyzing data...",
+    "Generating response...",
+    "Almost ready...",
+  ];
+
+  useEffect(() => {
+    if (!showThinking) return;
+    const interval = setInterval(() => {
+      setCurrentMessage(sampleMessages[Math.floor(Math.random() * sampleMessages.length)]);
+    }, 2000);
+    return () => clearInterval(interval);
+  }, [showThinking]);
+
+  const sampleMessage = {content: currentMessage};
 
   return (
     <>
@@ -191,10 +176,8 @@ const ChatbotMessages = memo(() => {
         ref={scrollContainerRef}
       >
         {messages.map((message: any, index: number) => {
-          // Skip rendering if message has no content
-          if (!message || typeof message.content === 'undefined') return null;
+          if (!message || typeof message.content === "undefined") return null;
 
-          // Render chat alerts (system notifications)
           if (message.type === "alert") {
             return (
               <div key={index}>
@@ -214,107 +197,143 @@ const ChatbotMessages = memo(() => {
               className={`flex ${message.role !== "PathAI" ? "justify-end" : "justify-start"}`}
             >
               <div
-                className={`inline-block rounded-xl break-words overflow-x-scroll scroll-container p-1 ${message.role !== "PathAI"
-                  ? "text-light-light-black max-w-2xl lg:max-w-xl"
-                  : "text-light-light-black sm:max-w-xl lg:max-w-3xl"
-                  }`}
+                className={`inline-block rounded-xl break-words overflow-x-scroll scroll-container p-1 ${
+                  message.role !== "PathAI"
+                    ? "text-light-light-black max-w-2xl lg:max-w-xl"
+                    : "text-light-light-black sm:max-w-xl lg:max-w-3xl"
+                }`}
               >
                 {message.role !== "PathAI" ? (
                   <>
-                    {/* Attachments */}
                     <div className="flex flex-row justify-end gap-2 max-w-lg mb-2">
-                      {
-                        message.attachments && message.attachments.length > 0 && (
-                          <div className="flex flex-row gap-2 mt-3">
-                            {message.attachments.map((attachment: any, index: any) =>
-                              attachment.type.startsWith("image/") ? (
-                                <div
-                                  key={index}
-                                  className="w-full h-full w-full max-h-56 cursor-pointer hover:opacity-90 transition-opacity"
-                                  onClick={() => openAttachmentPreview(attachment)}
-                                >
-                                  <Image
-                                    key={index}
-                                    src={attachment.url}
-                                    alt={attachment.name}
-                                    width={1000}
-                                    height={1000}
-                                    className="w-full h-full max-h-56 object-cover rounded-lg"
-                                  />
-                                </div>
-                              ) : (
-                                <div
-                                  key={index}
-                                  className="w-full h-20 p-3 flex flex-col gap-2 items-center justify-center rounded-lg bg-logo-primary/10 border border-logo-primary/20 cursor-pointer hover:bg-logo-primary/20 transition-colors"
-                                  onClick={() => openAttachmentPreview(attachment)}
-                                >
-                                  <FileIcon className="w-8 h-8 text-logo-primary/50" />
-                                  <p className="text-xs text-logo-primary/80">{attachment.name}</p>
-                                </div>
-                              ))}
-                          </div>
-                        )
-                      }
+                      {message.attachments && message.attachments.length > 0 && (
+                        <div className="flex flex-row gap-2 mt-3">
+                          {message.attachments.map((attachment: any, i: number) =>
+                            attachment.type.startsWith("image/") ? (
+                              <div
+                                key={i}
+                                className="w-full h-full max-h-56 cursor-pointer hover:opacity-90 transition-opacity"
+                                onClick={() => openAttachmentPreview(attachment)}
+                              >
+                                <Image
+                                  src={attachment.url}
+                                  alt={attachment.name}
+                                  width={1000}
+                                  height={1000}
+                                  className="w-full h-full max-h-56 object-cover rounded-lg"
+                                />
+                              </div>
+                            ) : (
+                              <div
+                                key={i}
+                                className="w-full h-20 p-3 flex flex-col gap-2 items-center justify-center rounded-lg bg-logo-primary/10 border border-logo-primary/20 cursor-pointer hover:bg-logo-primary/20 transition-colors"
+                                onClick={() => openAttachmentPreview(attachment)}
+                              >
+                                <FileIcon className="w-8 h-8 text-logo-primary/50" />
+                                <p className="text-xs text-logo-primary/80">{attachment.name}</p>
+                              </div>
+                            ),
+                          )}
+                        </div>
+                      )}
                     </div>
                     <div className="grid items-center group gap-2 justify-end">
-                      {/* User Message */}
                       <div className="whitespace-pre-wrap py-2 px-4 lg:p-4 rounded-2xl rounded-br-sm bg-[#E6EFFF] border border-text-blue/20 font-poppins">
-                        <HighlightedMessage content={message.content} attachments={message.attachments} />
+                        <HighlightedMessage
+                          content={message.content}
+                          attachments={message.attachments}
+                        />
                       </div>
-
-                      {/* Copy Button outside the chat bubble */}
                       <div className="flex justify-end group-hover:opacity-100 opacity-0 transition-opacity duration-300">
                         <CopyButton selection={message.content} />
                       </div>
                     </div>
                   </>
                 ) : (
-                  <>
+                  <div className="flex items-start space-x-4 max-w-full">
                     {message.type === "thinking" ? (
-                      <div className="flex items-center space-x-2 p-4">
-                        <Loader2 className="animate-spin dark:text-logo-primary text-text-blue" />
-                        <span className="text-gray-500">{message.content}</span>
+                      <div className="flex items-start space-x-4 p-6 bg-gradient-to-r from-slate-50 to-gray-50 rounded-2xl shadow-sm border border-gray-100 max-w-md">
+                        <div className="flex-shrink-0">
+                          <div className="relative">
+                            <div className="w-12 h-12  rounded-xl flex items-center justify-center shadow-lg">
+                              <Image src="/Logo/logo.svg" width={40} height={40} alt="MyPath AI" />
+                            </div>
+                            <div className="absolute -bottom-1 -right-1 w-4 h-4 bg-dark-logo-primary rounded-full border-2 border-white shadow-sm animate-pulse" />
+                          </div>
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center space-x-2 mb-2">
+                            <h3 className="text-sm font-semibold text-gray-900">PathAI</h3>
+                            <span className="text-xs text-gray-500 bg-gray-100 px-2 py-1 rounded-full">
+                              Thinking
+                            </span>
+                          </div>
+                          <div className="flex items-center space-x-3">
+                            <div className="flex items-center space-x-1">
+                              <div className="w-2 h-2 bg-dark-logo-primary rounded-full animate-bounce [animation-delay:-0.3s]" />
+                              <div className="w-2 h-2 bg-dark-logo-primary rounded-full animate-bounce [animation-delay:-0.15s]" />
+                              <div className="w-2 h-2 bg-dark-logo-primary rounded-full animate-bounce" />
+                            </div>
+                            <div className="text-gray-700 text-sm animate-in fade-in duration-700 ease-in-out">
+                              {sampleMessage.content}
+                            </div>
+                          </div>
+                        </div>
                       </div>
                     ) : (
                       <>
-                        <div className="flex items-center gap-1">
-                          <Image src="/Logo/logo.svg" width={50} height={50} alt="MyPath AI" />
-                          {/* <p className="text-lg font-poppins">PathAI</p> */}
+                        <div className="flex-shrink-0">
+                          <div className="relative">
+                            <div className="w-12 h-12 rounded-xl flex items-center justify-center shadow-lg">
+                              <Image src="/Logo/logo.svg" width={40} height={40} alt="MyPath AI" />
+                            </div>
+                            <div className="absolute -bottom-1 -right-1 w-4 h-4 bg-green-400 rounded-full border-2 border-white shadow-sm" />
+                          </div>
                         </div>
-                        <div className="grid gap-3 px-1 max-w-full group">
-                          {message.content && (
-                            <div className="chatbot">
-                              <bdi className="leading-10 font-sans">
-                                <CustomMarkdown content={message.content} />
-                              </bdi>
-                              <div className="flex items-center mt-1 gap-3">
-                                <div className="icon">
+                        <div className="flex-1 min-w-0 max-w-3xl">
+                          <div className="flex items-center space-x-2 mb-3">
+                            <h3 className="text-sm font-semibold text-gray-900">PathAI</h3>
+                            <span className="text-xs text-gray-500 bg-gray-100 px-2 py-1 rounded-full">
+                              Assistant
+                            </span>
+                          </div>
+                          <div className="group">
+                            {message.content && (
+                              <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 hover:shadow-md transition-shadow duration-200">
+                                <div className="prose prose-sm max-w-none">
+                                  <CustomMarkdown content={message.content} />
+                                </div>
+                              </div>
+                            )}
+                            {message.visualization && (
+                              <div className="mt-4 bg-white p-4 rounded-2xl shadow-sm border border-gray-100">
+                                <video
+                                  controls
+                                  className="w-full rounded-lg"
+                                  src={`/api/visualize/${message.visualization}`}
+                                >
+                                  Your browser does not support the video tag.
+                                </video>
+                              </div>
+                            )}
+                            <div className="flex items-center mt-3 space-x-2 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+                              <div className="flex items-center space-x-1 p-1">
+                                <div className="p-1  rounded-full transition-colors">
                                   <CopyButton selection={message.content} />
                                 </div>
-                                <div className="icon">
+                                <div className="p-1 hover:bg-gray-50 rounded-full transition-colors">
                                   <ThumbsUp />
                                 </div>
-                                <div className="icon">
+                                <div className="p-1 hover:bg-gray-50 rounded-full transition-colors">
                                   <ThumbsDown />
                                 </div>
                               </div>
                             </div>
-                          )}
-                          {message.visualization && (
-                            <div className="video mt-4">
-                              <video
-                                controls
-                                className="w-full rounded-lg"
-                                src={`/api/visualize/${message.visualization}`}
-                              >
-                                Your browser does not support the video tag.
-                              </video>
-                            </div>
-                          )}
+                          </div>
                         </div>
                       </>
                     )}
-                  </>
+                  </div>
                 )}
               </div>
             </div>
@@ -323,7 +342,6 @@ const ChatbotMessages = memo(() => {
         <div ref={messagesEndRef} />
       </div>
 
-      {/* Scroll to Bottom Button */}
       {isButtonVisible && (
         <button
           className="fixed bottom-32 right-8 p-2 bg-white rounded-full shadow-lg hover:bg-gray-50 transition-colors"
@@ -333,7 +351,6 @@ const ChatbotMessages = memo(() => {
         </button>
       )}
 
-      {/* Attachment Preview Modal */}
       {isPreviewOpen && selectedAttachment && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm"
@@ -343,33 +360,26 @@ const ChatbotMessages = memo(() => {
             className="relative max-w-4xl max-h-[90vh] w-full h-full flex items-center justify-center p-4"
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Close Button */}
             <button
               onClick={closeAttachmentPreview}
               className="absolute top-4 right-4 z-10 p-2 bg-black/50 hover:bg-black/70 rounded-full text-white transition-colors"
             >
               <X className="w-6 h-6" />
             </button>
-
-            {/* Action Buttons */}
             <div className="absolute top-4 left-4 z-10 flex gap-2">
               <button
-                onClick={() => window.open(selectedAttachment.url, '_blank')}
+                onClick={() => window.open(selectedAttachment.url, "_blank")}
                 className="p-2 bg-black/50 hover:bg-black/70 rounded-full text-white transition-colors"
                 title="Open in new tab"
               >
                 <ExternalLink className="w-5 h-5" />
               </button>
             </div>
-
-            {/* File Name */}
             <div className="absolute bottom-4 left-1/2 transform -translate-x-1/2 z-10 bg-black/50 px-4 py-2 rounded-lg text-white text-sm">
               {selectedAttachment.name}
             </div>
-
-            {/* Preview Content */}
             <div className="w-full h-full flex items-center justify-center">
-              {selectedAttachment.type.startsWith('image/') ? (
+              {selectedAttachment.type.startsWith("image/") ? (
                 <Image
                   src={selectedAttachment.url}
                   alt={selectedAttachment.name}
@@ -378,7 +388,7 @@ const ChatbotMessages = memo(() => {
                   className="max-w-full max-h-full object-contain rounded-lg"
                   unoptimized
                 />
-              ) : selectedAttachment.type === 'application/pdf' ? (
+              ) : selectedAttachment.type === "application/pdf" ? (
                 <div className="w-full h-full bg-white rounded-lg overflow-hidden">
                   <iframe
                     src={selectedAttachment.url}
