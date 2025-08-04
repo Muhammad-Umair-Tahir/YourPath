@@ -42,7 +42,7 @@ const ProfileLayout = ({ children }: ProfileLayoutProps) => {
   };
 
   return (
-    <div className="flex min-h-screen bg-[#f9fbff] text-[#1a1a1a]">
+    <div className="flex min-h-screen bg-back-white text-[#1a1a1a]">
       {/* Mobile Menu Button */}
       <button
         onClick={toggleDrawer}
