@@ -138,7 +138,7 @@ type ChatbotMessageType = {
   newChat?: boolean;
   role?: Role;
   type?: string;
-  content?: string | { quiz: QuizType[]; quiz_id: string };
+  content?: string | {quiz: QuizType[]; quiz_id: string};
   quiz_id?: string;
   agentName?: string;
   internet?: boolean;
@@ -147,7 +147,7 @@ type ChatbotMessageType = {
   alertType?: "success" | "error" | "warning" | "info" | "quiz-complete" | "quiz-cancel";
   title?: string;
   score?: string;
-  attachments?: Array<{ name: string, type: string, size: number, url: string }>;
+  attachments?: Array<{name: string; type: string; size: number; url: string}>;
 };
 
 type StateQuizType = {

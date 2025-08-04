@@ -3,11 +3,11 @@
 // ------------------------
 // Imports
 // ------------------------
-import { useState } from "react";
+import {useState} from "react";
 import stateStore from "@/store/zuStore";
-import { Menu } from "lucide-react";
+import {Menu} from "lucide-react";
 import Cookies from "js-cookie";
-import { useChatbotStore } from "../../store/chatbotStore";
+import {useChatbotStore} from "../../store/chatbotStore";
 
 // Component imports
 import ProfileHeader from "./ProfileHeader";
@@ -24,14 +24,12 @@ const ProfileSettings = () => {
   const [errorMessage, setErrorMessage] = useState("");
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
 
-  const { user, userName } = stateStore();
-  const { setFetchChat, setNewChat } = useChatbotStore();
+  const {user, userName} = stateStore();
 
   // Event Handlers
   const handleLogout = () => {
     Cookies.remove("serviceToken");
-    setFetchChat(false);
-    setNewChat(true);
+    localStorage.clear();
     location.reload();
   };
 
@@ -66,7 +64,7 @@ const ProfileSettings = () => {
       <button
         onClick={toggleDrawer}
         // need to improve this
-        className={`md:hidden ${isDrawerOpen && 'hidden'} fixed z-50 mt-[5rem] ml-4 text-dark-text-hover`}
+        className={`md:hidden ${isDrawerOpen && "hidden"} fixed z-50 mt-[5rem] ml-4 text-dark-text-hover`}
         aria-label="Toggle menu"
       >
         <Menu size={24} />
@@ -109,10 +107,7 @@ const ProfileSettings = () => {
         </div>
 
         {/* Messages */}
-        <MessageDisplay
-          successMessage={successMessage}
-          errorMessage={errorMessage}
-        />
+        <MessageDisplay successMessage={successMessage} errorMessage={errorMessage} />
       </main>
     </div>
   );
