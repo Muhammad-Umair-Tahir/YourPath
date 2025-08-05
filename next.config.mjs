@@ -3,13 +3,17 @@ const nextConfig = {
   async rewrites() {
     return [
       {
-        source: "/api/visualize/:path*", // Frontend route
-        destination: `${process.env.PRODUCTION_CHATBOT_API_URL}/:path*`, // Replace with your FastAPI server's URL
+        source: "/api/visualize/:path*",
+        destination: `${process.env.PRODUCTION_CHATBOT_API_URL}/:path*`,
       },
     ];
   },
   images: {
-    domains: ['res.cloudinary.com'],
+    remotePatterns: [
+      {
+        hostname: "res.cloudinary.com",
+      },
+    ],
   },
 };
 
