@@ -5,7 +5,7 @@ import {memo, useCallback, useEffect, useRef, useState, useMemo} from "react";
 import {useChatbotStore} from "../../store/chatbotStore";
 import {ChatbotMessageType} from "@/types";
 import stateStore from "@/store/zuStore";
-import {visualizer} from "../../mpHandler/chatbotChatHandler";
+import {chatbotChat, visualizer} from "../../mpHandler/chatbotChatHandler";
 import {dropUpOptions, oneChabotMessage} from "../../components/global/constants";
 import DropUp from "../../components/Dropdown/dropUp";
 import GenericDropdown, {DropdownOption} from "../../components/Dropdown/GenericDropdown";

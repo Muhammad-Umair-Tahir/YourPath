@@ -1,10 +1,6 @@
 "use client";
-// ------------------------
-// Imports
-// ------------------------
 import { useRef, useEffect, useCallback, useState } from "react";
 import { HighlightPopover } from "@omsimos/react-highlight-popover";
-import renderPopover from "./Popover";
 import ChatbotMessages from "./Messages";
 import { useChatbotStore } from "../../store/chatbotStore";
 import { oneChabotMessage } from "../../components/global/constants";
@@ -12,13 +8,13 @@ import { ChatbotMessageType } from "@/types";
 import { fetchChatHistory } from "../../mpHandler/chatbotChatHandler";
 import ChatbotInputField from "./ChatbotInput";
 import NewChat from "./NewChat";
-import { socket } from "@/lib/socketClient";
 import toast from "react-hot-toast";
 import Loader from "../../components/Loaders/Loader";
 import WordMeaningPopover from "./Popover";
 import { Upload } from "lucide-react";
+import { ALLOWED_FILE_TYPES, ALLOWED_MIME_TYPES } from "@/data/constants";
+
 // Chatbot chat code starts here
-// ------------------------
 const ChatBotChat = () => {
   const { newChat, fetchChat, messages, sessionID, mode, setMessages } = useChatbotStore();
   const [socketConnected, setSocketConnected] = useState(true);
@@ -30,15 +26,6 @@ const ChatBotChat = () => {
   // Drag and drop state
   const [isDragging, setIsDragging] = useState(false);
   const [dragCounter, setDragCounter] = useState(0);
-
-  // File validation constants
-  const ALLOWED_FILE_TYPES = ['.jpg', '.jpeg', '.png', '.pdf', '.docx'];
-  const ALLOWED_MIME_TYPES = [
-    'image/jpeg',
-    'image/png',
-    'application/pdf',
-    'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
-  ];
 
   // File validation function
   const validateDroppedFiles = (files: FileList): File[] => {
@@ -122,9 +109,7 @@ const ChatBotChat = () => {
     }
   }, [mode, validateDroppedFiles]);
 
-  // ------------------------
   // Fetching chat  here
-  // ------------------------
   const fetchChats = useCallback(async () => {
     try {
       setLoading(true);
@@ -170,11 +155,10 @@ const ChatBotChat = () => {
       setLoading(false);
     }
   }, [sessionID, newChat, setMessages]);
+
   useEffect(() => {
     if (fetchChat) {
-      // ------------------------
       // Function call here: Fetching chat history
-      // ------------------------
       fetchChats();
     }
   }, [newChat, fetchChat, fetchChats]);

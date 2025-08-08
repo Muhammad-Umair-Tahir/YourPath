@@ -252,22 +252,15 @@ const ChatbotMessages = memo(() => {
                 ) : (
                   <div className="flex items-start space-x-4 max-w-full">
                     {message.type === "thinking" ? (
-                      <div className="flex items-start space-x-4 p-6 bg-gradient-to-r from-slate-50 to-gray-50 rounded-2xl shadow-sm border border-gray-100 max-w-md">
+                      <div className="flex items-start space-x-4 py-1.5">
                         <div className="flex-shrink-0">
                           <div className="relative">
-                            <div className="w-12 h-12  rounded-xl flex items-center justify-center shadow-lg">
+                            <div className="w-12 h-12 flex items-center justify-center">
                               <Image src="/Logo/logo.svg" width={40} height={40} alt="MyPath AI" />
                             </div>
-                            <div className="absolute -bottom-1 -right-1 w-4 h-4 bg-dark-logo-primary rounded-full border-2 border-white shadow-sm animate-pulse" />
                           </div>
                         </div>
                         <div className="flex-1 min-w-0">
-                          <div className="flex items-center space-x-2 mb-2">
-                            <h3 className="text-sm font-semibold text-gray-900">PathAI</h3>
-                            <span className="text-xs text-gray-500 bg-gray-100 px-2 py-1 rounded-full">
-                              Thinking
-                            </span>
-                          </div>
                           <div className="flex items-center space-x-3">
                             <div className="flex items-center space-x-1">
                               <div className="w-2 h-2 bg-dark-logo-primary rounded-full animate-bounce [animation-delay:-0.3s]" />
@@ -284,22 +277,15 @@ const ChatbotMessages = memo(() => {
                       <>
                         <div className="flex-shrink-0">
                           <div className="relative">
-                            <div className="w-12 h-12 rounded-xl flex items-center justify-center shadow-lg">
+                            <div className="w-12 h-12 flex items-center justify-center">
                               <Image src="/Logo/logo.svg" width={40} height={40} alt="MyPath AI" />
                             </div>
-                            <div className="absolute -bottom-1 -right-1 w-4 h-4 bg-green-400 rounded-full border-2 border-white shadow-sm" />
                           </div>
                         </div>
                         <div className="flex-1 min-w-0 max-w-3xl">
-                          <div className="flex items-center space-x-2 mb-3">
-                            <h3 className="text-sm font-semibold text-gray-900">PathAI</h3>
-                            <span className="text-xs text-gray-500 bg-gray-100 px-2 py-1 rounded-full">
-                              Assistant
-                            </span>
-                          </div>
                           <div className="group">
                             {message.content && (
-                              <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 hover:shadow-md transition-shadow duration-200">
+                              <div className="py-1.5">
                                 <div className="prose prose-sm max-w-none">
                                   <CustomMarkdown content={message.content} />
                                 </div>
