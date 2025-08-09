@@ -11,6 +11,7 @@ import {
   FolderPen,
   History,
   BotIcon,
+  MessageCirclePlus,
 } from "lucide-react";
 
 import Cookies from "js-cookie";
@@ -47,7 +48,7 @@ export const sideNavigation: sideNavigationType[] = [
 export const navLinks = [
   {
     title: "New Chat",
-    icon: FolderPen,
+    icon: MessageCirclePlus,
   },
   {
     title: "Chat History",

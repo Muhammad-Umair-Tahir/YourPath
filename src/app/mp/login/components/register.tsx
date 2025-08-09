@@ -2,10 +2,10 @@
 // -------------------------------
 // Imports
 // -------------------------------
-import toast from "react-hot-toast";
-import {useRouter} from "next/navigation";
-import {useState} from "react";
-import {Formik, Form, Field, ErrorMessage} from "formik";
+import { useToast } from "../../components/Toast";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { Formik, Form, Field, ErrorMessage } from "formik";
 import {
   Eye,
   EyeOff,
@@ -18,11 +18,11 @@ import {
   X,
 } from "lucide-react";
 import stateStore from "@/store/zuStore";
-import {UserRegisterHandler} from "../../mpHandler/regloHandler";
+import { UserRegisterHandler } from "../../mpHandler/regloHandler";
 import * as Yup from "yup";
 import Link from "next/link";
 import Image from "next/image";
-import {getUserLocation} from "@/data/constants";
+import { getUserLocation } from "@/data/constants";
 
 // -------------------------------
 // Register code starts here
@@ -35,6 +35,7 @@ const Register = () => {
   const setReglo = stateStore((state) => state.setReglo);
 
   const route = useRouter();
+  const { showToast } = useToast();
 
   const registerValidation = Yup.object().shape({
     ipAddress: Yup.string(),
@@ -76,7 +77,7 @@ const Register = () => {
       <div className="register-form mx-auto lg:mx-5 xl:mx-auto">
         <div className="details my-4">
           <Link href={"/"} className="my-2 text-blue-600 text-sm md:text-base flex items-center hover:underline">
-            <ChevronLeft className="size-5 md:size-6"/>&nbsp;Go to Home
+            <ChevronLeft className="size-5 md:size-6" />&nbsp;Go to Home
           </Link>
           <h1 className="md:text-3xl text-2xl font-medium text-[#1D68FF] my-2">Create an Account</h1>
           <p className="text-sm text-700 text-[#1D68FF]/80">

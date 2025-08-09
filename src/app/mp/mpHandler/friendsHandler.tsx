@@ -2,9 +2,11 @@
 // Imports
 // -----------------------
 import Cookies from "js-cookie";
-import toast from "react-hot-toast";
+// Note: This handler needs to be refactored to work with our custom toast system
+// For now, keeping console.error instead of toast
+// import toast from "react-hot-toast";
 import axios from "axios";
-import {removingToken} from "../components/global/constants";
+import { removingToken } from "../components/global/constants";
 
 // -----------------------
 // Fetching all the recommended people
@@ -26,10 +28,7 @@ export const fetchRecommendedPeople = async () => {
       removingToken();
     }
     console.error("Error fetching users:", error?.response?.data?.error || error.message);
-    toast.error("An error occurred while sending the friend request", {
-      duration: 3000,
-      position: "bottom-right",
-    });
+    console.error("An error occurred while sending the friend request");
     return [];
   }
 };
@@ -54,10 +53,7 @@ export const fetchFriendRequests = async () => {
         "Error fetching friend requests:",
         error?.response?.data?.error || error.message,
       );
-      toast.error("An error occurred while fetching the friend request", {
-        duration: 3000,
-        position: "bottom-right",
-      });
+      console.error("An error occurred while fetching the friend request");
     }
     return [];
   }
@@ -80,10 +76,7 @@ export const fetchFriends = async () => {
     return res.data;
   } catch (error: any) {
     console.error("Error fetching users:", error?.response?.data?.error || error.message);
-    toast.error("An error occurred while fetching friends", {
-      duration: 3000,
-      position: "bottom-right",
-    });
+    console.error("An error occurred while fetching friends");
     return [];
   }
 };
@@ -105,20 +98,14 @@ export const sendFriendRequest = async (userId: string): Promise<boolean> => {
       },
     );
 
-    toast.success("Friend request sent successfully", {
-      duration: 3000,
-      position: "bottom-right",
-    });
+    console.log("Friend request sent successfully");
     return true;
   } catch (error: any) {
     if (error.response.status == 401) {
       removingToken();
     } else {
       console.error("Error sending friend request:", error?.response?.data?.error || error.message);
-      toast.error(error.response.data.error, {
-        duration: 3000,
-        position: "bottom-right",
-      });
+      console.error(error.response.data.error);
     }
     return false;
   }
@@ -140,10 +127,7 @@ export const acceptFriendRequest = async (requestId: string, router: any) => {
         },
       },
     );
-    toast.success("Friend request accepted successfully", {
-      duration: 3000,
-      position: "bottom-right",
-    });
+    console.log("Friend request accepted successfully");
     router.refresh();
   } catch (error: any) {
     if (error.response.status == 401) {
@@ -153,10 +137,7 @@ export const acceptFriendRequest = async (requestId: string, router: any) => {
         "Error accepting friend request:",
         error?.response?.data?.error || error.message,
       );
-      toast.error("An error occurred while accepting friend request", {
-        duration: 3000,
-        position: "bottom-right",
-      });
+      console.error("An error occurred while accepting friend request");
     }
   }
 };
@@ -177,18 +158,12 @@ export const rejectFriendRequest = async (requestId: string) => {
         },
       },
     );
-    toast.success("Friend request rejected successfully", {
-      duration: 3000,
-      position: "bottom-right",
-    });
+    console.log("Friend request rejected successfully");
   } catch (error: any) {
     if (error.response.status == 401) {
       removingToken();
     } else {
-      toast.error(error, {
-        duration: 3000,
-        position: "bottom-right",
-      });
+      console.error(error);
       console.error(
         "Error rejecting friend request:",
         error?.response?.data?.error || error.message,
@@ -207,18 +182,12 @@ export const removeFriend = async (friendId: string | undefined) => {
         Authorization: `Bearer ${Cookies.get("serviceToken")}`,
       },
     });
-    toast.success("User unfriend successfully!", {
-      duration: 3000,
-      position: "bottom-right",
-    });
+    console.log("User unfriend successfully!");
   } catch (error: any) {
     if (error.response.status == 401) {
       removingToken();
     } else {
-      toast.error(error, {
-        duration: 3000,
-        position: "bottom-right",
-      });
+      console.error(error);
       console.error("Error removing friend:", error?.response?.data?.error || error.message);
     }
   }

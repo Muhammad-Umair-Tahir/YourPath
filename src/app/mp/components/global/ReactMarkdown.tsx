@@ -44,28 +44,16 @@ const CustomMarkdown = ({ content }: { content: string | undefined }) => {
                   key={`${language}-${btoa(String(children)).substring(0, 10)}`}
                 />
               ) : (
-                <span className="inline-flex items-center group relative">
-                  <code
-                    className="
-                      font-mono text-xs sm:text-sm px-1.5 sm:px-2.5 py-0.5 sm:py-1 rounded-md
-                      bg-gray-100 text-gray-800 border border-gray-200
-                      shadow-sm
-                      transition-all duration-200
-                      group-hover:shadow-md group-hover:border-gray-300 
-                      break-words
-                    "
-                    {...props}
-                  >
-                    <span className="opacity-90">{children}</span>
-                  </code>
-
-                  <span
-                    className="
-                      absolute left-0 top-0 h-full w-1 even:bg-blue-500 rounded-l-md opacity-0
-                      group-hover:opacity-100 transition-opacity duration-200
-                    "
-                  ></span>
-                </span>
+                <code
+                  className="
+                    font-mono text-xs sm:text-sm px-1.5 sm:px-1.5 py-0.5 sm:py-1 rounded-md
+                    bg-logo-primary/10 text-gray-800
+                    break-words
+                  "
+                  {...props}
+                >
+                  <span className="opacity-90">{children}</span>
+                </code>
               );
             },
             strong: ({ children }) => (

@@ -1,25 +1,18 @@
 "use client";
 import { Tooltip } from "@mui/material";
-import { GlobeIcon, Paperclip, Send, X, FileText, File as FileIcon } from "lucide-react";
+import { GlobeIcon, Paperclip, Send, FileText, File as FileIcon, Loader2 } from "lucide-react";
 import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import Cookies from "js-cookie";
 import { socket } from "@/lib/socketClient";
 import { useChatbotStore } from "../../../store/chatbotStore";
 import HighlightedInput from "../../../components/global/HighlightedInput";
-import { chatbotChat, visualizer } from "../../../mpHandler/chatbotChatHandler";
+
 import GenericDropdown, { DropdownOption } from "../../../components/Dropdown/GenericDropdown";
 import DropUp from "../../../components/Dropdown/dropUp";
 import { dropUpOptions } from "../../../components/global/constants";
-import { ChatbotMessageType } from "@/types";
 import {
-  TEXTAREA_MIN_HEIGHT,
-  TEXTAREA_MAX_HEIGHT,
   THINKING_MESSAGE,
-  VISUALIZING_MESSAGE,
   ERROR_MESSAGE,
-  VISUALIZATION_ERROR_MESSAGE,
   ALLOWED_FILE_TYPES,
-  ALLOWED_MIME_TYPES,
   MAX_FILE_COUNT,
   MAX_INDIVIDUAL_FILE_SIZE,
 } from "./constants";
@@ -28,8 +21,7 @@ import { useAttachments, useAutoResizeTextarea } from "./hooks";
 import { randomSessionIdGenerator } from "../../../../../../util/func";
 import AttachmentPreview from "./AttachmentPreview";
 import { createMessage, countWords, parseAtCommand, uploadToCloudinary } from "./utils";
-
-// utils moved to ./utils
+import { useToast } from "../../../components/Toast";
 
 const ChatbotInputField = memo(() => {
   const {
@@ -37,43 +29,62 @@ const ChatbotInputField = memo(() => {
     thinking,
     remainingWords,
     allowedWords,
-    agentName,
     inputMessage,
     newChat,
     mode,
     setSessionID,
     setNewChat,
-    setMode,
     setInputMessage,
     setRemainingWords,
     setMessages,
     setThinking,
   } = useChatbotStore();
 
-  const token = Cookies.get("serviceToken");
-
+  // Refs
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  // Local state
   const [internet, setInternet] = useState(false);
   const [attachmentsWithStatus, setAttachmentsWithStatus] = useState<AttachmentWithStatus[]>([]);
   const [atDropdown, setAtDropdown] = useState(false);
   const [attachmentDropdown, setAttachmentDropdown] = useState(false);
   const [selectedIndex, setSelectedIndex] = useState<number>(0);
   const [attachmentSelectedIndex, setAttachmentSelectedIndex] = useState<number>(0);
+  const [pendingMessage, setPendingMessage] = useState<string | null>(null);
+  const [pendingToastId, setPendingToastId] = useState<string | null>(null);
 
+  const { showToast, hideToast } = useToast();
+
+  // Computed values
   const isQuizMode = mode === "quiz";
-  // Input should remain enabled during thinking (per document requirements)
   const isInputDisabled = isQuizMode; // Only disable in quiz mode, not during thinking
   const isWordLimitExceeded = remainingWords < 0;
   const canSendMessage = inputMessage.trim() !== "" && remainingWords >= 0;
-
-  const attachments = useMemo(
-    () => attachmentsWithStatus.filter((a) => a.status === "complete").map((a) => a.file),
-    [attachmentsWithStatus],
-  );
+  const canAddMoreFiles = attachmentsWithStatus.length < MAX_FILE_COUNT;
 
   const { isUploading } = useAttachments(attachmentsWithStatus);
 
+  // Auto-send functionality when uploads complete
+  useEffect(() => {
+    if (pendingMessage && !isUploading && attachmentsWithStatus.length > 0) {
+      // All uploads are complete, send the message
+      const allComplete = attachmentsWithStatus.every(a => a.status === "complete");
+      if (allComplete) {
+        // Hide the pending toast
+        if (pendingToastId) {
+          hideToast(pendingToastId);
+          setPendingToastId(null);
+        }
+
+        // Send the message automatically
+        sendMessageWithAttachments(pendingMessage);
+        setPendingMessage(null);
+      }
+    }
+  }, [isUploading, attachmentsWithStatus, pendingMessage, pendingToastId, hideToast]);
+
+  // Auto-focus textarea when not in quiz mode
   useEffect(() => {
     setThinking(false);
     if (!isQuizMode) textareaRef.current?.focus();
@@ -85,14 +96,7 @@ const ChatbotInputField = memo(() => {
 
   useAutoResizeTextarea(textareaRef, inputMessage);
 
-  const calculateTotalSize = (files: File[]): number => files.reduce((t, f) => t + f.size, 0);
-  const totalAttachmentSize = useMemo(() => calculateTotalSize(attachments), [attachments]);
-  const canAddMoreFiles = attachmentsWithStatus.length < MAX_FILE_COUNT;
-
-  const attachmentOptions: DropdownOption[] = [
-    { title: "Upload a file", desc: `JPG, PNG, PDF, DOCX`, icon: <Paperclip className="w-4 h-4" /> },
-  ];
-
+  // Session management
   const ensureSession = useCallback(async () => {
     if (newChat) {
       const session = randomSessionIdGenerator();
@@ -103,27 +107,35 @@ const ChatbotInputField = memo(() => {
     return sessionID;
   }, [newChat, sessionID, setNewChat, setSessionID]);
 
-
   const addErrorMessage = useCallback(
     (content: string) => {
-      // Use current sessionID from store, which should be properly set by ensureSession
       const currentSessionId = sessionID || "error-session";
-      setMessages((prev: any[]) => [...prev.filter((m: any) => m.content !== THINKING_MESSAGE), createMessage({ newChat: false, conversation_id: currentSessionId, content })]);
+      setMessages((prev: any[]) => [
+        ...prev.filter((m: any) => m.content !== THINKING_MESSAGE),
+        createMessage({ newChat: false, conversation_id: currentSessionId, content })
+      ]);
     },
     [sessionID, setMessages],
   );
 
-  const handleSendMessage = useCallback(async () => {
-    if (isQuizMode) return;
-    if (isUploading) {
-      alert("Please wait for all files to finish uploading");
-      return;
+  // Cancel pending message
+  const cancelPendingMessage = useCallback(() => {
+    if (pendingToastId) {
+      hideToast(pendingToastId);
+      setPendingToastId(null);
     }
-    const trimmedMessage = inputMessage.trim();
-    if (!trimmedMessage && attachmentsWithStatus.length === 0) return;
+    setPendingMessage(null);
+    showToast({
+      message: "Message cancelled",
+      status: "info",
+      duration: 3000,
+    });
+  }, [pendingToastId, hideToast, showToast]);
 
+  // Send message with attachments (used by both manual and auto-send)
+  const sendMessageWithAttachments = useCallback(async (messageText: string) => {
     try {
-      // Only create new session ID if we don't have one (truly new chat)
+      // Only create new session ID if we don't have one
       let currentSessionId = sessionID;
       if (!currentSessionId) {
         currentSessionId = await ensureSession();
@@ -133,26 +145,34 @@ const ChatbotInputField = memo(() => {
         .filter((a) => a.status === "complete" && a.url)
         .map((a) => ({ name: a.file.name, type: a.file.type, size: a.file.size, url: a.url! }));
 
-      // Create message with the correct session ID
+      // Determine message category
+      const getMessageCategory = (msg: string) => {
+        if (msg.startsWith("@visualize") || msg === "visualize") return "visualize";
+        if (msg.startsWith("@quiz") || msg === "quiz") return "quiz";
+        return "chat";
+      };
+
       const userMessage = createMessage({
         conversation_id: currentSessionId,
-        category: trimmedMessage.startsWith("@visualize") || trimmedMessage === "visualize" ? "visualize" : trimmedMessage.startsWith("@quiz") || trimmedMessage === "quiz" ? "quiz" : "chat",
+        category: getMessageCategory(messageText),
         agentName: "PathAI",
-        content: trimmedMessage,
+        content: messageText,
         attachments: fileUrls.length > 0 ? fileUrls : undefined,
       });
 
+      // Update UI and send message
       setMessages((prev: any[]) => [...prev, userMessage]);
       setInputMessage("");
       setRemainingWords(allowedWords);
       setAttachmentsWithStatus([]);
 
+      // Socket communication
       await socket.connect();
       await socket.emit("join_room", { chat_id: currentSessionId });
 
-      // Add fallback thinking message with correct session ID
+      // Add thinking message
       const thinkingMessage = createMessage({
-        newChat: false, // Already handled by ensureSession
+        newChat: false,
         conversation_id: currentSessionId,
         type: "thinking",
         role: "PathAI",
@@ -166,7 +186,37 @@ const ChatbotInputField = memo(() => {
       console.error(`Error sending message: ${error}`);
       addErrorMessage(ERROR_MESSAGE);
     }
-  }, [isQuizMode, isUploading, inputMessage, attachmentsWithStatus, sessionID, setMessages, setInputMessage, setRemainingWords, allowedWords, ensureSession, addErrorMessage]);
+  }, [sessionID, attachmentsWithStatus, setMessages, setInputMessage, setRemainingWords, allowedWords, setAttachmentsWithStatus, ensureSession, addErrorMessage]);
+
+  // Message handling
+  const handleSendMessage = useCallback(async () => {
+    if (isQuizMode) return;
+
+    const trimmedMessage = inputMessage.trim();
+    if (!trimmedMessage && attachmentsWithStatus.length === 0) return;
+
+    // If there's already a pending message, don't create another one
+    if (pendingMessage) return;
+
+    // If files are uploading, show pending toast instead of blocking
+    if (isUploading) {
+      setPendingMessage(trimmedMessage);
+      const toastId = showToast({
+        message: "Waiting for attachments to upload before sending...",
+        status: "loading",
+        duration: 0, // Don't auto-hide
+        button: {
+          title: "Cancel",
+          onClick: cancelPendingMessage,
+        },
+      });
+      setPendingToastId(toastId);
+      return;
+    }
+
+    // Send immediately if no uploads pending
+    await sendMessageWithAttachments(trimmedMessage);
+  }, [isQuizMode, isUploading, inputMessage, attachmentsWithStatus, pendingMessage, showToast, cancelPendingMessage, sendMessageWithAttachments]);
 
   const handleInputMessage = useCallback((e: React.ChangeEvent<HTMLTextAreaElement>) => {
     if (isQuizMode) return;
@@ -207,100 +257,126 @@ const ChatbotInputField = memo(() => {
     }
   }, [isQuizMode, atDropdown, attachmentDropdown, selectedIndex, canSendMessage, handleSendMessage, handleDropupOption]);
 
-  // uploadToCloudinary imported from ./utils
+  // File upload helpers
+  const uploadFile = useCallback(async (file: File) => {
+    const newAttachment: AttachmentWithStatus = { file, status: "uploading", progress: 0 };
+    setAttachmentsWithStatus((prev) => [...prev, newAttachment]);
 
-  // Clipboard paste of images -> upload flow
+    try {
+      const url = await uploadToCloudinary(file);
+      setAttachmentsWithStatus((current) =>
+        current.map((item) =>
+          item.file === file ? { ...item, status: "complete" as const, url } : item
+        )
+      );
+    } catch (error) {
+      console.error(`Error uploading file ${file.name}:`, error);
+      setAttachmentsWithStatus((current) =>
+        current.map((item) =>
+          item.file === file ? { ...item, status: "error" as const } : item
+        )
+      );
+    }
+  }, []);
+
+  // Clipboard paste handler
   useEffect(() => {
     const handlePaste = async (e: ClipboardEvent) => {
-      if (isQuizMode || thinking) return;
+      if (isQuizMode || thinking || !canAddMoreFiles) {
+        if (!canAddMoreFiles) {
+          showToast({
+            message: `Maximum ${MAX_FILE_COUNT} files allowed`,
+            status: "error",
+            duration: 4000,
+          });
+        }
+        return;
+      }
+
       const clipboardItems = e.clipboardData?.items;
       if (!clipboardItems) return;
-      if (!canAddMoreFiles) { alert(`Maximum ${MAX_FILE_COUNT} files allowed`); return; }
+
       const imageItems = Array.from(clipboardItems).filter((item) => item.type.startsWith("image/"));
       if (imageItems.length === 0) return;
+
       const imageItem = imageItems[0];
       const imageBlob = imageItem.getAsFile();
       if (!imageBlob) return;
-      if (imageBlob.size > MAX_INDIVIDUAL_FILE_SIZE) { alert(`Image exceeds 5MB limit`); return; }
+
+      if (imageBlob.size > MAX_INDIVIDUAL_FILE_SIZE) {
+        showToast({
+          message: "Image exceeds 5MB limit",
+          status: "error",
+          duration: 4000,
+        });
+        return;
+      }
+
       const timestamp = new Date().toISOString().replace(/[:.]/g, "-");
       const fileExtension = imageItem.type.split("/")[1] || "png";
       const pastedFileName = `pasted-image-${timestamp}.${fileExtension}`;
-      const pastedFile = new window.File([imageBlob], pastedFileName, { type: imageItem.type, lastModified: Date.now() });
+      const pastedFile = new window.File([imageBlob], pastedFileName, {
+        type: imageItem.type,
+        lastModified: Date.now()
+      });
 
-      // This appears to be old HTTP-based chat flow - should probably be removed or updated to use sockets
-      // For now, ensuring consistent sessionID usage
-      const currentSessionId = sessionID || await ensureSession();
-      const newMessage = createMessage({ newChat: false, conversation_id: currentSessionId, role: "PathAI", category: "chat", type: "thinking", content: "Thinking" });
-      setMessages((prev: any[]) => [...prev.filter((m: any) => m.type !== "thinking"), newMessage]);
-      const botResponse = await chatbotChat(newMessage);
-      if (botResponse.category === "quiz" && typeof botResponse.content === "object" && "detail" in botResponse.content) {
-        setMessages((prev: any[]) => [
-          ...prev.filter((m: any) => m.content !== "Thinking"),
-          { newChat: false, conversation_id: currentSessionId, role: "PathAI", category: "chat", content: (botResponse.content as any)?.detail ?? "There was not enough content to generate a quiz. Please try again." },
-        ] as any);
-      }
-
-      const newAttachment: AttachmentWithStatus = { file: pastedFile, status: "uploading", progress: 0 };
-      setAttachmentsWithStatus((prev) => [...prev, newAttachment]);
-      try {
-        const url = await uploadToCloudinary(pastedFile);
-        setAttachmentsWithStatus((current) => current.map((item) => (item.file === pastedFile ? { ...item, status: "complete" as const, url } : item)));
-      } catch (error) {
-        console.error(`Error uploading pasted image:`, error);
-        setAttachmentsWithStatus((current) => current.map((item) => (item.file === pastedFile ? { ...item, status: "error" as const } : item)));
-      }
+      await uploadFile(pastedFile);
     };
+
     document.addEventListener("paste", handlePaste);
     return () => document.removeEventListener("paste", handlePaste);
-  }, [isQuizMode, thinking, setAttachmentsWithStatus, newChat, sessionID, setMessages]);
+  }, [isQuizMode, thinking, canAddMoreFiles, uploadFile, showToast]);
 
-  // Drag & drop files from ChatBotChat
+  // Drag & drop files handler
   useEffect(() => {
     const handleDragDropFiles = async (e: Event) => {
       if (isQuizMode || thinking) return;
+
       const customEvent = e as CustomEvent<{ files: File[] }>;
       const files = customEvent.detail.files;
       if (!files || files.length === 0) return;
-      if (attachmentsWithStatus.length + files.length > MAX_FILE_COUNT) { alert(`Maximum ${MAX_FILE_COUNT} files allowed. You can add ${MAX_FILE_COUNT - attachmentsWithStatus.length} more file(s).`); return; }
-      const newAttachments = files.map((file) => ({ file, status: "uploading" as const, progress: 0 }));
-      setAttachmentsWithStatus((prev) => [...prev, ...newAttachments]);
+
+      const availableSlots = MAX_FILE_COUNT - attachmentsWithStatus.length;
+      if (files.length > availableSlots) {
+        showToast({
+          message: `Maximum ${MAX_FILE_COUNT} files allowed. You can add ${availableSlots} more file(s).`,
+          status: "error",
+          duration: 4000,
+        });
+        return;
+      }
+
       files.forEach(async (file) => {
-        try {
-          if (file.size > MAX_INDIVIDUAL_FILE_SIZE) {
-            setAttachmentsWithStatus((current) => current.map((item) => (item.file === file ? { ...item, status: "error" as const } : item)));
-            alert(`File "${file.name}" exceeds 5MB limit`);
-            return;
-          }
-          const url = await uploadToCloudinary(file);
-          setAttachmentsWithStatus((current) => current.map((item) => (item.file === file ? { ...item, status: "complete" as const, url } : item)));
-        } catch (error) {
-          console.error(`Error uploading dragged file ${file.name}:`, error);
-          setAttachmentsWithStatus((current) => current.map((item) => (item.file === file ? { ...item, status: "error" as const } : item)));
+        if (file.size > MAX_INDIVIDUAL_FILE_SIZE) {
+          showToast({
+            message: `File "${file.name}" exceeds 5MB limit`,
+            status: "error",
+            duration: 4000,
+          });
+          return;
         }
+        await uploadFile(file);
       });
     };
+
     window.addEventListener("dragDropFiles", handleDragDropFiles);
     return () => window.removeEventListener("dragDropFiles", handleDragDropFiles);
-  }, [isQuizMode, thinking, attachmentsWithStatus.length, setAttachmentsWithStatus]);
+  }, [isQuizMode, thinking, attachmentsWithStatus.length, uploadFile, showToast]);
 
+  // File input handler
   const handleAttachment = useCallback(async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
-    if (files && files.length > 0) {
-      const newAttachments = Array.from(files).map((file) => ({ file, status: "uploading" as const, progress: 0 }));
-      setAttachmentsWithStatus((prev) => [...prev, ...newAttachments]);
-      Array.from(files).forEach(async (file) => {
-        try {
-          const url = await uploadToCloudinary(file);
-          setAttachmentsWithStatus((current) => current.map((item) => (item.file === file ? { ...item, status: "complete" as const, url } : item)));
-        } catch (error) {
-          console.error(`Error uploading file ${file.name}:`, error);
-          setAttachmentsWithStatus((current) => current.map((item) => (item.file === file ? { ...item, status: "error" as const } : item)));
-        }
-      });
-    }
-    if (fileInputRef.current) fileInputRef.current.value = "";
-  }, []);
+    if (!files || files.length === 0) return;
 
+    Array.from(files).forEach(async (file) => {
+      await uploadFile(file);
+    });
+
+    // Reset input
+    if (fileInputRef.current) fileInputRef.current.value = "";
+  }, [uploadFile]);
+
+  // UI interaction handlers
   const handleAttachmentClick = useCallback(() => {
     if (isQuizMode) return;
     setAttachmentDropdown(!attachmentDropdown);
@@ -316,21 +392,28 @@ const ChatbotInputField = memo(() => {
     setAttachmentsWithStatus((prev) => prev.filter((_, i) => i !== index));
   }, []);
 
-  const getFileIcon = (file: File) => {
+  // File utility functions
+  const getFileIcon = useCallback((file: File) => {
     const fileType = file.type.toLowerCase();
     const fileName = file.name.toLowerCase();
+
     if (fileType.startsWith("image/")) return null;
-    if (fileType === "application/pdf" || fileName.endsWith(".pdf")) return <FileText className="w-8 h-8 text-red-500" />;
-    if (fileType.includes("document") || fileName.endsWith(".docx") || fileName.endsWith(".doc")) return <FileText className="w-8 h-8 text-blue-500" />;
+    if (fileType === "application/pdf" || fileName.endsWith(".pdf"))
+      return <FileText className="w-8 h-8 text-red-500" />;
+    if (fileType.includes("document") || fileName.endsWith(".docx") || fileName.endsWith(".doc"))
+      return <FileText className="w-8 h-8 text-blue-500" />;
     return <FileIcon className="w-8 h-8 text-gray-500" />;
-  };
+  }, []);
 
   const getFilePreviewUrl = useCallback((attachment: AttachmentWithStatus) => {
-    if (attachment.status === "complete" && attachment.url && attachment.file.type.startsWith("image/")) return attachment.url;
-    else if (attachment.file.type.startsWith("image/")) return URL.createObjectURL(attachment.file);
+    if (attachment.status === "complete" && attachment.url && attachment.file.type.startsWith("image/"))
+      return attachment.url;
+    if (attachment.file.type.startsWith("image/"))
+      return URL.createObjectURL(attachment.file);
     return null;
   }, []);
 
+  // Cleanup blob URLs
   useEffect(() => () => {
     attachmentsWithStatus.forEach((attachment) => {
       if (attachment.file.type.startsWith("image/")) {
@@ -340,15 +423,22 @@ const ChatbotInputField = memo(() => {
     });
   }, [attachmentsWithStatus, getFilePreviewUrl]);
 
+  // Highlight patterns for @ commands
   const getHighlightPatterns = useMemo(() => {
-    if (!inputMessage.startsWith("@")) return [] as { pattern: RegExp; className: string }[];
+    if (!inputMessage.startsWith("@")) return [];
+
     const commandMatch = inputMessage.match(/^(@[a-zA-Z]+)/);
-    if (commandMatch && commandMatch[1]) {
+    if (commandMatch?.[1]) {
       const escaped = commandMatch[1].replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
       return [{ pattern: new RegExp(`^${escaped}\\b`, "g"), className: "text-blue-500 font-semibold" }];
     }
     return [];
   }, [inputMessage]);
+
+  // Dropdown options
+  const attachmentOptions: DropdownOption[] = [
+    { title: "Upload a file", desc: "JPG, PNG, PDF, DOCX", icon: <Paperclip className="w-4 h-4" /> },
+  ];
 
   return (
     <div className={`fixed bottom-0 left-0 right-0 max-w-xl md:max-w-2xl lg:max-w-3xl mx-auto md:px-4 pb-2 lg:pb-6 ${isQuizMode ? "z-50" : ""}`}>
@@ -391,7 +481,13 @@ const ChatbotInputField = memo(() => {
                   <Paperclip className={`chatIcon hover:text-logo-primary ${attachmentsWithStatus.length > 0 || attachmentDropdown ? "text-logo-primary" : "text-neutral-400"}`} />
                 </button>
               </Tooltip>
-              <GenericDropdown options={[{ title: "Upload a file", desc: `JPG, PNG, PDF, DOCX`, icon: <Paperclip className="w-4 h-4" /> }]} selectedIndex={attachmentSelectedIndex} onOptionSelect={handleAttachmentOption} position="top" isVisible={attachmentDropdown && !isQuizMode} />
+              <GenericDropdown
+                options={attachmentOptions}
+                selectedIndex={attachmentSelectedIndex}
+                onOptionSelect={handleAttachmentOption}
+                position="top"
+                isVisible={attachmentDropdown && !isQuizMode}
+              />
             </div>
             <Tooltip title="Search the internet" placement="top">
               <button disabled={isInputDisabled} onClick={() => setInternet(!internet)} className={`chatIconButton group hover:bg-logo-primary/10 ${isQuizMode ? "opacity-50 cursor-not-allowed" : ""}`} aria-label="Search the Internet">
@@ -400,9 +496,13 @@ const ChatbotInputField = memo(() => {
             </Tooltip>
           </div>
           <div className="right">
-            <Tooltip title={isUploading ? "Files are uploading..." : "Send message"} placement="top">
-              <button disabled={isInputDisabled} onClick={handleSendMessage} className={`chatIconButton group ${canSendMessage && !isUploading ? "" : "opacity-50 cursor-not-allowed"}`} aria-label="Send Message">
-                <Send className="chatIcon text-neutral-700" />
+            <Tooltip title={pendingMessage ? "Message queued - waiting for uploads" : isUploading ? "Send message (will wait for uploads to complete)" : "Send message"} placement="top">
+              <button disabled={isInputDisabled} onClick={handleSendMessage} className={`chatIconButton group ${canSendMessage ? "hover:text-logo-primary hover:bg-logo-primary/10" : "opacity-50 text-neutral-700 cursor-not-allowed"}`} aria-label="Send Message">
+                {pendingMessage ? (
+                  <Loader2 className="chatIcon text-blue-600 animate-spin" />
+                ) : (
+                  <Send className="chatIcon" />
+                )}
               </button>
             </Tooltip>
           </div>

@@ -6,7 +6,7 @@ import Link from "next/link";
 import Image from "next/image";
 import stateStore from "@/store/zuStore";
 import { forgotPasswordEmail } from "../../mpHandler/forgotPasswordHandler";
-import toast from "react-hot-toast";
+import { useToast } from "../Toast";
 
 const ForgotPassword = () => {
   const [isSubmitted, setIsSubmitted] = useState(false);
@@ -14,6 +14,7 @@ const ForgotPassword = () => {
   const [timer, setTimer] = useState<number>(0);
   const [resend, setResend] = useState<boolean>(false);
   const { email } = stateStore();
+  const { showToast } = useToast();
 
   useEffect(() => {
     const countdown = () => {
@@ -32,14 +33,16 @@ const ForgotPassword = () => {
     try {
       setResend(true);
       const res = await forgotPasswordEmail(email);
-      toast.success(res.data.message, {
+      showToast({
+        message: res.data.message,
+        status: "success",
         duration: 3000,
-        position: "top-center",
       });
     } catch (error: any) {
-      toast.error(error, {
+      showToast({
+        message: error,
+        status: "error",
         duration: 6000,
-        position: "top-center",
       });
     }
   };
@@ -63,7 +66,7 @@ const ForgotPassword = () => {
       {/* Right Form side */}
       <div className="login-form w-full max-w-[500px] lg:max-w-[600px] xl:max-w-[700px] mx-auto lg:mx-5 xl:mx-auto">
         <div className="details my-4">
-         <Link href={"/"} className="my-2 text-[#1D68FF] flex items-center hover:underline">
+          <Link href={"/"} className="my-2 text-[#1D68FF] flex items-center hover:underline">
             <ChevronLeft /> &nbsp;Go to Home
           </Link>
         </div>

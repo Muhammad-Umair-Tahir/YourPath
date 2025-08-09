@@ -8,7 +8,7 @@ import { ChatbotMessageType } from "@/types";
 import { fetchChatHistory } from "../../mpHandler/chatbotChatHandler";
 import ChatbotInputField from "./ChatbotInputField";
 import NewChat from "./NewChat";
-import toast from "react-hot-toast";
+import { useToast } from "../../components/Toast";
 import Loader from "../../components/Loaders/Loader";
 import WordMeaningPopover from "./Popover";
 import { Upload } from "lucide-react";
@@ -18,6 +18,7 @@ import InlineQuiz from "../../components/Quiz/InlineQuiz";
 // Chatbot chat code starts here
 const ChatBotChat = () => {
   const { newChat, fetchChat, messages, sessionID, mode, setMessages } = useChatbotStore();
+  const { showToast } = useToast();
   const [socketConnected, setSocketConnected] = useState(true);
   const [timer, setTimer] = useState<number>(0);
   const [title, setTitle] = useState<string>("");
@@ -45,7 +46,11 @@ const ChatBotChat = () => {
     });
 
     if (invalidFiles.length > 0) {
-      toast.error(`Unsupported file type(s): ${invalidFiles.join(', ')}. Only JPG, PNG, PDF, and DOCX files are allowed.`);
+      showToast({
+        message: `Unsupported file type(s): ${invalidFiles.join(', ')}. Only JPG, PNG, PDF, and DOCX files are allowed.`,
+        status: "error",
+        duration: 4000,
+      });
     }
 
     return validFiles;
@@ -89,7 +94,11 @@ const ChatBotChat = () => {
     setDragCounter(0);
 
     if (mode === "quiz") {
-      toast.error("File uploads are not allowed in quiz mode");
+      showToast({
+        message: "File uploads are not allowed in quiz mode",
+        status: "error",
+        duration: 3000,
+      });
       return;
     }
 
@@ -105,7 +114,12 @@ const ChatBotChat = () => {
         });
         window.dispatchEvent(fileEvent);
 
-        toast.success(`${validFiles.length} file(s) ready to upload`);
+        showToast({
+          message: `${validFiles.length} file(s) ready to upload`,
+          status: "success",
+          duration: 3000,
+          position: "above-chatbot-input",
+        });
       }
     }
   }, [mode, validateDroppedFiles]);

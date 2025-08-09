@@ -9,7 +9,7 @@ import { useState } from "react";
 import stateStore from "@/store/zuStore";
 import { UserLoginHandler } from "../../mpHandler/regloHandler";
 // import GoogleAuth from "../../components/global/GoogleAuth";
-import toast from "react-hot-toast";
+import { useToast } from "../../components/Toast";
 import Link from "next/link";
 import Image from "next/image";
 // ----------------------------
@@ -24,6 +24,7 @@ const Login = () => {
   const [message, setMessage] = useState<string | undefined>("");
   const setReglo = stateStore((state) => state.setReglo);
   const route = useRouter();
+  const { showToast } = useToast();
   return (
     <div className="flex gap-10 lg:gap-2 md:mx-2 mx-4 lg:mx-0 h-screen items-center justify-between bg-white text-black">
       <div className="img hidden lg:flex">
@@ -41,7 +42,7 @@ const Login = () => {
       <div className="login-form w-full max-w-[500px] lg:max-w-[600px] xl:max-w-[700px] mx-auto md:pr-4 lg:mx-5 xl:mx-auto">
         <div className="details my-4">
           <Link href={"/"} className="my-2 text-[#1D68FF] text-sm md:text-base flex items-center hover:underline">
-            <ChevronLeft className="size-5 md:size-6"/>&nbsp;Go to Home
+            <ChevronLeft className="size-5 md:size-6" />&nbsp;Go to Home
           </Link>
           <h1 className="md:text-3xl text-2xl font-medium text-[#1D68FF] my-2">Welcome back!</h1>
           <p className="text-sm text-dark-custom-dark-blue dark:text-[#1D68FF]/80">
@@ -58,18 +59,22 @@ const Login = () => {
               const resp = await UserLoginHandler(values);
 
               if (resp.status === 200) {
-                toast.success("Let's Learn!", {
+                showToast({
+                  message: "Let's Learn!",
+                  status: "success",
                   duration: 3000,
-                  position: "top-center",
+                  position: "bottom-right",
                 });
                 route.push("/mp/chatbot");
               } else if (resp.status === 401) {
                 setMessage(resp?.message);
                 setLoading(false);
               } else if (resp.status === 403) {
-                toast.error(resp?.message, {
+                showToast({
+                  message: resp?.message,
+                  status: "error",
                   duration: 3000,
-                  position: "top-center",
+                  position: "bottom-right",
                 });
                 setLoading(false);
                 route.push("/mp/login/otp");
