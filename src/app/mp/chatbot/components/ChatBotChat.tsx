@@ -6,13 +6,14 @@ import { useChatbotStore } from "../../store/chatbotStore";
 import { oneChabotMessage } from "../../components/global/constants";
 import { ChatbotMessageType } from "@/types";
 import { fetchChatHistory } from "../../mpHandler/chatbotChatHandler";
-import ChatbotInputField from "./ChatbotInput";
+import ChatbotInputField from "./ChatbotInputField";
 import NewChat from "./NewChat";
 import toast from "react-hot-toast";
 import Loader from "../../components/Loaders/Loader";
 import WordMeaningPopover from "./Popover";
 import { Upload } from "lucide-react";
 import { ALLOWED_FILE_TYPES, ALLOWED_MIME_TYPES } from "@/data/constants";
+import InlineQuiz from "../../components/Quiz/InlineQuiz";
 
 // Chatbot chat code starts here
 const ChatBotChat = () => {
@@ -289,7 +290,11 @@ const ChatBotChat = () => {
               className={`flex flex-col h-[95vh] ${mode === "quiz" ? "overflow-hidden" : ""}`}
               ref={chatContainerRef}
             >
-              {messages.length > 0 ? <ChatbotMessages /> : <NewChat />}
+              {mode === "quiz" ? (
+                <InlineQuiz sessionId={sessionID} />
+              ) : (
+                messages.length > 0 ? <ChatbotMessages /> : <NewChat />
+              )}
             </div>
           </HighlightPopover>
 

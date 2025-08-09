@@ -1,14 +1,14 @@
 "use client";
 
-import {useEffect, useState} from "react";
+import { useEffect, useState } from "react";
 import quizStore from "@/app/mp/store/quizStore";
-import {useChatbotStore} from "../../store/chatbotStore";
+import { useChatbotStore } from "../../store/chatbotStore";
 import CustomMarkdown from "../global/ReactMarkdown";
-import {quizResultHandler} from "../../mpHandler/quizHandler";
-import {createChatAlert} from "../global/constants";
+import { quizResultHandler } from "../../mpHandler/quizHandler";
+import { createChatAlert } from "../global/constants";
 
-const InlineQuiz = ({sessionId}: {sessionId: string | undefined}) => {
-  const {quiz, quiz_id, setShowQuiz, setTotalScore, resetQuiz} = quizStore();
+const InlineQuiz = ({ sessionId }: { sessionId: string | undefined }) => {
+  const { quiz, quiz_id, setShowQuiz, setTotalScore, resetQuiz } = quizStore();
   const {
     quizCurrentQuestion,
     quizSelectedAnswers,
@@ -42,19 +42,29 @@ const InlineQuiz = ({sessionId}: {sessionId: string | undefined}) => {
       const submitQuizResults = async () => {
         setIsSubmitting(true);
         try {
-          const newQuiz = {
+          // Format user answers for socket submission
+          const userAnswers = quiz.map((question, index) => ({
+            question: question.question,
+            answer: question.options[quizSelectedAnswers[index] || 0] || "",
+          }));
+
+          const submitData = {
             conversation_id: sessionId,
             quiz_id: quiz_id,
-            user_answers: quizSelectedAnswers,
+            user_answers: userAnswers,
           };
 
-          await quizResultHandler(newQuiz);
-          setAnalysisMessage("PathAI will provide you a detailed analysis now.");
+          // Use socket to submit quiz instead of HTTP
+          const { socket } = await import("@/lib/socketClient");
+          await socket.emit("submit_quiz", submitData);
 
+          setAnalysisMessage("Grading your answers...");
+
+          // Close quiz modal after delay - feedback will come through standard pathai_chunk events
           setTimeout(() => {
             setAnalysisMessage("");
             handleQuizComplete();
-          }, 3000);
+          }, 2000);
         } catch (error) {
           console.error("Error submitting quiz:", error);
           setAnalysisMessage("Failed to submit quiz results. Please try again.");
@@ -65,7 +75,7 @@ const InlineQuiz = ({sessionId}: {sessionId: string | undefined}) => {
 
       submitQuizResults();
     }
-  }, [showResult, quiz_id, quizSelectedAnswers, sessionId]);
+  }, [showResult, quiz_id, quizSelectedAnswers, sessionId, quiz]);
 
   // Add beforeunload warning
   useEffect(() => {
@@ -240,7 +250,7 @@ const InlineQuiz = ({sessionId}: {sessionId: string | undefined}) => {
           <div className="w-full bg-gray-200 rounded-full h-1">
             <div
               className="bg-blue-500 h-1 rounded-full transition-all duration-300"
-              style={{width: `${((quizCurrentQuestion + 1) / quiz.length) * 100}%`}}
+              style={{ width: `${((quizCurrentQuestion + 1) / quiz.length) * 100}%` }}
             ></div>
           </div>
         </div>
@@ -257,16 +267,14 @@ const InlineQuiz = ({sessionId}: {sessionId: string | undefined}) => {
               <button
                 key={index}
                 onClick={() => handleAnswerSelection(index)}
-                className={`w-full text-left px-4 py-4 rounded-lg border-2 transition-all duration-200 ${
-                  selectedAnswer === index
-                    ? "bg-blue-50 border-blue-500 text-blue-900"
-                    : "bg-white border-gray-200 hover:border-gray-300 hover:bg-gray-50 text-gray-800"
-                } flex items-center space-x-3`}
+                className={`w-full text-left px-4 py-4 rounded-lg border-2 transition-all duration-200 ${selectedAnswer === index
+                  ? "bg-blue-50 border-blue-500 text-blue-900"
+                  : "bg-white border-gray-200 hover:border-gray-300 hover:bg-gray-50 text-gray-800"
+                  } flex items-center space-x-3`}
               >
                 <div
-                  className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${
-                    selectedAnswer === index ? "border-blue-500 bg-blue-500" : "border-gray-300"
-                  }`}
+                  className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${selectedAnswer === index ? "border-blue-500 bg-blue-500" : "border-gray-300"
+                    }`}
                 >
                   {selectedAnswer === index && (
                     <div className="w-2 h-2 bg-white rounded-full"></div>

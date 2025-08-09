@@ -179,7 +179,7 @@ const HighlightedInput: React.FC<HighlightedInputProps> = ({
                 onChange={onChange}
                 onKeyDown={onKeyDown}
                 disabled={disabled}
-                className={`${className} relative z-10 text-transparent caret-black selection:bg-blue-200`}
+                className={`${className} transition-[height] duration-200 ease-out relative z-10 text-transparent caret-black selection:bg-blue-200`}
                 placeholder={placeholder}
                 style={{
                     resize: "none",
@@ -190,10 +190,9 @@ const HighlightedInput: React.FC<HighlightedInputProps> = ({
             {/* Visible div showing highlighted content - positioned behind textarea */}
             <div
                 ref={highlightedContentRef}
-                className={`${className} absolute inset-0 z-0 pointer-events-none whitespace-pre-wrap break-words`}
+                className={`${className} transition-[height] duration-200 ease-out absolute inset-0 z-0 pointer-events-none whitespace-pre-wrap break-words`}
                 style={{
-                    minHeight: "2.5rem",
-                    overflow: "hidden" // Hide scrollbars but allow content to flow
+                    overflow: "hidden"
                 }}
             >
                 {value ? (
