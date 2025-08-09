@@ -450,7 +450,7 @@ const ChatbotMessages = memo(() => {
 
       {isButtonVisible && (
         <button
-          className="fixed bottom-32 right-8 p-2 bg-white rounded-full shadow-lg hover:bg-gray-50 transition-colors"
+          className="fixed bottom-36 left-1/2 -translate-x-1/2 w-fit right-8 p-2 bg-white rounded-full shadow-lg hover:bg-gray-50 transition-colors"
           onClick={scrollToBottom}
         >
           <ChevronDown className="w-5 h-5 text-gray-600" />
