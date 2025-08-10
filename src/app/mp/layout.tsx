@@ -4,7 +4,7 @@
 import "./mp.css";
 import "katex/dist/katex.min.css";
 import { Poppins } from "next/font/google";
-import Navbar from "./components/global/Navbar";
+import AppSidebar from "./components/global/AppSidebar";
 import { ToastProvider } from "./components/Toast";
 import { QueryProvider } from "@/lib/queryClient";
 const poppins = Poppins({
@@ -24,9 +24,9 @@ export default function RootLayout({
   return (
     <QueryProvider>
       <ToastProvider>
-        <div className="">
-          <Navbar />
-          <main className={`flex-1 relative `}>{children}</main>
+        <div className="flex min-h-screen">
+          <AppSidebar />
+          <main className="flex-1 relative lg:overflow-y-auto lg:h-screen">{children}</main>
         </div>
       </ToastProvider>
     </QueryProvider>

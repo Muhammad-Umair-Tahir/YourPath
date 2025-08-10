@@ -9,7 +9,7 @@ import stateStore from "@/store/zuStore";
 import SettingInput from "../../components/global/Settings/SettingInput";
 import axios from "axios";
 import Cookies from "js-cookie";
-import { getDirtyFields } from "../../../../../util/helpers";
+import { getDirtyFields } from "@/util/helpers";
 
 const SettingsContentArea = () => {
   const [successMessage, setSuccessMessage] = useState("");

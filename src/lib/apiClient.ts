@@ -6,9 +6,7 @@ const GOLANG_API_URL = process.env.NODE_ENV === 'development'
   ? process.env.NEXT_PUBLIC_GOLANG_API_URL || 'https://campuscompanionserver.fly.dev'
   : process.env.NEXT_PUBLIC_GOLANG_API_URL || 'https://campuscompanionserver.fly.dev';
 
-const LLM_API_URL = process.env.NODE_ENV === 'development'
-  ? process.env.NEXT_PUBLIC_LLM_API_URL || 'http://127.0.0.1:8000'
-  : process.env.NEXT_PUBLIC_LLM_API_URL || 'https://your-production-llm-api.com';
+const LLM_API_URL = process.env.NEXT_PUBLIC_LLM_API_URL || 'https://pxs4gntvw7asyuvy243qhmtbly.srv.us';
 
 // Base configuration
 const createBaseConfig = (baseURL: string): AxiosRequestConfig => ({
@@ -70,6 +68,8 @@ addAuthInterceptor(apiClient);
 addAuthInterceptor(llmApiClient);
 export const api = createApiWrapper(apiClient);
 export const llmApi = createApiWrapper(llmApiClient);
+// Friendly alias for LLM client usage
+export const llmClient = llmApi;
 
 // Export clients for advanced usage
 export { apiClient, llmApiClient };

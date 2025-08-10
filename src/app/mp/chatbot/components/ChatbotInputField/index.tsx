@@ -18,7 +18,7 @@ import {
 } from "./constants";
 import { AttachmentWithStatus } from "./types";
 import { useAttachments, useAutoResizeTextarea } from "./hooks";
-import { randomSessionIdGenerator } from "../../../../../../util/func";
+import { randomSessionIdGenerator } from "@/util/helpers";
 import AttachmentPreview from "./AttachmentPreview";
 import { createMessage, countWords, parseAtCommand, uploadToCloudinary } from "./utils";
 import { useToast } from "../../../components/Toast";
@@ -441,7 +441,7 @@ const ChatbotInputField = memo(() => {
   ];
 
   return (
-    <div className={`fixed bottom-0 left-0 right-0 max-w-xl md:max-w-2xl lg:max-w-3xl mx-auto md:px-4 pb-2 lg:pb-6 ${isQuizMode ? "z-50" : ""}`}>
+    <div className={`sticky bottom-0 z-40 w-full max-w-3xl mx-auto px-4 pb-2 lg:pb-6 ${isQuizMode ? "z-50" : ""}`}>
       <div className="flex flex-col relative border rounded-xl shadow-sm shadow-neutral-100 border-neutral-300 bg-white p-1 lg:p-2">
         {attachmentsWithStatus.length > 0 && (
           <AttachmentPreview

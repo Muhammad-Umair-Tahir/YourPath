@@ -117,7 +117,7 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #0d1827;
+  background: #d3d3d360;
   transition: all;
   border-radius: 8px;
 }

@@ -1,19 +1,33 @@
 "use client";
 
-import {useState, useRef, useEffect} from "react";
+import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
-import {User2Icon, LogOut, ExternalLink} from "lucide-react";
-import {motion, AnimatePresence} from "framer-motion";
-import {generateColor, getInitials, profileDropdownLinks} from "../global/constants";
+import { User2Icon, LogOut, ExternalLink } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
+import { generateColor, getInitials, profileDropdownLinks } from "../global/constants";
 import stateStore from "@/store/zuStore";
 import Image from "next/image";
 import { logout } from "@/services/auth";
 
-const ProfileDropdown = () => {
+type DropdownPlacement =
+  | "top"
+  | "top-left"
+  | "top-right"
+  | "bottom"
+  | "bottom-right"
+  | "bottom-left"
+  | "right"
+  | "left";
+
+type ProfileDropdownProps = {
+  placement?: DropdownPlacement;
+};
+
+const ProfileDropdown = ({ placement = "bottom-right" }: ProfileDropdownProps) => {
   const [open, setOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const avatarRef = useRef<HTMLDivElement>(null);
-  const {user, userName} = stateStore();
+  const { user, userName } = stateStore();
 
   const handleDropdown = () => setOpen(!open);
   const handleLogout = () => {
@@ -109,40 +123,44 @@ const ProfileDropdown = () => {
         {open && (
           <motion.div
             ref={dropdownRef}
-            initial={{opacity: 0, y: 10, scale: 0.95}}
-            animate={{opacity: 1, y: 0, scale: 1}}
-            exit={{opacity: 0, y: 10, scale: 0.95}}
-            transition={{duration: 0.15, ease: "easeOut"}}
-            className="absolute top-full right-0 mt-2 w-64 z-50 origin-top-right"
+            initial={
+              placement.startsWith("top")
+                ? { opacity: 0, y: -10, scale: 0.95 }
+                : placement.startsWith("bottom")
+                  ? { opacity: 0, y: 10, scale: 0.95 }
+                  : placement === "left"
+                    ? { opacity: 0, x: -10, scale: 0.95 }
+                    : { opacity: 0, x: 10, scale: 0.95 }
+            }
+            animate={{ opacity: 1, x: 0, y: 0, scale: 1 }}
+            exit={
+              placement.startsWith("top")
+                ? { opacity: 0, y: -10, scale: 0.95 }
+                : placement.startsWith("bottom")
+                  ? { opacity: 0, y: 10, scale: 0.95 }
+                  : placement === "left"
+                    ? { opacity: 0, x: -10, scale: 0.95 }
+                    : { opacity: 0, x: 10, scale: 0.95 }
+            }
+            transition={{ duration: 0.15, ease: "easeOut" }}
+            className={[
+              "absolute z-50 w-64",
+              // Positioning relative to avatar
+              placement === "top" && "bottom-full left-1/2 -translate-x-1/2 mb-2 origin-bottom",
+              placement === "top-right" && "bottom-full right-0 mb-2 origin-bottom-right",
+              placement === "top-left" && "bottom-full left-0 mb-2 origin-bottom-left",
+              placement === "bottom" && "top-full left-1/2 -translate-x-1/2 mt-2 origin-top",
+              placement === "bottom-right" && "top-full right-0 mt-2 origin-top-right",
+              placement === "bottom-left" && "top-full left-0 mt-2 origin-top-left",
+              placement === "right" && "left-full top-1/2 -translate-y-1/2 ml-2 origin-left",
+              placement === "left" && "right-full top-1/2 -translate-y-1/2 mr-2 origin-right",
+            ]
+              .filter(Boolean)
+              .join(" ")}
             role="menu"
             aria-orientation="vertical"
           >
             <div className="rounded-xl shadow-lg overflow-hidden bg-white border border-gray-200">
-              {/* User Info Header */}
-              <div className="px-4 py-3 bg-gray-50">
-                <div className="flex items-center gap-3">
-                  <div
-                    className={`size-12 rounded-full flex items-center justify-center ${avatarColor}`}
-                  >
-                    {user?.img ? (
-                      <Image
-                        width={48}
-                        height={48}
-                        src={user.img}
-                        alt={userName}
-                        className="size-full rounded-full object-cover"
-                      />
-                    ) : (
-                      <span className="font-medium text-white">{getInitials(userName)}</span>
-                    )}
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium text-gray-900 truncate">{userName}</p>
-                    <p className="text-xs text-gray-500 truncate">ID: {user?.id.slice(-6)}</p>
-                  </div>
-                </div>
-              </div>
-
               {/* Navigation Links */}
               <div className="py-2">
                 {profileDropdownLinks.map((link, index) => (

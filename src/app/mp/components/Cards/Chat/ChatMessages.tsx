@@ -2,11 +2,11 @@
 // Imports
 // --------------------
 "use client";
-import {useEffect, useRef} from "react";
+import { useEffect, useRef } from "react";
 import stateStore from "@/store/zuStore";
 import moment from "moment";
-import {isMessageSender} from "../../../../../../util/helpers";
-import {MessageType} from "@/types";
+import { isMessageSender } from "../../../../../util/helpers";
+import { MessageType } from "@/types";
 
 interface GroupedMessages {
   [key: string]: MessageType[];
@@ -15,15 +15,15 @@ interface GroupedMessages {
 // Chat messages code starts here
 // ------------------------
 const ChatMessages = () => {
-  const {user, messages, selectedChat} = stateStore();
+  const { user, messages, selectedChat } = stateStore();
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     if (messagesEndRef.current) {
-      messagesEndRef.current.scrollIntoView({behavior: "smooth"});
+      messagesEndRef.current.scrollIntoView({ behavior: "smooth" });
     }
   }, [messages]);
-  
+
   // ------------------------
   // Filter messages for the selected chat
   // ------------------------
@@ -32,7 +32,7 @@ const ChatMessages = () => {
       (msg.fromId === user?.id && msg.toId === selectedChat?.friendId) ||
       (msg.toId === user?.id && msg.fromId === selectedChat?.friendId),
   );
-  
+
   if (!user) {
     return (
       <div className="flex items-center text-dark-secondary-text justify-center h-full">
@@ -40,7 +40,7 @@ const ChatMessages = () => {
       </div>
     );
   }
-  
+
   // ------------------------
   // ------------------------
   // ------------------------
@@ -55,7 +55,7 @@ const ChatMessages = () => {
     });
     return groups;
   };
-  
+
   // ------------------------
   // ------------------------
   // ------------------------
@@ -80,8 +80,8 @@ const ChatMessages = () => {
       </div>
     );
   };
-  
-  
+
+
   const groupedMessages = groupMessagesByDate(messages || []);
 
   return (
@@ -96,11 +96,10 @@ const ChatMessages = () => {
                 className={`flex items-start gap-3 ${isMessageSender(msg.fromId, user?.id) ? "flex-row-reverse" : ""}`}
               >
                 <div
-                  className={`max-w-[220px] sm:max-w-[400px] break-words rounded-md p-2 m-2 text-light-light-white ${
-                    isMessageSender(msg.fromId, user?.id)
+                  className={`max-w-[220px] sm:max-w-[400px] break-words rounded-md p-2 m-2 text-light-light-white ${isMessageSender(msg.fromId, user?.id)
                       ? "bg-[#16397f]"
                       : "bg-dark-custom-blue-stroke"
-                  } flex flex-col`}
+                    } flex flex-col`}
                 >
                   <p className="mb-1">{msg.content}</p>
                   <span className="text-xs text-light-light-white self-end mt-1">

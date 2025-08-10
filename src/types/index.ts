@@ -87,6 +87,7 @@ type StateType = {
   friendProfile: boolean;
   chats: ChatHistoryType[];
   theme: ThemeType;
+  isCollapsed: boolean;
   setChats: (chats: ChatHistoryType[]) => void;
   setUser: (user: UserType) => void;
   setUserName: (name: string) => void;
@@ -102,6 +103,7 @@ type StateType = {
   setSelectedChat: (selectedChat: ChatHistoryType | null) => void;
   setFriendProfile: (settingfriendProfile: boolean) => void;
   setTheme: (theme: ThemeType) => void;
+  setIsCollapsed: (collapsed: boolean) => void;
 };
 
 type FriendRequestCardProps = {

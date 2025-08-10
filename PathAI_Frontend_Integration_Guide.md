@@ -238,7 +238,7 @@ Payload: { "message": "A user-friendly error message." }
 6. REST API for History 
 To load the list of chats and the content of old conversations, use standard fetch requests 
 to these REST endpoints. 
- 
+
 Remember to include the JWT token in the Authorization header for these 
 requests. 
 A. List All Chats 

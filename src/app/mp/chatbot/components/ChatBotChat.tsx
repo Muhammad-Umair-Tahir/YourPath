@@ -1,11 +1,12 @@
 "use client";
 import { useRef, useEffect, useCallback, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { HighlightPopover } from "@omsimos/react-highlight-popover";
 import ChatbotMessages from "./Messages";
 import { useChatbotStore } from "../../store/chatbotStore";
 import { oneChabotMessage } from "../../components/global/constants";
 import { ChatbotMessageType } from "@/types";
-import { fetchChatHistory } from "../../mpHandler/chatbotChatHandler";
+import { getChatHistory } from "@/services/llmChat";
 import ChatbotInputField from "./ChatbotInputField";
 import NewChat from "./NewChat";
 import { useToast } from "../../components/Toast";
@@ -17,13 +18,15 @@ import InlineQuiz from "../../components/Quiz/InlineQuiz";
 
 // Chatbot chat code starts here
 const ChatBotChat = () => {
-  const { newChat, fetchChat, messages, sessionID, mode, setMessages } = useChatbotStore();
+  const { newChat, fetchChat, messages, sessionID, mode, setMessages, setSessionID, setFetchChat, setNewChat } = useChatbotStore();
   const { showToast } = useToast();
   const [socketConnected, setSocketConnected] = useState(true);
   const [timer, setTimer] = useState<number>(0);
   const [title, setTitle] = useState<string>("");
   const [refresh, setRefresh] = useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(false);
+  const router = useRouter();
+  const searchParams = useSearchParams();
 
   // Drag and drop state
   const [isDragging, setIsDragging] = useState(false);
@@ -128,33 +131,23 @@ const ChatBotChat = () => {
   const fetchChats = useCallback(async () => {
     try {
       setLoading(true);
-      const message: ChatbotMessageType = oneChabotMessage({
+      const greeting: ChatbotMessageType = oneChabotMessage({
         newChat,
         conversation_id: sessionID,
         role: "PathAI",
         category: "chat",
-        content: "Just Wait! Fetching your chats; if any...",
+        content: "Hi there! Fetching your chats...",
       }) as ChatbotMessageType;
-      setMessages([message]);
-      const resp = await fetchChatHistory(sessionID);
+      setMessages([greeting]);
 
-      const greetMessage: ChatbotMessageType = oneChabotMessage({
-        newChat,
-        conversation_id: sessionID,
-        role: "PathAI",
-        category: "chat",
-        content: "Hi there! Up for something new.",
-      }) as ChatbotMessageType;
-
-      if (resp.length <= 0) {
-        setMessages([greetMessage]);
-      } else {
-        const initialMessage: ChatbotMessageType[] = [greetMessage];
-
-        setTitle(resp[0]);
-
-        setMessages([...initialMessage, ...resp[1]]);
+      if (!sessionID) {
+        setMessages([greeting]);
+        return;
       }
+
+      const resp = await getChatHistory(sessionID);
+      setTitle(resp.title || "");
+      setMessages([greeting, ...resp.messages]);
     } catch (error) {
       console.error(`Error fetching chat history: ${error}`);
       const message: ChatbotMessageType = oneChabotMessage({
@@ -177,6 +170,17 @@ const ChatBotChat = () => {
       fetchChats();
     }
   }, [newChat, fetchChat, fetchChats]);
+
+  // Handle opening a chat from sidebar via query param
+  useEffect(() => {
+    const chatId = searchParams.get("chat");
+    if (chatId && chatId !== sessionID) {
+      setSessionID(chatId);
+      setNewChat(false);
+      setFetchChat(true);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchParams]);
 
   // --- Timer Logic (same as before) ---
   useEffect(() => {
@@ -263,7 +267,7 @@ const ChatBotChat = () => {
   }, [handleDragEnter, handleDragLeave, handleDragOver, handleDrop, handleKeyDown, handleWindowBlur]);
 
   return (
-    <div className="mx-4 md:mx-20 lg:mx-28 md:w-[35rem] lg:w-[47rem] xl:w-[47rem] max-w-3xl xl:mx-auto pt-10">
+    <div className="mx-auto w-full max-w-3xl px-4 pt-10">
       {/* Drag and Drop Overlay */}
       {isDragging && (
         <div
@@ -291,17 +295,12 @@ const ChatBotChat = () => {
         </div>
       ) : (
         <>
-          {title.length > 0 && (
-            <div className="fixed top-4 left-1/2 transform -translate-x-1/2 bg-white/80 text-black px-6 py-2 rounded-xl text-lg z-50 backdrop-blur">
-              {title}
-            </div>
-          )}
 
           <HighlightPopover
             renderPopover={({ selection }) => <WordMeaningPopover selection={selection} />}
           >
             <div
-              className={`flex flex-col h-[95vh] ${mode === "quiz" ? "overflow-hidden" : ""}`}
+              className={`flex flex-col min-h-[calc(100vh-10rem)] pb-28 ${mode === "quiz" ? "overflow-hidden" : ""}`}
               ref={chatContainerRef}
             >
               {mode === "quiz" ? (

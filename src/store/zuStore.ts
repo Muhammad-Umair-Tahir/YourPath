@@ -18,6 +18,7 @@ const stateStore = create<StateType>()(
       error: null,
       messages: [] as MessageType[],
       selectedChat: null,
+      isCollapsed: false,
       friendProfile: false,
       chats: [], // Initialize chats as an empty array
       theme: "light",
@@ -39,10 +40,11 @@ const stateStore = create<StateType>()(
       setSelectedChat: (selectedChat: null | ChatHistoryType) => set(() => ({ selectedChat })),
       setFriendProfile: (profile) => set(() => ({ friendProfile: profile })),
       setTheme: (theme: ThemeType) => set(() => ({ theme: theme })),
+      setIsCollapsed: (collapsed: boolean) => set(() => ({ isCollapsed: collapsed })),
     }),
     {
       name: "user-storage",
-      partialize: (state) => ({ userName: state.userName, user: state.user, email: state.email, theme: state.theme }),
+      partialize: (state) => ({ userName: state.userName, user: state.user, email: state.email, theme: state.theme, isCollapsed: state.isCollapsed }),
     },
   ),
 );
