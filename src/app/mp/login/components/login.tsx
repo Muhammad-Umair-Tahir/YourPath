@@ -6,12 +6,15 @@ import { useRouter } from "next/navigation";
 import { Formik, Form, Field } from "formik";
 import { Eye, EyeOff, Mail, Lock, ChevronLeft, AlertCircle, X } from "lucide-react";
 import { useState } from "react";
+import { useMutation } from "@tanstack/react-query";
 import stateStore from "@/store/zuStore";
-import { UserLoginHandler } from "../../mpHandler/regloHandler";
+import { loginUser } from "@/services/auth";
+import type { LoginRequest } from "@/services/auth/interfaces";
 // import GoogleAuth from "../../components/global/GoogleAuth";
 import { useToast } from "../../components/Toast";
 import Link from "next/link";
 import Image from "next/image";
+import Cookies from "js-cookie";
 // ----------------------------
 // Login code starts here
 // ----------------------------
@@ -20,11 +23,82 @@ const Login = () => {
   // Setting vars
   // ----------------------------
   const [showPassword, setShowPassword] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [message, setMessage] = useState<string | undefined>("");
   const setReglo = stateStore((state) => state.setReglo);
-  const route = useRouter();
+  const router = useRouter();
   const { showToast } = useToast();
+
+  // ----------------------------
+  // React Query mutation for login
+  // ----------------------------
+  const loginMutation = useMutation({
+    mutationFn: (credentials: LoginRequest) => loginUser(credentials),
+    onSuccess: (response) => {
+      if (response.status === 200 && response.data) {
+        // Handle successful login - store token and update state
+        if (response.data.token) {
+          const { setUser, setUserName } = stateStore.getState();
+          // Store token in cookies
+          Cookies.set('serviceToken', response.data.token);
+
+          // Update user state
+          if (response.data.user) {
+            setUser(response.data.user);
+            setUserName(response.data.user.name);
+          }
+        }
+
+        showToast({
+          message: "Let's Learn!",
+          status: "success",
+          duration: 3000,
+          position: "bottom-right",
+        });
+        router.push("/mp/chatbot");
+      }
+    },
+    onError: (error: any) => {
+      console.error('Login error:', error);
+      showToast({
+        message: error.message || "An unexpected error occurred",
+        status: "error",
+        duration: 3000,
+        position: "bottom-right",
+      });
+    },
+  });
+
+  // ----------------------------
+  // Handle specific error cases from API response
+  // ----------------------------
+  const handleLoginResponse = (response: any, email: string) => {
+    if (response.status === 401) {
+      showToast({
+        message: response.message || "Incorrect email or password!",
+        status: "error",
+        duration: 3000,
+        position: "bottom-right",
+      });
+    } else if (response.status === 403) {
+      // Email not verified - store email for OTP verification
+      const { setEmail } = stateStore.getState();
+      setEmail(email);
+
+      showToast({
+        message: response.message || "Please verify your email!",
+        status: "error",
+        duration: 3000,
+        position: "bottom-right",
+      });
+      router.push("/mp/login/otp");
+    } else {
+      showToast({
+        message: response.message || "Login failed",
+        status: "error",
+        duration: 3000,
+        position: "bottom-right",
+      });
+    }
+  };
   return (
     <div className="flex gap-10 lg:gap-2 md:mx-2 mx-4 lg:mx-0 h-screen items-center justify-between bg-white text-black">
       <div className="img hidden lg:flex">
@@ -53,48 +127,35 @@ const Login = () => {
         <Formik
           initialValues={{ email: "", password: "", rememberMe: false }}
           onSubmit={async (values) => {
-            setLoading(true);
-            setMessage(""); // Clear any existing errors
             try {
-              const resp = await UserLoginHandler(values);
+              const response = await loginMutation.mutateAsync({
+                email: values.email,
+                password: values.password,
+              });
 
-              if (resp.status === 200) {
-                showToast({
-                  message: "Let's Learn!",
-                  status: "success",
-                  duration: 3000,
-                  position: "bottom-right",
-                });
-                route.push("/mp/chatbot");
-              } else if (resp.status === 401) {
-                setMessage(resp?.message);
-                setLoading(false);
-              } else if (resp.status === 403) {
-                showToast({
-                  message: resp?.message,
-                  status: "error",
-                  duration: 3000,
-                  position: "bottom-right",
-                });
-                setLoading(false);
-                route.push("/mp/login/otp");
+              // Handle non-success status codes that don't throw errors
+              if (response.status !== 200) {
+                handleLoginResponse(response, values.email);
               }
-            } catch (error: any) {
-              setMessage(error);
+            } catch (error) {
+              // Error handling is done in the mutation's onError callback
+              console.error('Form submission error:', error);
             }
           }}
         >
           {() => (
             <Form className="space-y-4 reglo-form lg:my-10">
               {/* Error Message */}
-              {message && (
+              {loginMutation.isError && (
                 <div className="mb-4 p-4 bg-red-50 border border-red-200 rounded-lg flex items-start gap-3 shadow-sm">
                   <AlertCircle className="h-5 w-5 text-red-500 mt-0.5 flex-shrink-0" />
                   <div className="flex-1">
-                    <p className="text-sm text-red-700 font-medium">{message}</p>
+                    <p className="text-sm text-red-700 font-medium">
+                      {loginMutation.error?.message || "Login failed. Please try again."}
+                    </p>
                   </div>
                   <button
-                    onClick={() => setMessage("")}
+                    onClick={() => loginMutation.reset()}
                     className="text-red-400 hover:text-red-600 transition-colors"
                     aria-label="Dismiss error"
                   >
@@ -151,10 +212,11 @@ const Login = () => {
 
               <button
                 type="submit"
-                disabled={loading}
-                className={`w-full bg-blue-600 text-white py-2 rounded-md transition duration-300 ${loading && "bg-gray-500"}`}
+                disabled={loginMutation.isPending}
+                className={`w-full bg-blue-600 text-white py-2 rounded-md transition duration-300 ${loginMutation.isPending && "bg-gray-500 cursor-not-allowed"
+                  }`}
               >
-                {loading ? "Logging in..." : "Login"}
+                {loginMutation.isPending ? "Logging in..." : "Login"}
               </button>
             </Form>
           )}

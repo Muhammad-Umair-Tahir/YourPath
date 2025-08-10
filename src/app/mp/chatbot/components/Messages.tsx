@@ -27,6 +27,16 @@ const ChatbotMessages = memo(() => {
   const [isDropdown, setIsDropdown] = useState<boolean>(true);
   const [showThinking, setShowThinking] = useState(true);
   const [currentMessage, setCurrentMessage] = useState("AI is thinking...");
+  const [thinkingMessageIndex, setThinkingMessageIndex] = useState(0);
+
+  // Enhanced thinking messages with progressive flow
+  const thinkingMessages = [
+    "Thinking...",
+    "Analyzing your request...",
+    "Processing information...",
+    "Generating response...",
+    "Almost ready...",
+  ];
 
   const [selectedAttachment, setSelectedAttachment] = useState<{
     url: string;
@@ -170,9 +180,15 @@ const ChatbotMessages = memo(() => {
   // Handle thinking events
   const handleThinkingStart = useCallback(() => {
     console.log('PathAI started thinking...');
+
+    // Reset thinking message index and start with first message
+    setThinkingMessageIndex(0);
+    setCurrentMessage(thinkingMessages[0]);
+    setShowThinking(true);
+
     // Add or update thinking message to chat
     const thinkingMessage = {
-      content: "PathAI is thinking...",
+      content: thinkingMessages[0],
       role: "PathAI",
       conversation_id: sessionID,
       category: "chat",
@@ -185,10 +201,14 @@ const ChatbotMessages = memo(() => {
       return [...filteredPrev, thinkingMessage];
     });
     // Note: Input should remain enabled during thinking
-  }, [sessionID, setMessages]);
+  }, [sessionID, setMessages, thinkingMessages]);
 
   const handleThinkingEnd = useCallback(() => {
     console.log('PathAI finished thinking...');
+
+    // Stop the thinking animation
+    setShowThinking(false);
+
     // Remove thinking message, could show typing indicator here if needed
     setMessages((prev: any[]) => {
       const filtered = prev.filter((msg: any) => msg.type !== "thinking");
@@ -227,23 +247,32 @@ const ChatbotMessages = memo(() => {
 
   if (mode === "quiz") return null;
 
-  const sampleMessages = [
-    "AI is thinking...",
-    "Processing your request...",
-    "Analyzing data...",
-    "Generating response...",
-    "Almost ready...",
-  ];
-
+  // Progressive thinking message cycling
   useEffect(() => {
     if (!showThinking) return;
-    const interval = setInterval(() => {
-      setCurrentMessage(sampleMessages[Math.floor(Math.random() * sampleMessages.length)]);
-    }, 2000);
-    return () => clearInterval(interval);
-  }, [showThinking]);
 
-  const sampleMessage = { content: currentMessage };
+    const interval = setInterval(() => {
+      setThinkingMessageIndex((prevIndex) => {
+        const nextIndex = (prevIndex + 1) % thinkingMessages.length;
+        setCurrentMessage(thinkingMessages[nextIndex]);
+
+        // Update the thinking message in the chat in real-time
+        setMessages((prev: any[]) => {
+          return prev.map((msg: any) =>
+            msg.type === "thinking"
+              ? { ...msg, content: thinkingMessages[nextIndex] }
+              : msg
+          );
+        });
+
+        return nextIndex;
+      });
+    }, 2000);
+
+    return () => clearInterval(interval);
+  }, [showThinking, thinkingMessages, setMessages]);
+
+
 
   return (
     <>
@@ -335,9 +364,11 @@ const ChatbotMessages = memo(() => {
                             </div>
                           </div>
                         </div>
-                        <div className="pt-1.5">
-                          <div className="text-md animate-in fade-in duration-700 ease-in-out text-shimmer-gray">
-                            {message.content || currentMessage}
+                        <div className="pt-2">
+                          <div className="text-md animate-pulse text-shimmer-gray flex items-center">
+                            <span key={thinkingMessageIndex} className="animate-in fade-in duration-500">
+                              {currentMessage}
+                            </span>
                           </div>
                         </div>
                       </div>

@@ -2,28 +2,22 @@
 
 import {useState, useRef, useEffect} from "react";
 import Link from "next/link";
-import {User2Icon, LogOut, ChevronDown, ExternalLink} from "lucide-react";
+import {User2Icon, LogOut, ExternalLink} from "lucide-react";
 import {motion, AnimatePresence} from "framer-motion";
 import {generateColor, getInitials, profileDropdownLinks} from "../global/constants";
 import stateStore from "@/store/zuStore";
-import Cookies from "js-cookie";
-import {useChatbotStore} from "../../store/chatbotStore";
 import Image from "next/image";
+import { logout } from "@/services/auth";
 
 const ProfileDropdown = () => {
   const [open, setOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const avatarRef = useRef<HTMLDivElement>(null);
   const {user, userName} = stateStore();
-  const {setFetchChat, setNewChat} = useChatbotStore();
 
   const handleDropdown = () => setOpen(!open);
-
   const handleLogout = () => {
-    Cookies.remove("serviceToken");
-    setFetchChat(false);
-    setNewChat(true);
-    location.reload();
+    logout();
   };
 
   // Close dropdown when clicking outside
