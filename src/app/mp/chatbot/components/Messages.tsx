@@ -89,6 +89,13 @@ const ChatbotMessages = memo(() => {
     }
   }, []);
 
+  // Allow other components to request a scroll-to-bottom explicitly
+  useEffect(() => {
+    const handleExternalScroll = () => scrollToBottom();
+    window.addEventListener("chat-scroll-to-bottom", handleExternalScroll as EventListener);
+    return () => window.removeEventListener("chat-scroll-to-bottom", handleExternalScroll as EventListener);
+  }, []);
+
   // Disable auto-scroll entirely; only scroll when user clicks the button
 
   useEffect(() => {

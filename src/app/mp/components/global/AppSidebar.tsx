@@ -17,8 +17,8 @@ import { usePathname, useRouter } from "next/navigation";
 import Cookies from "js-cookie";
 import { socket } from "@/lib/socketClient";
 import { randomSessionIdGenerator } from "@/util/helpers";
-import { getChats } from "@/services/llmChat";
-import { useQuery } from "@tanstack/react-query";
+import { getChats, type ChatListItem } from "@/services/llmChat";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 
 type AppSidebarProps = {
   onNewChat?: () => void;
@@ -60,7 +60,8 @@ const AppSidebar = ({ onNewChat, onSearch, className }: AppSidebarProps) => {
 
   // Fetch chat list via React Query only when authenticated
   const token = Cookies.get("serviceToken");
-  const { data: chats = [], isLoading: loadingChats, error: chatsError } = useQuery({
+  const queryClient = useQueryClient();
+  const { data: chats = [], isLoading: loadingChats, error: chatsError } = useQuery<ChatListItem[], any, ChatListItem[], [string, boolean]>({
     queryKey: ["llm-chats", Boolean(token)],
     queryFn: getChats,
     enabled: Boolean(token),
@@ -74,7 +75,7 @@ const AppSidebar = ({ onNewChat, onSearch, className }: AppSidebarProps) => {
   });
   const chatError = chatsError ? (chatsError as Error).message : null;
 
-  const groupedChats = useMemo(() => {
+  const groupedChats = useMemo((): Array<[string, ChatListItem[]]> => {
     // Sort chats by last_updated desc if available
     const sorted = [...chats].sort((a, b) => {
       const ta = a.last_updated ? new Date(a.last_updated).getTime() : 0;
@@ -82,7 +83,7 @@ const AppSidebar = ({ onNewChat, onSearch, className }: AppSidebarProps) => {
       return tb - ta;
     });
 
-    const groups = new Map<string, typeof sorted>();
+    const groups = new Map<string, ChatListItem[]>();
     const todayStr = new Date().toDateString();
 
     for (const c of sorted) {
@@ -97,7 +98,7 @@ const AppSidebar = ({ onNewChat, onSearch, className }: AppSidebarProps) => {
     }
 
     // Preserve order: Today first, then the rest in insertion order
-    const entries: Array<[string, typeof sorted]> = [];
+    const entries: Array<[string, ChatListItem[]]> = [];
     if (groups.has("Today")) entries.push(["Today", groups.get("Today")!]);
     for (const [k, v] of groups.entries()) if (k !== "Today") entries.push([k, v]);
     return entries;
@@ -266,17 +267,18 @@ const AppSidebar = ({ onNewChat, onSearch, className }: AppSidebarProps) => {
                         {groupedChats.map(([group, items]) => (
                           <div key={group}>
                             <div className="text-[11px] uppercase tracking-wide text-gray-400 px-2">{group}</div>
-                            <div className="mt-1 space-y-1">
+                            <ul className="mt-1 space-y-1">
                               {items.map((c) => (
-                                <button
-                                  key={c.chat_id}
-                                  className="w-full text-left px-3 py-2 rounded-xl hover:bg-gray-100 text-sm text-gray-800"
-                                  onClick={() => router.push(`/mp/chatbot?chat=${encodeURIComponent(c.chat_id)}`)}
-                                >
-                                  <span className="truncate block">{c.title || c.chat_id}</span>
-                                </button>
+                                <li key={c.chat_id} className="animate-in fade-in slide-in-from-left-1 duration-200">
+                                  <button
+                                    className="w-full text-left px-3 py-2 rounded-xl hover:bg-gray-100 text-sm text-gray-800"
+                                    onClick={() => router.push(`/mp/chatbot?chat=${encodeURIComponent(c.chat_id)}`)}
+                                  >
+                                    <span className="truncate block">{c.title || c.chat_id}</span>
+                                  </button>
+                                </li>
                               ))}
-                            </div>
+                            </ul>
                           </div>
                         ))}
                       </div>

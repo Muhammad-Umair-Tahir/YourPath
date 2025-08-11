@@ -3,7 +3,7 @@
 import type React from "react";
 import { useState, useEffect, useRef, useMemo, useCallback } from "react";
 import { Prism as SyntaxHighlighter } from "react-syntax-highlighter";
-import { dracula } from "react-syntax-highlighter/dist/esm/styles/prism";
+import { oneLight } from "react-syntax-highlighter/dist/esm/styles/prism";
 import { Check, Copy, Code, Terminal, FileCode, Download, AlertOctagon } from "lucide-react";
 // import {useMainAppStore} from "../store/mainAppStore";
 
@@ -331,84 +331,67 @@ const CodeBlock: React.FC<CodeBlockProps> = ({
     );
   }
 
-  // For non-Mermaid code blocks, use the original styling
+  // For non-Mermaid code blocks, render a minimal, light theme block
   return (
-    <div className="group relative my-6 rounded-xl w-full border border-dark-button-blue shadow-md transition-all duration-300 hover:shadow-lg overflow-hidden">
-      {/* Header with filename and language */}
-      <div className="flex items-center justify-between px-4 py-2 bg-dark-text-hover">
-        {fileName ? (
-          <div className="flex items-center space-x-2 text-sm text-white/80">
-            <FileCode className="h-4 w-4" />
-            <span className="font-medium truncate max-w-[180px]">{fileName}</span>
-          </div>
-        ) : (
-          <div className="flex items-center space-x-2 text-sm text-white/80">
-            {languageInfo.icon}
-            <span className="font-medium">{languageInfo.label}</span>
-          </div>
-        )}
-
-        <div className="flex space-x-2">
-          <button
-            onClick={handleCopy}
-            className={`
-              flex items-center space-x-1.5 px-3 py-2 rounded-md text-xs font-medium
-              transition-all duration-300 focus:outline-none
-              ${copied ? "bg-green-100 text-green-700" : "text-white/80 border border-white/80 hover:bg-gray-200 hover:text-gray-700"}
-            `}
-            aria-label={copied ? "Copied to clipboard" : "Copy to clipboard"}
-          >
-            {copied ? (
-              <>
-                <Check className="h-3.5 w-3.5" />
-                <span>Copied!</span>
-              </>
-            ) : (
-              <>
-                <Copy className="h-3.5 w-3.5" />
-                <span>Copy</span>
-              </>
-            )}
-          </button>
+    <div className="group relative my-4 rounded-lg w-full border border-gray-200 bg-white overflow-hidden">
+      <div className="flex items-center justify-between px-3 py-2 border-b border-gray-100 bg-white">
+        <div className="flex items-center gap-2 text-sm text-gray-700">
+          {languageInfo.icon}
+          <span className="font-medium">{languageInfo.label}</span>
+          {fileName && (
+            <span className="ml-2 text-xs text-gray-400 truncate max-w-[160px]">{fileName}</span>
+          )}
         </div>
+        <button
+          onClick={handleCopy}
+          className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-medium border transition-colors
+            ${copied ? "bg-green-50 text-green-700 border-green-200" : "text-gray-600 border-gray-200 hover:bg-gray-50"}
+          `}
+          aria-label={copied ? "Copied to clipboard" : "Copy to clipboard"}
+        >
+          {copied ? (
+            <>
+              <Check className="h-3.5 w-3.5" />
+              <span>Copied</span>
+            </>
+          ) : (
+            <>
+              <Copy className="h-3.5 w-3.5" />
+              <span>Copy</span>
+            </>
+          )}
+        </button>
       </div>
 
-      {/* Code content */}
       <div className="w-full overflow-x-auto">
         <SyntaxHighlighter
           language={language}
-          style={dracula}
+          style={oneLight}
           showLineNumbers={showLineNumbers}
-          wrapLines={true}
+          wrapLines
           lineNumberStyle={{
-            minWidth: "2.5em",
-            paddingRight: "1em",
-            color: "#6B7280",
+            minWidth: "2.25em",
+            paddingRight: "0.75em",
+            color: "#9CA3AF",
             textAlign: "left",
             userSelect: "none",
           }}
           customStyle={{
             margin: 0,
+            background: "transparent",
             borderRadius: 0,
-            padding: "1rem",
+            padding: "0.875rem 1rem",
             fontSize: "0.9rem",
-            width: "100%"
+            width: "100%",
           }}
           codeTagProps={{
             className: "font-mono",
-            style: { whiteSpace: "pre" }
+            style: { whiteSpace: "pre" },
           }}
         >
           {value}
         </SyntaxHighlighter>
       </div>
-
-      {/* Optional footer with additional info */}
-      {value.length > 5 && (
-        <div className="px-4 py-1.5 text-xs text-white/80 bg-dark-text-hover border-t border-dark-button-blue ">
-          {value.split("\n").length} lines
-        </div>
-      )}
     </div>
   );
 };

@@ -63,9 +63,9 @@ const AgentButton = ({
 
   // Tailwind size variants for button
   const sizes = {
-    sm: "text-xs py-1.5 px-3 rounded-md",
-    md: "text-sm py-2 px-4 rounded-lg",
-    lg: "text-base py-2.5 px-5 rounded-lg",
+    sm: "text-xs py-1.5 px-3 rounded-full",
+    md: "text-sm py-2 px-4 rounded-full",
+    lg: "text-base py-2.5 px-5 rounded-full",
   };
 
   // Icon size adjusts based on button size

@@ -2,7 +2,7 @@ import Cookies from "js-cookie";
 import type { ChatbotMessageType } from "@/types";
 import { llmClient } from "@/lib/apiClient";
 
-type ChatListItem = {
+export type ChatListItem = {
   chat_id: string;
   title: string;
   last_updated?: string;
@@ -33,7 +33,10 @@ function getAuthHeaders(): HeadersInit {
 }
 
 export async function getChats(): Promise<ChatListItem[]> {
-  const resp = await llmClient.GET<ChatListResponse | any>(`/api/v1/chats`);
+  const resp = await llmClient.GET<ChatListResponse | any>(`/api/v1/chats`, {
+    // bypass caches and CDNs aggressively
+    headers: { 'cache-control': 'no-cache' },
+  });
   const data = resp.data as ChatListResponse | any;
   return (data?.chats || data || []) as ChatListItem[];
 }

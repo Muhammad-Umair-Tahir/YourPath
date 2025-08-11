@@ -22,6 +22,7 @@ import { randomSessionIdGenerator } from "@/util/helpers";
 import AttachmentPreview from "./AttachmentPreview";
 import { createMessage, countWords, parseAtCommand, uploadToCloudinary } from "./utils";
 import { useToast } from "../../../components/Toast";
+import { useQueryClient } from "@tanstack/react-query";
 
 const ChatbotInputField = memo(() => {
   const {
@@ -39,6 +40,7 @@ const ChatbotInputField = memo(() => {
     setMessages,
     setThinking,
   } = useChatbotStore();
+  const queryClient = useQueryClient();
 
   // Refs
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
@@ -137,6 +139,7 @@ const ChatbotInputField = memo(() => {
     try {
       // Only create new session ID if we don't have one
       let currentSessionId = sessionID;
+      const wasNewChat = newChat || !currentSessionId;
       if (!currentSessionId) {
         currentSessionId = await ensureSession();
       }
@@ -166,6 +169,9 @@ const ChatbotInputField = memo(() => {
       setRemainingWords(allowedWords);
       setAttachmentsWithStatus([]);
 
+      // Request scroll to bottom when a user sends a message
+      window.dispatchEvent(new Event("chat-scroll-to-bottom"));
+
       // Socket communication
       await socket.connect();
       await socket.emit("join_room", { chat_id: currentSessionId });
@@ -180,8 +186,41 @@ const ChatbotInputField = memo(() => {
         content: THINKING_MESSAGE
       });
       setMessages((prev: any[]) => [...prev.filter((m: any) => m.type !== "thinking"), thinkingMessage]);
+      window.dispatchEvent(new Event("chat-scroll-to-bottom"));
 
+      // Emit message and proactively refresh chat list quickly for immediacy
       await socket.emit("user_message", userMessage);
+      if (wasNewChat) {
+        queryClient.invalidateQueries({
+          predicate: (q) => Array.isArray(q.queryKey) && q.queryKey[0] === "llm-chats",
+        });
+      }
+
+      // If this was a brand-new chat, optimistically add it to sidebar and refetch shortly after
+      if (wasNewChat && currentSessionId) {
+        const optimisticItem = {
+          chat_id: currentSessionId,
+          title: messageText?.trim().slice(0, 40) || "New Chat",
+          last_updated: new Date().toISOString(),
+        };
+
+        const trySet = (key: any[]) => {
+          queryClient.setQueryData<any[]>(key, (prev) => {
+            if (!prev) return [optimisticItem];
+            const exists = prev.some((c: any) => c?.chat_id === optimisticItem.chat_id);
+            if (exists) return prev;
+            return [optimisticItem, ...prev];
+          });
+        };
+        trySet(["llm-chats", true]);
+        trySet(["llm-chats", false]);
+
+        // Fast refetch to reconcile cache ASAP
+        queryClient.refetchQueries({
+          predicate: (q) => Array.isArray(q.queryKey) && q.queryKey[0] === "llm-chats",
+          type: "active",
+        });
+      }
     } catch (error) {
       console.error(`Error sending message: ${error}`);
       addErrorMessage(ERROR_MESSAGE);
@@ -489,11 +528,6 @@ const ChatbotInputField = memo(() => {
                 isVisible={attachmentDropdown && !isQuizMode}
               />
             </div>
-            <Tooltip title="Search the internet" placement="top">
-              <button disabled={isInputDisabled} onClick={() => setInternet(!internet)} className={`chatIconButton group hover:bg-logo-primary/10 ${isQuizMode ? "opacity-50 cursor-not-allowed" : ""}`} aria-label="Search the Internet">
-                <GlobeIcon className={`chatIcon hover:text-logo-primary ${internet ? "text-logo-primary" : "text-neutral-400"}`} />
-              </button>
-            </Tooltip>
           </div>
           <div className="right">
             <Tooltip title={pendingMessage ? "Message queued - waiting for uploads" : isUploading ? "Send message (will wait for uploads to complete)" : "Send message"} placement="top">
