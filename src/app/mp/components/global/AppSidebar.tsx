@@ -14,7 +14,7 @@ import ProfileDropdown from "../../components/Profile/ProfileDropdown";
 import stateStore from "@/store/zuStore";
 import { useChatbotStore } from "../../store/chatbotStore";
 import ChatHistoryModal from "../../components/Modal/ChatHistoryModal";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { socket } from "@/lib/socketClient";
 import { randomSessionIdGenerator } from "@/util/helpers";
 import { getChats } from "@/services/llmChat";
@@ -34,6 +34,8 @@ type AppSidebarProps = {
  * - Mobile: top bar with burger (left) and new chat (right). Drawer slides in
  */
 const AppSidebar = ({ onNewChat, onSearch, className }: AppSidebarProps) => {
+  const pathname = usePathname();
+  const hideSidebar = pathname?.startsWith("/mp/login") || pathname?.startsWith("/mp/register");
   const { user, userName, isCollapsed, setIsCollapsed } = stateStore();
   const router = useRouter();
   const setSessionID = useChatbotStore((s) => s.setSessionID);
@@ -163,10 +165,14 @@ const AppSidebar = ({ onNewChat, onSearch, className }: AppSidebarProps) => {
     </div>
   );
 
+  if (hideSidebar) {
+    return null;
+  }
+
   return (
     <>
       {/* Mobile Top Bar */}
-      <div className="lg:hidden sticky top-0 z-30 flex items-center justify-between bg-back-white px-3 py-2 border-b border-gray-200">
+      <div className="lg:hidden sticky top-0 z-30 flex items-center justify-between bg-transparent px-3 py-2">
         <button
           className={iconBtn}
           aria-label="Open sidebar"

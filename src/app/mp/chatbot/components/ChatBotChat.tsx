@@ -15,6 +15,8 @@ import WordMeaningPopover from "./Popover";
 import { Upload } from "lucide-react";
 import { ALLOWED_FILE_TYPES, ALLOWED_MIME_TYPES } from "@/data/constants";
 import InlineQuiz from "../../components/Quiz/InlineQuiz";
+import dropFolder from '@/assets/images/dropFolder.svg'
+import Image from "next/image";
 
 // Chatbot chat code starts here
 const ChatBotChat = () => {
@@ -131,23 +133,13 @@ const ChatBotChat = () => {
   const fetchChats = useCallback(async () => {
     try {
       setLoading(true);
-      const greeting: ChatbotMessageType = oneChabotMessage({
-        newChat,
-        conversation_id: sessionID,
-        role: "PathAI",
-        category: "chat",
-        content: "Hi there! Fetching your chats...",
-      }) as ChatbotMessageType;
-      setMessages([greeting]);
-
       if (!sessionID) {
-        setMessages([greeting]);
         return;
       }
 
       const resp = await getChatHistory(sessionID);
       setTitle(resp.title || "");
-      setMessages([greeting, ...resp.messages]);
+      setMessages([...resp.messages]);
     } catch (error) {
       console.error(`Error fetching chat history: ${error}`);
       const message: ChatbotMessageType = oneChabotMessage({
@@ -267,23 +259,23 @@ const ChatBotChat = () => {
   }, [handleDragEnter, handleDragLeave, handleDragOver, handleDrop, handleKeyDown, handleWindowBlur]);
 
   return (
-    <div className="mx-auto w-full max-w-3xl px-4 pt-10">
+    <div className="mx-auto w-full px-4 pt-10">
       {/* Drag and Drop Overlay */}
       {isDragging && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm cursor-pointer"
+          className="fixed inset-0 z-50 w-full mx-auto flex items-center justify-center bg-black/30 backdrop-blur-xs cursor-pointer"
           onClick={closeDragOverlay}
         >
           <div
-            className="border-2 border-dashed border-logo-primary bg-white/50 rounded-2xl p-12 m-8 flex flex-col items-center justify-center text-center max-w-md mx-auto shadow-2xl"
+            className="rounded-2xl p-12 m-8 flex flex-col items-center justify-center text-center max-w-md mx-auto"
             onClick={(e) => e.stopPropagation()} // Prevent closing when clicking on the drop zone itself
           >
-            <Upload className="w-16 h-16 text-logo-primary mb-4" />
-            <h3 className="text-xl font-semibold text-gray-800 mb-2">
+            <Image src={dropFolder} alt="dropFolder" className="w-20 h-20 text-logo-primary mb-4" />
+            <h3 className="text-xl font-semibold text-white mb-2">
               Drop your files here
             </h3>
-            <p className="text-neutral-500 text-sm">
-              Supports JPG, PNG, PDF, and DOCX files
+            <p className="text-white text-md">
+              Supports JPG, PNG, and PDF files
             </p>
           </div>
         </div>
@@ -300,9 +292,10 @@ const ChatBotChat = () => {
             renderPopover={({ selection }) => <WordMeaningPopover selection={selection} />}
           >
             <div
-              className={`flex flex-col min-h-[calc(100vh-10rem)] pb-28 ${mode === "quiz" ? "overflow-hidden" : ""}`}
+              className={`flex flex-col max-w-4xl mx-auto min-h-[calc(100vh-10rem)] pb-5 ${mode === "quiz" ? "overflow-hidden" : ""}`}
               ref={chatContainerRef}
             >
+
               {mode === "quiz" ? (
                 <InlineQuiz sessionId={sessionID} />
               ) : (

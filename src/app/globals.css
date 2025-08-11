@@ -123,6 +123,6 @@
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #101d30;
+  background: #d3d3d3;
   transition: all;
 }

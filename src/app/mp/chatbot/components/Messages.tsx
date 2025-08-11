@@ -10,11 +10,9 @@ import Cookies from "js-cookie";
 import HighlightedMessage from "../../components/global/HighlightedMessage";
 import ChatAlert from "../../components/global/ChatAlert";
 import quizStore from "../../store/quizStore";
-import QuizModal from "../../components/Quiz/quiz";
-import InlineQuiz from "../../components/Quiz/InlineQuiz";
 
 const ChatbotMessages = memo(() => {
-  const { showQuiz, setQuiz, setShowQuiz, setQuizId } = quizStore();
+  const { setQuiz, setShowQuiz, setQuizId } = quizStore();
   const token = Cookies.get("serviceToken");
   const messages = useChatbotStore(useCallback((state) => state.messages, []));
   const sessionID = useChatbotStore(useCallback((state) => state.sessionID, []));
@@ -22,9 +20,6 @@ const ChatbotMessages = memo(() => {
   const setMode = useChatbotStore(useCallback((state) => state.setMode, []));
   const setMessages = useChatbotStore(useCallback((state) => state.setMessages, []));
   const [isButtonVisible, setIsButtonVisible] = useState(false);
-  const [thinkingMessage, setThinkingMessage] = useState<string | null>(null);
-  const [thinkingMode, setThinkingMode] = useState<boolean>(false);
-  const [isDropdown, setIsDropdown] = useState<boolean>(true);
   const [showThinking, setShowThinking] = useState(true);
   const [currentMessage, setCurrentMessage] = useState("AI is thinking...");
   const [thinkingMessageIndex, setThinkingMessageIndex] = useState(0);
@@ -94,7 +89,7 @@ const ChatbotMessages = memo(() => {
     }
   }, []);
 
-  useEffect(() => scrollToBottom(), [messages]);
+  // Disable auto-scroll entirely; only scroll when user clicks the button
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -118,7 +113,6 @@ const ChatbotMessages = memo(() => {
     (data: any) => {
       console.log('Received pathai_chunk:', data);
       setMessages((prev: any[]) => {
-        console.log('Messages before chunk processing:', prev.length, 'thinking messages:', prev.filter(m => m.type === "thinking").length);
         const filteredPrev = prev.filter((msg: any) => msg.type !== "thinking");
         const lastMessage = filteredPrev[filteredPrev.length - 1];
 
@@ -150,7 +144,6 @@ const ChatbotMessages = memo(() => {
   // Handle quiz artifact generation
   const handleQuizArtifactGenerated = useCallback(
     (data: any) => {
-      console.log('Quiz artifact generated:', data);
       const { intro_text, quiz_id, topic, quiz_data } = data;
 
       // Store quiz data in quiz store
@@ -179,8 +172,6 @@ const ChatbotMessages = memo(() => {
 
   // Handle thinking events
   const handleThinkingStart = useCallback(() => {
-    console.log('PathAI started thinking...');
-
     // Reset thinking message index and start with first message
     setThinkingMessageIndex(0);
     setCurrentMessage(thinkingMessages[0]);
@@ -204,22 +195,18 @@ const ChatbotMessages = memo(() => {
   }, [sessionID, setMessages, thinkingMessages]);
 
   const handleThinkingEnd = useCallback(() => {
-    console.log('PathAI finished thinking...');
-
     // Stop the thinking animation
     setShowThinking(false);
 
     // Remove thinking message, could show typing indicator here if needed
     setMessages((prev: any[]) => {
       const filtered = prev.filter((msg: any) => msg.type !== "thinking");
-      console.log('Removed thinking messages, remaining:', filtered.length);
       return filtered;
     });
   }, [setMessages]);
 
   // Handle generation complete
   const handleGenerationComplete = useCallback(() => {
-    console.log('Generation complete');
     // Re-enable input field, stop any cursors, etc.
   }, []);
 
@@ -277,7 +264,7 @@ const ChatbotMessages = memo(() => {
   return (
     <>
       <div
-        className="flex-1 py-8 lg:px-8 xl:pr-14 xl:pl-0 space-y-6 mx-auto mb-20 md:mb-32 w-full md:w-[39rem] lg:w-[50rem] scroll-container"
+        className="flex-1 py-8 lg:px-8 xl:pr-14 xl:pl-0 space-y-6 mx-auto w-full md:w-[39rem] lg:w-[55rem] scroll-container"
         ref={scrollContainerRef}
       >
         {messages.map((message: any, index: number) => {
@@ -304,7 +291,7 @@ const ChatbotMessages = memo(() => {
               <div
                 className={`inline-block rounded-xl break-words overflow-x-scroll scroll-container p-1 ${message.role !== "PathAI"
                   ? "text-light-light-black max-w-2xl lg:max-w-xl"
-                  : "text-light-light-black sm:max-w-xl lg:max-w-3xl"
+                  : "text-light-light-black w-full"
                   }`}
               >
                 {message.role !== "PathAI" ? (
@@ -359,9 +346,6 @@ const ChatbotMessages = memo(() => {
                       <div className="flex items-start space-x-4 py-1.5">
                         <div className="flex-shrink-0">
                           <div className="relative">
-                            <div className="w-12 h-12 flex items-center justify-center">
-                              <Image src="/Logo/logo.svg" width={40} height={40} alt="MyPath AI" />
-                            </div>
                           </div>
                         </div>
                         <div className="pt-2">
@@ -376,13 +360,10 @@ const ChatbotMessages = memo(() => {
                       <>
                         <div className="flex-shrink-0">
                           <div className="relative">
-                            <div className="w-12 h-12 flex items-center justify-center">
-                              <Image src="/Logo/logo.svg" width={40} height={40} alt="MyPath AI" />
-                            </div>
                           </div>
                         </div>
-                        <div className="flex-1 min-w-0 max-w-3xl">
-                          <div className="group">
+                        <div className="flex-1 w-full">
+                          <div className="group w-full">
                             {message.content && (
                               <div className="py-1.5">
                                 <div className="prose prose-sm max-w-none">
@@ -391,7 +372,7 @@ const ChatbotMessages = memo(() => {
                               </div>
                             )}
                             {/* Quiz Start Button */}
-                            <div className="mt-4 p-4 bg-blue-50 rounded-lg border border-blue-200">
+                            <div className="mt-4 w-full p-4 bg-blue-50 rounded-lg border border-blue-200">
                               <div className="flex items-center justify-between">
                                 <div>
                                   <h4 className="font-medium text-blue-900">Quiz: {message.topic}</h4>
@@ -428,9 +409,6 @@ const ChatbotMessages = memo(() => {
                       <>
                         <div className="flex-shrink-0">
                           <div className="relative">
-                            <div className="w-12 h-12 flex items-center justify-center">
-                              <Image src="/Logo/logo.svg" width={40} height={40} alt="MyPath AI" />
-                            </div>
                           </div>
                         </div>
                         <div className="flex-1 min-w-0 max-w-3xl">

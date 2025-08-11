@@ -441,8 +441,8 @@ const ChatbotInputField = memo(() => {
   ];
 
   return (
-    <div className={`sticky bottom-0 z-40 w-full max-w-3xl mx-auto px-4 pb-2 lg:pb-6 ${isQuizMode ? "z-50" : ""}`}>
-      <div className="flex flex-col relative border rounded-xl shadow-sm shadow-neutral-100 border-neutral-300 bg-white p-1 lg:p-2">
+    <div className={`sticky bottom-0 z-40 w-full mx-auto px-4 pb-2 lg:pb-6 pt-2 bg-white ${isQuizMode ? "z-50" : ""}`}>
+      <div className="flex flex-col max-w-3xl mx-auto relative border rounded-xl shadow-sm shadow-neutral-100 border-neutral-300 bg-white p-1 lg:p-2">
         {attachmentsWithStatus.length > 0 && (
           <AttachmentPreview
             attachments={attachmentsWithStatus}

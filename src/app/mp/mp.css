@@ -72,4 +72,35 @@
     @apply hidden group-hover:flex text-xs font-semibold;
   }
 
+  /* Thin light gray scrollbar utility (WebKit + Firefox) */
+  .thin-scrollbar {
+    scrollbar-width: thin;
+    /* Firefox */
+    scrollbar-color: #d1d5db transparent;
+    /* Firefox thumb, track */
+  }
+
+  .thin-scrollbar::-webkit-scrollbar {
+    width: 6px;
+    /* Chrome/Safari/Edge */
+  }
+
+  .thin-scrollbar::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .thin-scrollbar::-webkit-scrollbar-thumb {
+    background-color: #d1d5db;
+    /* gray-300 */
+    border-radius: 9999px;
+  }
+
+  /* Firefox-specific reinforcement */
+  @-moz-document url-prefix() {
+    .thin-scrollbar {
+      scrollbar-width: thin !important;
+      scrollbar-color: #d1d5db transparent !important;
+    }
+  }
+
 }

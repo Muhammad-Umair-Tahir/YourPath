@@ -1,15 +1,14 @@
 "use client";
 
-import {useState, useEffect, useRef} from "react";
-import {Search, X, MessageSquare, Clock, History} from "lucide-react";
-import {motion, AnimatePresence} from "framer-motion";
-import {DeleteButton, MoreButton, ShareButton} from "../CopyButton";
-import axios from "axios";
-import {useChatbotStore} from "../../store/chatbotStore";
-import {useRouter} from "next/navigation";
-import {clearChat} from "../../mpHandler/chatbotChatHandler";
+import { useState, useEffect, useRef } from "react";
+import { Search, X, MessageSquare, Clock, History } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
+import { DeleteButton, MoreButton, ShareButton } from "../CopyButton";
+import { useChatbotStore } from "../../store/chatbotStore";
+import { useRouter } from "next/navigation";
+import { clearChat } from "../../mpHandler/chatbotChatHandler";
 // import ConfirmationModal from "./ConfirmationModal";
-import {set} from "lodash";
+import { getChats } from "@/services/llmChat";
 interface ChatItem {
   id: string;
   title: string;
@@ -18,7 +17,7 @@ interface ChatItem {
   lastUpdated: string; // Added for sorting
 }
 
-const ChatHistoryModal = ({setShowChatHistory}: {setShowChatHistory: (value: boolean) => void}) => {
+const ChatHistoryModal = ({ setShowChatHistory }: { setShowChatHistory: (value: boolean) => void }) => {
   const [deleteChat, setDeleteChat] = useState<boolean>(false);
   const [deleteChatId, setDeleteChatId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
@@ -27,33 +26,32 @@ const ChatHistoryModal = ({setShowChatHistory}: {setShowChatHistory: (value: boo
   const searchInputRef = useRef<HTMLInputElement>(null);
   const [chats, setChats] = useState<ChatItem[]>([]);
   const [loading, setLoading] = useState(true);
-  const {setSessionID, setFetchChat} = useChatbotStore();
+  const { setSessionID, setFetchChat } = useChatbotStore();
   const route = useRouter();
 
   useEffect(() => {
     const fetchOlderChats = async () => {
       try {
         setLoading(true);
-        const resp = await axios.get("/api/chatbot");
+        const list = await getChats();
 
-        if (resp.status === 200) {
-          // Transform API response to ChatItem format
-          const transformedChats = resp.data.message.map((chat: any) => ({
-            id: chat.conversation_id,
-            title: chat.metadata.title,
-            preview: chat.metadata.preview,
-            lastUpdated: chat.metadata.last_updated,
-            date: formatDate(chat.metadata.last_updated),
-          }));
+        const transformedChats: ChatItem[] = (list || []).map((c: any) => {
+          const lastUpdated: string = c.last_updated || new Date().toISOString();
+          return {
+            id: c.chat_id,
+            title: c.title || c.chat_id,
+            preview: undefined,
+            lastUpdated,
+            date: formatDate(lastUpdated),
+          };
+        });
 
-          // Sort by last updated (newest first)
-          transformedChats.sort(
-            (a: ChatItem, b: ChatItem) =>
-              new Date(b.lastUpdated).getTime() - new Date(a.lastUpdated).getTime(),
-          );
+        transformedChats.sort(
+          (a: ChatItem, b: ChatItem) =>
+            new Date(b.lastUpdated).getTime() - new Date(a.lastUpdated).getTime(),
+        );
 
-          setChats(transformedChats);
-        }
+        setChats(transformedChats);
       } catch (error) {
         console.error("Error fetching chats:", error);
       } finally {
@@ -84,9 +82,7 @@ const ChatHistoryModal = ({setShowChatHistory}: {setShowChatHistory: (value: boo
 
   const filteredChats = chats.filter((chat) => {
     const searchTerm = searchQuery.toLowerCase();
-    const titleMatch = chat.title.toLowerCase().includes(searchTerm);
-    const previewMatch = chat.preview ? chat.preview.toLowerCase().includes(searchTerm) : false;
-    return titleMatch || previewMatch;
+    return chat.title.toLowerCase().includes(searchTerm);
   });
 
   // Get selected chat details
@@ -128,11 +124,10 @@ const ChatHistoryModal = ({setShowChatHistory}: {setShowChatHistory: (value: boo
 
   const handleSelectChat = (chatId: string) => {
     setSelectedChat(chatId);
-    setShowChatHistory(false);
-    setFetchChat(true);
-
     setSessionID(chatId);
-    route.refresh();
+    setFetchChat(true);
+    setShowChatHistory(false);
+    route.push(`/mp/chatbot?chat=${encodeURIComponent(chatId)}`);
   };
 
   const confirmClear = async (chat_id: string) => {
@@ -159,16 +154,16 @@ const ChatHistoryModal = ({setShowChatHistory}: {setShowChatHistory: (value: boo
   return (
     <AnimatePresence>
       <motion.div
-        initial={{opacity: 0}}
-        animate={{opacity: 1}}
-        exit={{opacity: 0}}
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
         className="fixed inset-0 bg-black/30 z-50 flex items-center justify-center p-4 backdrop-blur-sm"
       >
         <motion.div
           ref={modalRef}
-          initial={{scale: 0.95, opacity: 0}}
-          animate={{scale: 1, opacity: 1}}
-          transition={{type: "spring", damping: 25, stiffness: 300}}
+          initial={{ scale: 0.95, opacity: 0 }}
+          animate={{ scale: 1, opacity: 1 }}
+          transition={{ type: "spring", damping: 25, stiffness: 300 }}
           className="bg-white/90 rounded-2xl shadow-2xl w-full max-w-5xl h-[75vh] flex overflow-hidden border border-gray-200"
         >
           {/* Left panel - Chat list */}
@@ -208,9 +203,8 @@ const ChatHistoryModal = ({setShowChatHistory}: {setShowChatHistory: (value: boo
                     <div key={chat.id} className="group flex">
                       <li
                         onClick={() => handleSelectChat(chat.id)}
-                        className={`cursor-pointer text-dark-custom-dark-blue w-full flex justify-between items-center px-4 py-3 hover:bg-gray-100 transition-colors ${
-                          selectedChat === chat.id ? "bg-blue-50 border-l-4 border-blue-500" : ""
-                        }`}
+                        className={`cursor-pointer text-dark-custom-dark-blue w-full flex justify-between items-center px-4 py-3 hover:bg-gray-100 transition-colors ${selectedChat === chat.id ? "bg-blue-50 border-l-4 border-blue-500" : ""
+                          }`}
                       >
                         <div className="flex-1 min-w-0">
                           <p
@@ -265,9 +259,9 @@ const ChatHistoryModal = ({setShowChatHistory}: {setShowChatHistory: (value: boo
           <div className="hidden md:flex md:w-1/2 lg:w-3/5 flex-col bg-gray-50 relative">
             {selectedChat ? (
               <motion.div
-                initial={{opacity: 0, y: 10}}
-                animate={{opacity: 1, y: 0}}
-                transition={{duration: 0.2}}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.2 }}
                 className="flex flex-col h-full"
               >
                 {/* Preview header */}
@@ -326,8 +320,8 @@ const ChatHistoryModal = ({setShowChatHistory}: {setShowChatHistory: (value: boo
               </motion.div>
             ) : (
               <motion.div
-                initial={{opacity: 0}}
-                animate={{opacity: 1}}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
                 className="flex flex-col items-center justify-center h-full text-center p-6"
               >
                 <div className="w-20 h-20 rounded-full bg-gray-100 flex items-center justify-center mb-6">

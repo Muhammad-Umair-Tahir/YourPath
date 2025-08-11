@@ -24,7 +24,7 @@ export default function RootLayout({
   return (
     <QueryProvider>
       <ToastProvider>
-        <div className="flex min-h-screen">
+        <div className="flex min-h-screen md:flex-row flex-col">
           <AppSidebar />
           <main className="flex-1 relative lg:overflow-y-auto lg:h-screen">{children}</main>
         </div>

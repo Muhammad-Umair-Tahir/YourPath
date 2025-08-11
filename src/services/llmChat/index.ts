@@ -43,28 +43,69 @@ function transformConversationData(
   sessionID: string | undefined,
 ): ChatbotMessageType[] {
   return (responseData?.conversations || []).flatMap((conversation) => {
-    const userMessage: ChatbotMessageType = {
+    const messages: ChatbotMessageType[] = [];
+
+    // 1) User message
+    messages.push({
       conversation_id: sessionID,
       category: "chat",
       role: "user",
       type: "user_message",
       content: conversation.user_prompt,
-    };
+    });
 
-    const aiSegments = (conversation.turn_events || [])
+    const turnEvents = conversation.turn_events || [];
+
+    // 2) AI streamed text segments
+    const aiSegments = turnEvents
       .filter((event) => event.type === "pathai_segment")
       .map((event) => event.chunk || "")
       .join("\n\n");
 
-    const aiMessage: ChatbotMessageType = {
-      conversation_id: sessionID,
-      category: "chat",
-      role: (conversation as any).role,
-      type: "ai_response",
-      content: aiSegments,
-    };
+    if (aiSegments) {
+      messages.push({
+        conversation_id: sessionID,
+        category: "chat",
+        role: "PathAI", // Ensure proper alignment in UI
+        type: "ai_response",
+        content: aiSegments,
+      });
+    }
 
-    return aiSegments ? [userMessage, aiMessage] : [userMessage];
+    // 3) Quiz artifact restoration from history (if present)
+    // The guide notes a `quiz_generated` event in history; we also check other possible keys.
+    const quizEvent: any = turnEvents.find(
+      (e: any) =>
+        e?.type === "quiz_generated" ||
+        e?.type === "quiz_artifact_generated" ||
+        e?.type === "quiz_artifact",
+    );
+
+    if (quizEvent && (quizEvent.quiz_data || quizEvent.quiz?.length)) {
+      // Normalize quiz data shape
+      const quizData = quizEvent.quiz_data || { questions: quizEvent.quiz };
+      const quizId = quizEvent.quiz_id || quizEvent.id || "unknown-quiz-id";
+
+      messages.push({
+        conversation_id: sessionID,
+        category: "quiz",
+        role: "PathAI",
+        type: "quiz_artifact",
+        content: quizEvent.intro_text || "I've prepared a quiz for you.",
+        quiz_id: quizId,
+        // Our UI expects `quiz_data` on the message object
+        // even though it's not part of the strict union type for `content`.
+        // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+        // @ts-ignore
+        quiz_data: quizData,
+        // Provide a generic topic when not available
+        // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+        // @ts-ignore
+        topic: quizEvent.topic || "Quiz",
+      } as any);
+    }
+
+    return messages;
   });
 }
 
