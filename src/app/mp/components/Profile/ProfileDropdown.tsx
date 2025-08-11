@@ -113,8 +113,6 @@ const ProfileDropdown = ({ placement = "bottom-right" }: ProfileDropdownProps) =
             )}
           </div>
 
-          {/* Online Indicator - Fixed positioning */}
-          <span className="absolute -bottom-0.5 -right-0.5 block size-3 rounded-full bg-green-500 border-2 border-white"></span>
         </div>
       </div>
 
@@ -144,10 +142,10 @@ const ProfileDropdown = ({ placement = "bottom-right" }: ProfileDropdownProps) =
             }
             transition={{ duration: 0.15, ease: "easeOut" }}
             className={[
-              "absolute z-50 w-64",
+              "absolute z-50 w-44",
               // Positioning relative to avatar
               placement === "top" && "bottom-full left-1/2 -translate-x-1/2 mb-2 origin-bottom",
-              placement === "top-right" && "bottom-full right-0 mb-2 origin-bottom-right",
+              placement === "top-right" && "bottom-full -right-36 mb-2 origin-bottom-right",
               placement === "top-left" && "bottom-full left-0 mb-2 origin-bottom-left",
               placement === "bottom" && "top-full left-1/2 -translate-x-1/2 mt-2 origin-top",
               placement === "bottom-right" && "top-full right-0 mt-2 origin-top-right",
@@ -166,11 +164,7 @@ const ProfileDropdown = ({ placement = "bottom-right" }: ProfileDropdownProps) =
                 {profileDropdownLinks.map((link, index) => (
                   <Link
                     key={index}
-                    href={
-                      link.title === "My Profile"
-                        ? `${link.href}${userName.replace(/\s+/g, "").toLowerCase()}-${user?.id.slice(-2)}`
-                        : link.href
-                    }
+                    href={link.href}
                     className="group flex items-center px-4 py-2.5 text-sm hover:bg-gray-50 transition-colors"
                     role="menuitem"
                     onClick={() => setOpen(false)}

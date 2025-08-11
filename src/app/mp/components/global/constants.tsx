@@ -1,7 +1,7 @@
 // ----------------------------
 // Imports
 // ----------------------------
-import {Role, StateType} from "@/types";
+import { Role, StateType } from "@/types";
 import {
   Bot,
   Users2,
@@ -16,7 +16,7 @@ import {
 
 import Cookies from "js-cookie";
 import toast from "react-hot-toast";
-import {CodeIcon, NewtonIcon, SatIcon} from "../CopyButton";
+import { CodeIcon, NewtonIcon, SatIcon } from "../CopyButton";
 
 // ----------------------------
 // Types
@@ -31,13 +31,13 @@ interface sideNavigationType {
 // Sidebar Navigation
 // ----------------------------
 export const sideNavigation: sideNavigationType[] = [
-  {title: "PathAI", icon: <Bot className="icon-color" />, href: "/mp/chatbot"},
+  { title: "PathAI", icon: <Bot className="icon-color" />, href: "/mp/chatbot" },
   {
     title: "Student Matching Platform",
     icon: <Users2 className="icon-color" />,
     href: "/mp/matching_platform",
   },
-  {title: "Messages", icon: <MessagesSquare className="icon-color" />, href: "/mp/messages"},
+  { title: "Messages", icon: <MessagesSquare className="icon-color" />, href: "/mp/messages" },
   // { title: "Resume Builder AI", icon: <Bot />, href: "/mp/resume-builder" },
   // { title: "Job Postings", icon: <BriefcaseIcon />, href: "/mp/jobs" },
   // { title: "Virtual Learning Platform", icon: <GraduationCap />, href: "/mp/learning" },
@@ -62,7 +62,7 @@ export const navLinks = [
 export const profileDropdownLinks = [
   {
     title: "My Profile",
-    href: "/mp/",
+    href: "/mp/profile",
     icon: <User2 className="text-neutral-500 size-5 mr-3" />,
   },
   // {

@@ -1,14 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { User, LogOut, Settings2 } from "lucide-react";
+import { User, LogOut, Settings2, ChevronLeft } from "lucide-react";
 
 const SIDEBAR_ITEMS = [
   {
     icon: User,
     label: "My Profile",
-    href: "/mp",
-    isActive: (pathname: string) => pathname === "/mp",
+    href: "/mp/profile",
+    isActive: (pathname: string) => pathname === "/mp/profile",
   },
   {
     icon: Settings2,
@@ -69,7 +69,7 @@ const ProfileSidebar = ({
 
     return (
       <li key={index} className={itemClasses}>
-        <Link href={item.label === "My Profile" ? `/mp/${userName}` : item.href} className="flex items-center gap-2 w-full" onClick={onClose}>
+        <Link href={item.href} className="flex items-center gap-2 w-full" onClick={onClose}>
           {content}
         </Link>
       </li>
@@ -82,6 +82,10 @@ const ProfileSidebar = ({
         {/* Header Section */}
         <div className="mt-[3.5rem] space-y-8">
           <header>
+            <Link href={"/mp"} className="flex items-center gap-1 mb-2">
+              <ChevronLeft className="size-5" />
+              <p className="text-sm text-white">Back</p>
+            </Link>
             <h2 className="text-xl font-medium mb-1">Welcome, {userName}</h2>
             <p className="text-sm text-white/70">Manage your MyPath account</p>
           </header>

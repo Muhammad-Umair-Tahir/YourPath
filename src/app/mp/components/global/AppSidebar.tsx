@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Image from "next/image";
-import Link from "next/link";
 import {
   Menu,
   Plus,
@@ -15,6 +14,7 @@ import stateStore from "@/store/zuStore";
 import { useChatbotStore } from "../../store/chatbotStore";
 import ChatHistoryModal from "../../components/Modal/ChatHistoryModal";
 import { usePathname, useRouter } from "next/navigation";
+import Cookies from "js-cookie";
 import { socket } from "@/lib/socketClient";
 import { randomSessionIdGenerator } from "@/util/helpers";
 import { getChats } from "@/services/llmChat";
@@ -26,16 +26,9 @@ type AppSidebarProps = {
   className?: string;
 };
 
-/**
- * AppSidebar
- * - Collapsible app sidebar inspired by ChatGPT
- * - Collapsed (default): narrow column with logo → actions → profile at bottom
- * - Expanded: shows labels beside icons and user name beside avatar
- * - Mobile: top bar with burger (left) and new chat (right). Drawer slides in
- */
 const AppSidebar = ({ onNewChat, onSearch, className }: AppSidebarProps) => {
   const pathname = usePathname();
-  const hideSidebar = pathname?.startsWith("/mp/login") || pathname?.startsWith("/mp/register");
+  const hideSidebar = pathname?.startsWith("/mp/login") || pathname?.startsWith("/mp/register") || pathname === "/mp/profile" || pathname === "/mp/settings";
   const { user, userName, isCollapsed, setIsCollapsed } = stateStore();
   const router = useRouter();
   const setSessionID = useChatbotStore((s) => s.setSessionID);
@@ -44,7 +37,6 @@ const AppSidebar = ({ onNewChat, onSearch, className }: AppSidebarProps) => {
   const [showChatHistory, setShowChatHistory] = useState(false);
 
   // Layout state
-  // const [isCollapsed, setIsCollapsed] = useState<boolean>(true);
   const [isHovering, setIsHovering] = useState<boolean>(false);
 
   // Mobile drawer state
@@ -66,11 +58,19 @@ const AppSidebar = ({ onNewChat, onSearch, className }: AppSidebarProps) => {
     }
   }, []);
 
-  // Fetch chat list via React Query
+  // Fetch chat list via React Query only when authenticated
+  const token = Cookies.get("serviceToken");
   const { data: chats = [], isLoading: loadingChats, error: chatsError } = useQuery({
-    queryKey: ["llm-chats"],
+    queryKey: ["llm-chats", Boolean(token)],
     queryFn: getChats,
+    enabled: Boolean(token),
     staleTime: 60_000,
+    retry: (failureCount, error: any) => {
+      // Avoid spamming retries on 401; retry a couple times otherwise
+      const status = error?.response?.status;
+      if (status === 401) return false;
+      return failureCount < 2;
+    },
   });
   const chatError = chatsError ? (chatsError as Error).message : null;
 
@@ -194,7 +194,7 @@ const AppSidebar = ({ onNewChat, onSearch, className }: AppSidebarProps) => {
         onMouseEnter={() => isCollapsed && setIsHovering(true)}
         onMouseLeave={() => setIsHovering(false)}
         className={[
-          "hidden lg:flex lg:flex-col bg-back-white border-r border-neutral-300 transition-[width] duration-200 ease-in-out lg:sticky lg:top-0 lg:h-screen overflow-hidden",
+          "hidden lg:flex lg:flex-col bg-back-white border-r border-neutral-300 transition-[width] duration-200 ease-in-out lg:sticky lg:top-0 lg:h-screen overflow-visible",
           isCollapsed ? "w-16" : "w-64",
           className || "",
         ].join(" ")}
@@ -292,11 +292,11 @@ const AppSidebar = ({ onNewChat, onSearch, className }: AppSidebarProps) => {
         <div className="mt-auto border-t border-gray-100 p-3">
           {isCollapsed ? (
             <div className="flex items-center justify-center">
-              <ProfileDropdown />
+              <ProfileDropdown placement="top-right" />
             </div>
           ) : (
             <div className="flex items-center gap-3">
-              <ProfileDropdown />
+              <ProfileDropdown placement="top-right" />
               <div className="min-w-0">
                 <p className="truncate text-sm font-medium text-gray-800">{userDisplayName}</p>
                 {user?.email && (
@@ -342,7 +342,7 @@ const AppSidebar = ({ onNewChat, onSearch, className }: AppSidebarProps) => {
           </div>
           <div className="mt-auto border-t border-gray-100 p-3">
             <div className="flex items-center gap-3">
-              <ProfileDropdown />
+              <ProfileDropdown placement="top-right" />
               <div className="min-w-0">
                 <p className="truncate text-sm font-medium text-gray-800">{userDisplayName}</p>
                 {user?.email && (

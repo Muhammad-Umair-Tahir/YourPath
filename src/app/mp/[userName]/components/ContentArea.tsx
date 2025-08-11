@@ -1,21 +1,16 @@
 "use client";
 
-// ------------------------
 // Imports
-// ------------------------
 import {useState} from "react";
 import stateStore from "@/store/zuStore";
 import Cookies from "js-cookie";
-import {useChatbotStore} from "../../store/chatbotStore";
 
 // Component imports
 import ProfileHeader from "../../components/global/Profile/ProfileHeader";
 import ProfileInfoCard from "../../components/global/Profile/ProfileInfoCard";
 import MessageDisplay from "../../components/global/MessageDisplay";
 
-// ------------------------
 // Main Component
-// ------------------------
 const ProfileSettings = () => {
   const [successMessage, setSuccessMessage] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
