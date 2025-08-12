@@ -292,7 +292,7 @@ const ChatbotMessages = memo(() => {
   return (
     <>
       <div
-        className="flex-1 py-8 lg:px-8 xl:pr-14 xl:pl-0 space-y-6 mx-auto w-full md:w-[39rem] lg:w-[55rem] scroll-container"
+        className="flex-1 py-8 lg:px-8 xl:px-4 space-y-6 mx-auto w-full md:w-[39rem] lg:w-[55rem] scroll-container"
         ref={scrollContainerRef}
       >
         {messages.map((message: any, index: number) => {
