@@ -13,6 +13,7 @@ import {
   THINKING_MESSAGE,
   ERROR_MESSAGE,
   ALLOWED_FILE_TYPES,
+  ALLOWED_MIME_TYPES,
   MAX_FILE_COUNT,
   MAX_INDIVIDUAL_FILE_SIZE,
 } from "./constants";
@@ -62,14 +63,14 @@ const ChatbotInputField = memo(() => {
   const isQuizMode = mode === "quiz";
   const isInputDisabled = isQuizMode; // Only disable in quiz mode, not during thinking
   const isWordLimitExceeded = remainingWords < 0;
-  const canSendMessage = inputMessage.trim() !== "" && remainingWords >= 0;
+  const canSendMessage = (inputMessage.trim() !== "" || attachmentsWithStatus.length > 0) && remainingWords >= 0;
   const canAddMoreFiles = attachmentsWithStatus.length < MAX_FILE_COUNT;
 
   const { isUploading } = useAttachments(attachmentsWithStatus);
 
-  // Auto-send functionality when uploads complete
+  // Auto-send functionality when uploads complete (support standalone files)
   useEffect(() => {
-    if (pendingMessage && !isUploading && attachmentsWithStatus.length > 0) {
+    if (pendingMessage !== null && !isUploading && attachmentsWithStatus.length > 0) {
       // All uploads are complete, send the message
       const allComplete = attachmentsWithStatus.every(a => a.status === "complete");
       if (allComplete) {
@@ -344,7 +345,7 @@ const ChatbotInputField = memo(() => {
 
       if (imageBlob.size > MAX_INDIVIDUAL_FILE_SIZE) {
         showToast({
-          message: "Image exceeds 5MB limit",
+          message: "Image exceeds 50MB limit",
           status: "error",
           duration: 4000,
         });
@@ -375,27 +376,37 @@ const ChatbotInputField = memo(() => {
       const files = customEvent.detail.files;
       if (!files || files.length === 0) return;
 
+      if (files.length > 10) {
+        showToast({ message: "You cannot upload more than 7 files at a time", status: "error", duration: 4000 });
+        return;
+      }
+
       const availableSlots = MAX_FILE_COUNT - attachmentsWithStatus.length;
       if (files.length > availableSlots) {
         showToast({
-          message: `Maximum ${MAX_FILE_COUNT} files allowed. You can add ${availableSlots} more file(s).`,
+          message: `You can add ${availableSlots} more file(s). Maximum is 7.`,
           status: "error",
           duration: 4000,
         });
         return;
       }
 
-      files.forEach(async (file) => {
+      for (const file of files) {
+        const typeOk = ALLOWED_MIME_TYPES.includes(file.type) || ALLOWED_FILE_TYPES.some((ext) => file.name.toLowerCase().endsWith(ext));
+        if (!typeOk) {
+          showToast({ message: `Unsupported file "${file.name}". Only PDF, PNG, JPEG/JPG allowed.`, status: "error", duration: 4000 });
+          continue;
+        }
         if (file.size > MAX_INDIVIDUAL_FILE_SIZE) {
           showToast({
-            message: `File "${file.name}" exceeds 5MB limit`,
+            message: `File "${file.name}" exceeds 50MB limit`,
             status: "error",
             duration: 4000,
           });
-          return;
+          continue;
         }
-        await uploadFile(file);
-      });
+        uploadFile(file);
+      }
     };
 
     window.addEventListener("dragDropFiles", handleDragDropFiles);
@@ -407,13 +418,34 @@ const ChatbotInputField = memo(() => {
     const files = e.target.files;
     if (!files || files.length === 0) return;
 
-    Array.from(files).forEach(async (file) => {
-      await uploadFile(file);
-    });
+    const incoming = Array.from(files);
+    if (incoming.length > 10) {
+      showToast({ message: "You cannot upload more than 7 files at a time", status: "error", duration: 4000 });
+      return;
+    }
+
+    const availableSlots = MAX_FILE_COUNT - attachmentsWithStatus.length;
+    if (incoming.length > availableSlots) {
+      showToast({ message: `You can add ${availableSlots} more file(s). Maximum is 7.`, status: "error", duration: 4000 });
+      return;
+    }
+
+    for (const file of incoming) {
+      const typeOk = ALLOWED_MIME_TYPES.includes(file.type) || ALLOWED_FILE_TYPES.some((ext) => file.name.toLowerCase().endsWith(ext));
+      if (!typeOk) {
+        showToast({ message: "Only PDF, PNG and JPEG files are allowed", status: "error", duration: 4000 });
+        continue;
+      }
+      if (file.size > MAX_INDIVIDUAL_FILE_SIZE) {
+        showToast({ message: "Each file must be 50 MB or less", status: "error", duration: 4000 });
+        continue;
+      }
+      uploadFile(file);
+    }
 
     // Reset input
     if (fileInputRef.current) fileInputRef.current.value = "";
-  }, [uploadFile]);
+  }, [uploadFile, attachmentsWithStatus.length, showToast]);
 
   // UI interaction handlers
   const handleAttachmentClick = useCallback(() => {
@@ -476,12 +508,12 @@ const ChatbotInputField = memo(() => {
 
   // Dropdown options
   const attachmentOptions: DropdownOption[] = [
-    { title: "Upload a file", desc: "JPG, PNG, PDF, DOCX", icon: <Paperclip className="w-4 h-4" /> },
+    { title: "Upload a file", desc: "JPG, PNG, PDF", icon: <Paperclip className="w-4 h-4" /> },
   ];
 
   return (
     <div className={`sticky bottom-0 z-40 w-full mx-auto px-4 pb-2 lg:pb-6 pt-2 bg-white ${isQuizMode ? "z-50" : ""}`}>
-      <div className="flex flex-col max-w-3xl mx-auto relative border rounded-xl shadow-sm shadow-neutral-100 border-neutral-300 bg-white p-1 lg:p-2">
+      <div className="flex flex-col mx-auto w-full max-w-3xl relative border rounded-xl shadow-sm shadow-neutral-100 border-neutral-300 bg-white p-1 lg:p-2 overflow-hidden">
         {attachmentsWithStatus.length > 0 && (
           <AttachmentPreview
             attachments={attachmentsWithStatus}

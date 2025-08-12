@@ -70,7 +70,13 @@ const NewChat = () => {
                   icon={<link.icon />}
                   desc={link.desc}
                   active={agentName === link.title}
-                  onClick={() => setAgentName(link.title)}
+                  onClick={() => {
+                    if (agentName !== link.title) {
+                      setAgentName(link.title);
+                    } else {
+                      setAgentName("");
+                    }
+                  }}
                 />
               </li>
             ))}

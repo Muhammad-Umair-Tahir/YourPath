@@ -1,9 +1,8 @@
 "use client";
 
-import {Tooltip} from "@mui/material";
-import {motion} from "framer-motion";
+import { Tooltip } from "@mui/material";
+import { motion } from "framer-motion";
 import type React from "react";
-import {useChatbotStore} from "../../store/chatbotStore";
 
 interface AgentButtonProps {
   title: string;
@@ -24,24 +23,9 @@ const AgentButton = ({
   active = false,
   onClick,
 }: AgentButtonProps) => {
-  const setAgentName = useChatbotStore((state) => state.setAgentName);
-  // Handle button click:
-  // First call parent's onClick to update active state,
-  // then continue with additional actions based on title.
+  // Delegate selection logic to parent; keep this component presentational
   const handleButton = () => {
-    if (onClick) {
-      onClick(); // Update parent's active state
-    }
-    // Optional: Execute further logic based on title
-    switch (title) {
-      case "Chat History":
-        break;
-      case "New Chat":
-        break;
-      default:
-        setAgentName(title);
-        break;
-    }
+    onClick?.();
   };
 
   // Tailwind style variants for button appearance by variant type,
@@ -51,8 +35,7 @@ const AgentButton = ({
       bg-transparent 
       text-blue-600
       border border-blue-500
-      hover:bg-gradient-to-r hover:from-blue-500 hover:to-blue-600 
-      hover:border-transparent
+      hover:bg-logo-primary/10 
       active:bg-gradient-to-r active:from-blue-600 active:to-blue-700
       ${active ? "bg-gradient-to-r from-blue-500 to-blue-600 text-white border-transparent" : ""}
     `,
@@ -112,22 +95,20 @@ const AgentButton = ({
           shadow-sm hover:shadow-md
           group
         `}
-        whileHover={{scale: 1.02}}
-        whileTap={{scale: 0.98}}
+        whileHover={{ scale: 1.02 }}
+        whileTap={{ scale: 0.98 }}
         aria-label={title}
       >
         <div className="flex items-center justify-center gap-2 leading-none">
           <span
-            className={`${iconSizes[size]} flex-shrink-0 flex items-center justify-center ${
-              active ? "text-white" : "text-dark-logo-primary group-hover:text-white"
-            }`}
+            className={`${iconSizes[size]} flex-shrink-0 flex items-center justify-center ${active ? "text-white" : "text-dark-logo-primary"
+              }`}
           >
             {icon}
           </span>
           <span
-            className={`inline-flex items-center ${
-              active ? "text-white" : "text-dark-logo-primary group-hover:text-white"
-            }`}
+            className={`inline-flex items-center ${active ? "text-white" : "text-dark-logo-primary "
+              }`}
           >
             {title}
           </span>

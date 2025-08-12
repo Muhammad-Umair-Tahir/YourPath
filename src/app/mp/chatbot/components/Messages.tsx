@@ -335,17 +335,19 @@ const ChatbotMessages = memo(() => {
                         </div>
                       )}
                     </div>
-                    <div className="grid items-center group gap-2 justify-end">
-                      <div className="whitespace-pre-wrap py-2 px-4 lg:p-4 rounded-2xl rounded-br-sm bg-[#E6EFFF] border border-text-blue/20 font-poppins">
-                        <HighlightedMessage
-                          content={message.content}
-                          attachments={message.attachments}
-                        />
+                    {message.content?.trim() ? (
+                      <div className="grid items-center group gap-2 justify-end">
+                        <div className="whitespace-pre-wrap py-2 px-4 lg:p-4 rounded-2xl rounded-br-sm bg-[#E6EFFF] border border-text-blue/20 font-poppins">
+                          <HighlightedMessage
+                            content={message.content}
+                            attachments={message.attachments}
+                          />
+                        </div>
+                        <div className="flex justify-end group-hover:opacity-100 opacity-0 transition-opacity duration-300">
+                          <CopyButton selection={message.content} />
+                        </div>
                       </div>
-                      <div className="flex justify-end group-hover:opacity-100 opacity-0 transition-opacity duration-300">
-                        <CopyButton selection={message.content} />
-                      </div>
-                    </div>
+                    ) : null}
                   </>
                 ) : (
                   <div className="flex items-start space-x-4 max-w-full">

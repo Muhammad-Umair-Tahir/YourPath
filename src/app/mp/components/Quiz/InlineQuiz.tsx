@@ -89,8 +89,35 @@ const InlineQuiz = ({ sessionId }: { sessionId: string | undefined }) => {
     return () => window.removeEventListener("beforeunload", handleBeforeUnload);
   }, []);
 
+  const normalizeCorrectIndex = (q: (typeof quiz)[number]): number | null => {
+    const correct: any = q.correct_answer as any;
+    if (typeof correct === "number") {
+      // Support both 0-based and 1-based indices coming from the backend
+      if (correct >= 1 && correct <= q.options.length) return correct - 1;
+      if (correct >= 0 && correct < q.options.length) return correct;
+      return null;
+    }
+    if (typeof correct === "string") {
+      const idx = q.options.findIndex((o) => String(o).trim().toLowerCase() === correct.trim().toLowerCase());
+      return idx >= 0 ? idx : null;
+    }
+    return null;
+  };
+
+  const computeScore = (answers: Array<number | null>): number => {
+    try {
+      return quiz.reduce((acc, q, i) => {
+        const selected = answers[i];
+        const correctIdx = normalizeCorrectIndex(q);
+        return acc + (selected != null && correctIdx != null && selected === correctIdx ? 1 : 0);
+      }, 0);
+    } catch {
+      return 0;
+    }
+  };
+
   const handleQuizComplete = () => {
-    // Get the final score from either local state or total score
+    // Get the final score computed just before completion
     const finalScore = score;
 
     // Add completion alert to chat
@@ -135,20 +162,14 @@ const InlineQuiz = ({ sessionId }: { sessionId: string | undefined }) => {
     updatedAnswers[quizCurrentQuestion] = selectedAnswer;
     setQuizSelectedAnswers(updatedAnswers);
 
-    // Check if answer is correct and update score
-    if (selectedAnswer === quiz[quizCurrentQuestion].correct_answer) {
-      setScore((prev) => prev + 1);
-    }
-
-    // Move to next question or show results
+    // Move to next question or compute final score if this was last
     if (quizCurrentQuestion < quiz.length - 1) {
       setQuizCurrentQuestion(quizCurrentQuestion + 1);
     } else {
-      const finalScore =
-        score + (selectedAnswer === quiz[quizCurrentQuestion].correct_answer ? 1 : 0);
+      const finalScore = computeScore(updatedAnswers);
       setScore(finalScore);
-      setShowResult(true);
       setTotalScore(finalScore);
+      setShowResult(true);
     }
   };
 
@@ -158,8 +179,8 @@ const InlineQuiz = ({ sessionId }: { sessionId: string | undefined }) => {
 
   if (showResult) {
     return (
-      <div className="w-full max-w-xl md:max-w-2xl lg:max-w-3xl mx-auto p-4 pb-32">
-        <div className="bg-text-blue/5 rounded-xl shadow-sm border border-text-blue/20 p-6">
+      <div className="w-full max-w-xl md:max-w-2xl lg:max-w-3xl mx-auto my-auto p-4 pb-32 flex items-center justify-center">
+        <div className="bg-text-blue/5 rounded-xl shadow-sm border border-text-blue/20 p-6 w-full">
           <div className="text-center">
             <div className="w-16 h-16 bg-logo-primary rounded-full flex items-center justify-center mx-auto mb-4">
               <svg

@@ -173,7 +173,7 @@ const AppSidebar = ({ onNewChat, onSearch, className }: AppSidebarProps) => {
   return (
     <>
       {/* Mobile Top Bar */}
-      <div className="lg:hidden sticky top-0 z-30 flex items-center justify-between bg-transparent px-3 py-2">
+      <div className="lg:hidden fixed top-0 left-0 right-0 z-30 flex items-center justify-between bg-white/80 backdrop-blur px-3 py-2">
         <button
           className={iconBtn}
           aria-label="Open sidebar"
@@ -195,7 +195,7 @@ const AppSidebar = ({ onNewChat, onSearch, className }: AppSidebarProps) => {
         onMouseEnter={() => isCollapsed && setIsHovering(true)}
         onMouseLeave={() => setIsHovering(false)}
         className={[
-          "hidden lg:flex lg:flex-col bg-back-white border-r border-neutral-300 transition-[width] duration-200 ease-in-out lg:sticky lg:top-0 lg:h-screen overflow-visible",
+          "hidden lg:flex lg:flex-col bg-back-white border-r border-neutral-300 transition-[width] duration-200 ease-in-out lg:sticky lg:top-0 lg:h-screen overflow-visible z-[80]",
           isCollapsed ? "w-16" : "w-64",
           className || "",
         ].join(" ")}
@@ -313,7 +313,7 @@ const AppSidebar = ({ onNewChat, onSearch, className }: AppSidebarProps) => {
       {/* Mobile Drawer */}
       <div
         className={[
-          "fixed inset-0 z-40 lg:hidden transition-opacity",
+          "fixed inset-0 z-[60] lg:hidden transition-opacity",
           mobileOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none",
         ].join(" ")}
         onClick={() => setMobileOpen(false)}
