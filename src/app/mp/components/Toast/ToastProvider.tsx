@@ -12,6 +12,8 @@ interface ToastData {
     title: string;
     onClick: () => void;
   };
+  closing?: boolean;
+  showClose?: boolean;
 }
 
 interface ToastContextType {
@@ -46,7 +48,7 @@ export const ToastProvider: React.FC<ToastProviderProps> = ({ children }) => {
   }, []);
 
   const hideToast = useCallback((id: string) => {
-    setToasts((prevToasts) => prevToasts.filter((toast) => toast.id !== id));
+    setToasts((prevToasts) => prevToasts.map((t) => (t.id === id ? { ...t, closing: true } : t)));
   }, []);
 
   const hideAllToasts = useCallback(() => {
@@ -72,7 +74,12 @@ export const ToastProvider: React.FC<ToastProviderProps> = ({ children }) => {
           duration={toast.duration}
           position={toast.position}
           button={toast.button}
-          onClose={hideToast}
+          closing={toast.closing}
+          requestClose={hideToast}
+          onExited={(id) =>
+            setToasts((prev) => prev.filter((t) => t.id !== id))
+          }
+          showClose={toast.showClose}
         />
       ))}
     </ToastContext.Provider>

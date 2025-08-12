@@ -10,6 +10,7 @@ import Cookies from "js-cookie";
 import HighlightedMessage from "../../components/global/HighlightedMessage";
 import ChatAlert from "../../components/global/ChatAlert";
 import quizStore from "../../store/quizStore";
+import { useToast } from "../../components/Toast";
 
 const ChatbotMessages = memo(() => {
   const { setQuiz, setShowQuiz, setQuizId } = quizStore();
@@ -23,6 +24,8 @@ const ChatbotMessages = memo(() => {
   const [showThinking, setShowThinking] = useState(true);
   const [currentMessage, setCurrentMessage] = useState("AI is thinking...");
   const [thinkingMessageIndex, setThinkingMessageIndex] = useState(0);
+  const { showToast, hideToast } = useToast();
+  const [thinkingToastId, setThinkingToastId] = useState<string | null>(null);
 
   // Enhanced thinking messages with progressive flow
   const thinkingMessages = [
@@ -184,6 +187,18 @@ const ChatbotMessages = memo(() => {
     setCurrentMessage(thinkingMessages[0]);
     setShowThinking(true);
 
+    // Show persistent top toast indicating PathAI is thinking
+    if (!thinkingToastId) {
+      const id = showToast({
+        message: "PathAI is thinking...",
+        status: "loading",
+        duration: 0,
+        position: "top-center",
+        showClose: false,
+      });
+      setThinkingToastId(id);
+    }
+
     // Add or update thinking message to chat
     const thinkingMessage = {
       content: thinkingMessages[0],
@@ -199,18 +214,24 @@ const ChatbotMessages = memo(() => {
       return [...filteredPrev, thinkingMessage];
     });
     // Note: Input should remain enabled during thinking
-  }, [sessionID, setMessages, thinkingMessages]);
+  }, [sessionID, setMessages, thinkingMessages, showToast, thinkingToastId]);
 
   const handleThinkingEnd = useCallback(() => {
     // Stop the thinking animation
     setShowThinking(false);
+
+    // Hide thinking toast if visible
+    if (thinkingToastId) {
+      hideToast(thinkingToastId);
+      setThinkingToastId(null);
+    }
 
     // Remove thinking message, could show typing indicator here if needed
     setMessages((prev: any[]) => {
       const filtered = prev.filter((msg: any) => msg.type !== "thinking");
       return filtered;
     });
-  }, [setMessages]);
+  }, [setMessages, hideToast, thinkingToastId]);
 
   // Handle generation complete
   const handleGenerationComplete = useCallback(() => {

@@ -22,7 +22,10 @@ export interface ToastProps {
     title: string;
     onClick: () => void;
   };
-  onClose: (id: string) => void;
+  closing?: boolean;
+  requestClose: (id: string) => void;
+  onExited: (id: string) => void;
+  showClose?: boolean; // optional close button (defaults to true)
 }
 
 const Toast: React.FC<ToastProps> = ({
@@ -32,7 +35,10 @@ const Toast: React.FC<ToastProps> = ({
   duration = 5000,
   position = "top-center",
   button,
-  onClose,
+  closing = false,
+  requestClose,
+  onExited,
+  showClose = true,
 }) => {
   const [isVisible, setIsVisible] = useState(true);
   const [isExiting, setIsExiting] = useState(false);
@@ -47,11 +53,15 @@ const Toast: React.FC<ToastProps> = ({
     }
   }, [duration, status]);
 
+  useEffect(() => {
+    if (closing) handleClose();
+  }, [closing]);
+
   const handleClose = () => {
     setIsExiting(true);
     setTimeout(() => {
-      onClose(id);
-    }, 300);
+      onExited(id);
+    }, 250);
   };
 
   const getPositionStyles = () => {
@@ -74,6 +84,44 @@ const Toast: React.FC<ToastProps> = ({
         return "fixed top-4 left-1/2 transform -translate-x-1/2 z-50";
     }
   };
+
+  const getEnterExitAnim = () => {
+    // Tailwind utility sets for slide/opacity per position
+    const enterBase = "opacity-0";
+    const exitBase = "opacity-0";
+    const animDuration = "transition-all duration-300 ease-out";
+
+    switch (position) {
+      case "top-left":
+      case "top-center":
+      case "top-right":
+        return {
+          enter: `${enterBase} -translate-y-3`,
+          active: "opacity-100 translate-y-0",
+          exit: `${exitBase} -translate-y-3`,
+          duration: animDuration,
+        };
+      case "bottom-left":
+      case "bottom-center":
+      case "bottom-right":
+      case "above-chatbot-input":
+        return {
+          enter: `${enterBase} translate-y-3`,
+          active: "opacity-100 translate-y-0",
+          exit: `${exitBase} translate-y-3`,
+          duration: animDuration,
+        };
+      default:
+        return {
+          enter: `${enterBase} -translate-y-3`,
+          active: "opacity-100 translate-y-0",
+          exit: `${exitBase} -translate-y-3`,
+          duration: animDuration,
+        };
+    }
+  };
+
+  const anim = getEnterExitAnim();
 
   const getStatusConfig = () => {
     switch (status) {
@@ -131,8 +179,8 @@ const Toast: React.FC<ToastProps> = ({
         ${getPositionStyles()}
         flex items-center gap-3 p-4 rounded-lg border shadow-lg
         ${config.bgColor} ${config.borderColor}
-        transition-all duration-300 ease-in-out
-        ${isExiting ? 'opacity-0 scale-95 translate-y-2' : 'opacity-100 scale-100 translate-y-0'}
+        ${anim.duration}
+        ${isExiting ? anim.exit : anim.active}
         max-w-lg w-full mx-4
       `}
     >
@@ -166,15 +214,17 @@ const Toast: React.FC<ToastProps> = ({
       )}
 
       {/* Close button */}
-      <button
-        onClick={handleClose}
-        className={`
-          flex-shrink-0 p-1 rounded-md transition-colors duration-200
-          ${config.textColor} hover:bg-black/5
-        `}
-      >
-        <X className="w-4 h-4" />
-      </button>
+      {showClose && (
+        <button
+          onClick={() => requestClose(id)}
+          className={`
+            flex-shrink-0 p-1 rounded-md transition-colors duration-200
+            ${config.textColor} hover:bg-black/5
+          `}
+        >
+          <X className="w-4 h-4" />
+        </button>
+      )}
     </div>
   );
 };
