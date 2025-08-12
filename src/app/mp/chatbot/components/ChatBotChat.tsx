@@ -12,7 +12,6 @@ import NewChat from "./NewChat";
 import { useToast } from "../../components/Toast";
 import Loader from "../../components/Loaders/Loader";
 import WordMeaningPopover from "./Popover";
-import { Upload } from "lucide-react";
 import { ALLOWED_FILE_TYPES, ALLOWED_MIME_TYPES } from "@/data/constants";
 import InlineQuiz from "../../components/Quiz/InlineQuiz";
 import dropFolder from '@/assets/images/dropFolder.svg'

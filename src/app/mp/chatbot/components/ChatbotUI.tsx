@@ -2,6 +2,7 @@
 // Imports
 // ------------------------
 "use client";
+import { Suspense } from "react";
 import ChatHistoryModal from "../../components/Modal/ChatHistoryModal";
 import { useMainAppStore } from "../../store/mainAppStore";
 // import {useState} from "react";
@@ -16,7 +17,9 @@ const ChatbotUI = () => {
   return (
     <>
       <div id='chatbot-ui' className="grid h-screen bg-white">
-        <ChatBotChat />
+       <Suspense fallback={<div>Loading...</div>}>
+       <ChatBotChat />
+       </Suspense> 
         {/* {!newUser ? <ChatBotChat /> : <NewUserModal checkNewUser={checkNewUser} />} */}
         {/* <ChatBotChat /> */}
         {showChatHistory && <ChatHistoryModal setShowChatHistory={setShowChatHistory} />}
