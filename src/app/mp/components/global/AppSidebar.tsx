@@ -58,13 +58,19 @@ const AppSidebar = ({ onNewChat, onSearch, className }: AppSidebarProps) => {
     }
   }, []);
 
-  // Fetch chat list via React Query only when authenticated
-  const token = Cookies.get("serviceToken");
+  // Ensure consistent SSR/CSR by deferring auth detection to client
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  const [hasToken, setHasToken] = useState(false);
+  useEffect(() => {
+    setHasToken(Boolean(Cookies.get("serviceToken")));
+  }, []);
+
   const queryClient = useQueryClient();
   const { data: chats = [], isLoading: loadingChats, error: chatsError } = useQuery<ChatListItem[], any, ChatListItem[], [string, boolean]>({
-    queryKey: ["llm-chats", Boolean(token)],
+    queryKey: ["llm-chats", hasToken],
     queryFn: getChats,
-    enabled: Boolean(token),
+    enabled: hasToken,
     staleTime: 60_000,
     retry: (failureCount, error: any) => {
       // Avoid spamming retries on 401; retry a couple times otherwise
@@ -205,7 +211,7 @@ const AppSidebar = ({ onNewChat, onSearch, className }: AppSidebarProps) => {
           {isCollapsed ? CollapsedLogo : ExpandedLogo}
         </div>
 
-        {/* Actions and chat list (sidebar body). Prevent it from scrolling; page scroll stays in main. */}
+        {/* Actions and chat list (sidebar body)*/}
         <div className="flex-1 px-2 py-3 space-y-1 overflow-hidden">
           {isCollapsed ? (
             <div className="flex flex-col items-center gap-1">
@@ -253,35 +259,37 @@ const AppSidebar = ({ onNewChat, onSearch, className }: AppSidebarProps) => {
                     <span aria-hidden className="absolute left-[22px] top-0 bottom-1 w-px bg-gray-200" />
 
                     <div className="pl-6 overflow-y-auto pr-1" style={{ maxHeight: "calc(100vh - 260px)" }}>
-                      {loadingChats && (
+                      {(!mounted || loadingChats) && (
                         <div className="text-xs text-gray-500 px-3 py-2">Loading chats...</div>
                       )}
-                      {chatError && (
+                      {mounted && !loadingChats && chatError && (
                         <div className="text-xs text-red-500 px-3 py-2">{chatError}</div>
                       )}
-                      {!loadingChats && !chatError && chats.length === 0 && (
+                      {mounted && !loadingChats && !chatError && chats.length === 0 && (
                         <div className="text-xs text-gray-400 px-3 py-2">No chats yet</div>
                       )}
 
-                      <div className="space-y-3">
-                        {groupedChats.map(([group, items]) => (
-                          <div key={group}>
-                            <div className="text-[11px] uppercase tracking-wide text-gray-400 px-2">{group}</div>
-                            <ul className="mt-1 space-y-1">
-                              {items.map((c) => (
-                                <li key={c.chat_id} className="animate-in fade-in slide-in-from-left-1 duration-200">
-                                  <button
-                                    className="w-full text-left px-3 py-2 rounded-xl hover:bg-gray-100 text-sm text-gray-800"
-                                    onClick={() => router.push(`/mp/chatbot?chat=${encodeURIComponent(c.chat_id)}`)}
-                                  >
-                                    <span className="truncate block">{c.title || c.chat_id}</span>
-                                  </button>
-                                </li>
-                              ))}
-                            </ul>
-                          </div>
-                        ))}
-                      </div>
+                      {mounted && !loadingChats && (
+                        <div className="space-y-3">
+                          {groupedChats.map(([group, items]) => (
+                            <div key={group}>
+                              <div className="text-[11px] uppercase tracking-wide text-gray-400 px-2">{group}</div>
+                              <ul className="mt-1 space-y-1">
+                                {items.map((c) => (
+                                  <li key={c.chat_id} className="animate-in fade-in slide-in-from-left-1 duration-200">
+                                    <button
+                                      className="w-full text-left px-3 py-2 rounded-xl hover:bg-gray-100 text-sm text-gray-800"
+                                      onClick={() => router.push(`/mp/chatbot?chat=${encodeURIComponent(c.chat_id)}`)}
+                                    >
+                                      <span className="truncate block">{c.title || c.chat_id}</span>
+                                    </button>
+                                  </li>
+                                ))}
+                              </ul>
+                            </div>
+                          ))}
+                        </div>
+                      )}
                     </div>
                   </div>
                 )}

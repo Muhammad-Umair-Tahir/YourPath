@@ -262,9 +262,22 @@ const ChatbotInputField = memo(() => {
     if (isQuizMode) return;
     const value = e.target.value;
     setInputMessage(value);
-    const { shouldShowDropdown } = parseAtCommand(value);
-    setAtDropdown(shouldShowDropdown);
-    setSelectedIndex(0);
+    const { shouldShowDropdown, query } = parseAtCommand(value);
+    // Only show command dropdown if at-sign command has matches
+    if (shouldShowDropdown) {
+      const lower = (query || "").toLowerCase();
+      const hasMatch = dropUpOptions.some(o => o.title.toLowerCase().startsWith(lower));
+      setAtDropdown(hasMatch);
+      // Keep the selected index inside current filtered range
+      setSelectedIndex((prev) => {
+        const filtered = dropUpOptions.filter(o => o.title.toLowerCase().startsWith(lower));
+        if (filtered.length === 0) return 0;
+        return Math.min(prev, filtered.length - 1);
+      });
+    } else {
+      setAtDropdown(false);
+      setSelectedIndex(0);
+    }
     const wordCount = countWords(value);
     setRemainingWords(allowedWords - wordCount);
   }, [allowedWords, isQuizMode, setInputMessage, setRemainingWords]);
@@ -496,14 +509,15 @@ const ChatbotInputField = memo(() => {
 
   // Highlight patterns for @ commands
   const getHighlightPatterns = useMemo(() => {
+    // Highlight only if message starts with @ and matches known commands prefix
     if (!inputMessage.startsWith("@")) return [];
-
-    const commandMatch = inputMessage.match(/^(@[a-zA-Z]+)/);
-    if (commandMatch?.[1]) {
-      const escaped = commandMatch[1].replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-      return [{ pattern: new RegExp(`^${escaped}\\b`, "g"), className: "text-blue-500 font-semibold" }];
-    }
-    return [];
+    const match = inputMessage.match(/^@([a-zA-Z]*)/);
+    const prefix = (match?.[1] || "").toLowerCase();
+    const hasAnyMatch = dropUpOptions.some(o => o.title.toLowerCase().startsWith(prefix));
+    if (!hasAnyMatch) return [];
+    // Highlight only the @ and following letters up to non-word boundary, not whole line
+    const escaped = (`@${prefix}`).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    return [{ pattern: new RegExp(`^${escaped}`, "g"), className: "text-blue-500 font-semibold" }];
   }, [inputMessage]);
 
   // Dropdown options
@@ -577,7 +591,22 @@ const ChatbotInputField = memo(() => {
 
       <input ref={fileInputRef} type="file" accept={ALLOWED_FILE_TYPES.join(",")} onChange={handleAttachment} style={{ display: "none" }} multiple />
       {atDropdown && !isQuizMode && (
-        <DropUp dropUpOptions={dropUpOptions} selectedIndex={selectedIndex} setSelectedIndex={setSelectedIndex} handleDropUpOption={handleDropupOption} />
+        <div className="pointer-events-none">
+          <div className="relative max-w-3xl mx-auto">
+            <div className="pointer-events-auto">
+              <DropUp dropUpOptions={dropUpOptions.filter(o => {
+                const { shouldShowDropdown, query } = parseAtCommand(inputMessage);
+                if (!shouldShowDropdown) return false;
+                const lower = (query || "").toLowerCase();
+                return o.title.toLowerCase().startsWith(lower);
+              })}
+                selectedIndex={selectedIndex}
+                setSelectedIndex={setSelectedIndex}
+                handleDropUpOption={handleDropupOption}
+              />
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );

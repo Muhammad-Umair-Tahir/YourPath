@@ -1,6 +1,6 @@
 "use client";
 import { useRef, useEffect, useCallback, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { HighlightPopover } from "@omsimos/react-highlight-popover";
 import ChatbotMessages from "./Messages";
 import { useChatbotStore } from "../../store/chatbotStore";
@@ -17,16 +17,23 @@ import InlineQuiz from "../../components/Quiz/InlineQuiz";
 import dropFolder from '@/assets/images/dropFolder.svg'
 import Image from "next/image";
 
-// Chatbot chat code starts here
 const ChatBotChat = () => {
-  const { newChat, fetchChat, messages, sessionID, mode, setMessages, setSessionID, setFetchChat, setNewChat } = useChatbotStore();
+  const {
+    newChat,
+    fetchChat,
+    messages,
+    sessionID,
+    mode,
+    setMessages,
+    setSessionID,
+    setFetchChat,
+    setNewChat,
+  } = useChatbotStore();
   const { showToast } = useToast();
   const [socketConnected, setSocketConnected] = useState(true);
   const [timer, setTimer] = useState<number>(0);
-  const [title, setTitle] = useState<string>("");
   const [refresh, setRefresh] = useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(false);
-  const router = useRouter();
   const searchParams = useSearchParams();
 
   // Drag and drop state
@@ -137,7 +144,6 @@ const ChatBotChat = () => {
       }
 
       const resp = await getChatHistory(sessionID);
-      setTitle(resp.title || "");
       setMessages([...resp.messages]);
     } catch (error) {
       console.error(`Error fetching chat history: ${error}`);

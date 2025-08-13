@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import quizStore from "@/app/mp/store/quizStore";
 import { useChatbotStore } from "../../store/chatbotStore";
 import CustomMarkdown from "../global/ReactMarkdown";
 import { quizResultHandler } from "../../mpHandler/quizHandler";
 import { createChatAlert } from "../global/constants";
+import ConfirmationModal from "../Modal/ConfirmationModal";
 
 const InlineQuiz = ({ sessionId }: { sessionId: string | undefined }) => {
   const { quiz, quiz_id, setShowQuiz, setTotalScore, resetQuiz } = quizStore();
@@ -23,6 +24,9 @@ const InlineQuiz = ({ sessionId }: { sessionId: string | undefined }) => {
   const [showResult, setShowResult] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [analysisMessage, setAnalysisMessage] = useState("");
+  const [showLeaveConfirm, setShowLeaveConfirm] = useState(false);
+  const pendingActionRef = useRef<{ type: "navigate" | "back" | null; href?: string | null }>({ type: null, href: null });
+  const guardInitializedRef = useRef(false);
 
   // Load saved answer for current question
   useEffect(() => {
@@ -77,17 +81,66 @@ const InlineQuiz = ({ sessionId }: { sessionId: string | undefined }) => {
     }
   }, [showResult, quiz_id, quizSelectedAnswers, sessionId, quiz]);
 
-  // Add beforeunload warning
+  // Add beforeunload warning (browser-native prompt on refresh/close)
   useEffect(() => {
     const handleBeforeUnload = (e: BeforeUnloadEvent) => {
       e.preventDefault();
-      e.returnValue = "You have an active quiz. Your progress may be lost if you leave.";
-      return "You have an active quiz. Your progress may be lost if you leave.";
+      e.returnValue = "You have an active quiz. If you leave, your attempt will be cancelled.";
+      return "You have an active quiz. If you leave, your attempt will be cancelled.";
     };
 
     window.addEventListener("beforeunload", handleBeforeUnload);
     return () => window.removeEventListener("beforeunload", handleBeforeUnload);
   }, []);
+
+  // Intercept internal navigations (anchor clicks) while quiz is active
+  useEffect(() => {
+    const handleDocumentClick = (event: MouseEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (!target) return;
+      const anchor = target.closest('a') as HTMLAnchorElement | null;
+      if (!anchor) return;
+      const href = anchor.getAttribute('href');
+      if (!href) return;
+      // Allow external/new tab links to proceed
+      const isExternal = anchor.target === '_blank' || /^(https?:|mailto:|tel:)/i.test(href);
+      if (isExternal) return;
+      // Only intercept when quiz is active
+      if (quiz.length === 0) return;
+      event.preventDefault();
+      pendingActionRef.current = { type: "navigate", href };
+      setShowLeaveConfirm(true);
+    };
+
+    document.addEventListener('click', handleDocumentClick, true);
+    return () => document.removeEventListener('click', handleDocumentClick, true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [quiz.length]);
+
+  // Intercept browser back/forward attempts using a history guard
+  useEffect(() => {
+    if (guardInitializedRef.current) return;
+    guardInitializedRef.current = true;
+    const stateMarker = { quizGuard: true };
+    try {
+      history.pushState(stateMarker, "");
+    } catch { }
+
+    const onPopState = () => {
+      // Only guard if a quiz is active
+      if (quiz.length === 0) return;
+      // Immediately push state back to prevent leaving
+      try {
+        history.pushState(stateMarker, "");
+      } catch { }
+      pendingActionRef.current = { type: "back" };
+      setShowLeaveConfirm(true);
+    };
+
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [quiz.length]);
 
   const normalizeCorrectIndex = (q: (typeof quiz)[number]): number | null => {
     const correct: any = q.correct_answer as any;
@@ -154,6 +207,27 @@ const InlineQuiz = ({ sessionId }: { sessionId: string | undefined }) => {
     setScore(0);
     setShowResult(false);
     setAnalysisMessage("");
+  };
+
+  const confirmLeave = () => {
+    const action = pendingActionRef.current;
+    setShowLeaveConfirm(false);
+    if (!action || !action.type) return;
+    // Cancel quiz and then proceed
+    handleCancelQuiz();
+    if (action.type === "navigate" && action.href) {
+      window.location.href = action.href;
+    } else if (action.type === "back") {
+      try {
+        history.back();
+      } catch { }
+    }
+    pendingActionRef.current = { type: null, href: null };
+  };
+
+  const closeLeaveConfirm = () => {
+    pendingActionRef.current = { type: null, href: null };
+    setShowLeaveConfirm(false);
   };
 
   const handleNextQuestion = () => {
@@ -254,7 +328,10 @@ const InlineQuiz = ({ sessionId }: { sessionId: string | undefined }) => {
               Question {quizCurrentQuestion + 1} of {quiz.length}
             </h2>
             <button
-              onClick={handleCancelQuiz}
+              onClick={() => {
+                pendingActionRef.current = { type: "navigate", href: window.location.href };
+                setShowLeaveConfirm(true);
+              }}
               className="text-gray-400 hover:text-gray-600 transition-colors duration-200"
               title="Cancel Quiz"
             >
@@ -325,8 +402,14 @@ const InlineQuiz = ({ sessionId }: { sessionId: string | undefined }) => {
           </div>
         </div>
       </div>
+      <ConfirmationModal
+        isOpen={showLeaveConfirm}
+        onClose={closeLeaveConfirm}
+        onConfirm={confirmLeave}
+      />
     </div>
   );
 };
 
 export default InlineQuiz;
+

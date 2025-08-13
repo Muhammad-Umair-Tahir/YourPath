@@ -18,10 +18,18 @@ export const countWords = (text: string): number => text.trim().split(/\s+/).fil
 
 export const parseAtCommand = (value: string) => {
   const lastAtPos = value.lastIndexOf("@");
+  if (lastAtPos === -1) return { lastAtPos, shouldShowDropdown: false, query: "" };
   const isAtStart = lastAtPos === 0;
   const isAfterSpace = lastAtPos > 0 && value[lastAtPos - 1] === " ";
-  const isAtEnd = lastAtPos === value.length - 1;
-  return { lastAtPos, shouldShowDropdown: (isAtStart || isAfterSpace) && isAtEnd };
+  const validAnchor = isAtStart || isAfterSpace;
+  if (!validAnchor) return { lastAtPos, shouldShowDropdown: false, query: "" };
+
+  // Extract the in-progress command token (characters after @ up to a whitespace)
+  const afterAt = value.slice(lastAtPos + 1);
+  // If user typed a space/newline after starting a command, stop showing dropdown
+  if (/\s/.test(afterAt)) return { lastAtPos, shouldShowDropdown: false, query: "" };
+
+  return { lastAtPos, shouldShowDropdown: true, query: afterAt };
 };
 
 export const uploadToCloudinary = async (file: File): Promise<string> => {

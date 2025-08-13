@@ -11,6 +11,7 @@ import HighlightedMessage from "../../components/global/HighlightedMessage";
 import ChatAlert from "../../components/global/ChatAlert";
 import quizStore from "../../store/quizStore";
 import { useToast } from "../../components/Toast";
+import { events } from "@/data/socket/constants";
 
 const ChatbotMessages = memo(() => {
   const { setQuiz, setShowQuiz, setQuizId } = quizStore();
@@ -238,27 +239,51 @@ const ChatbotMessages = memo(() => {
     // Re-enable input field, stop any cursors, etc.
   }, []);
 
+  // Handle server-side error events and show as a red badge
+  const handleServerError = useCallback((data: any) => {
+    const messageText = typeof data === "string" ? data : (data?.message || "An error occurred. Please try again.");
+    const errorAlert = {
+      conversation_id: sessionID,
+      type: "alert",
+      alertType: "error",
+      category: "system",
+      title: "Error",
+      content: messageText,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    } as any;
+
+    console.log('Received error:', messageText);
+
+    setMessages((prev: any[]) => {
+      const filteredPrev = prev.filter((msg: any) => msg.type !== "thinking");
+      return [...filteredPrev, errorAlert];
+    });
+  }, [sessionID, setMessages]);
+
   useEffect(() => {
     const handleReconnect = () => {
       socket.emit("join_room", { user_id: token, chat_id: sessionID });
     };
 
-    socket.on("reconnect", handleReconnect);
-    socket.on("pathai_chunk", handleResponseChunk);
-    socket.on("quiz_artifact_generated", handleQuizArtifactGenerated);
-    socket.on("thinking_start", handleThinkingStart);
-    socket.on("thinking_end", handleThinkingEnd);
-    socket.on("generation_complete", handleGenerationComplete);
+    socket.on(events.RECONNECT, handleReconnect);
+    socket.on(events.PATHAI_CHUNK, handleResponseChunk);
+    socket.on(events.QUIZ_ARTIFACT_GENERATED, handleQuizArtifactGenerated);
+    socket.on(events.THINKING_START, handleThinkingStart);
+    socket.on(events.THINKING_END, handleThinkingEnd);
+    socket.on(events.GENERATION_COMPLETE, handleGenerationComplete);
+    socket.on(events.ERROR, handleServerError);
 
     return () => {
-      socket.off("reconnect", handleReconnect);
-      socket.off("pathai_chunk", handleResponseChunk);
-      socket.off("quiz_artifact_generated", handleQuizArtifactGenerated);
-      socket.off("thinking_start", handleThinkingStart);
-      socket.off("thinking_end", handleThinkingEnd);
-      socket.off("generation_complete", handleGenerationComplete);
+      socket.off(events.RECONNECT, handleReconnect);
+      socket.off(events.PATHAI_CHUNK, handleResponseChunk);
+      socket.off(events.QUIZ_ARTIFACT_GENERATED, handleQuizArtifactGenerated);
+      socket.off(events.THINKING_START, handleThinkingStart);
+      socket.off(events.THINKING_END, handleThinkingEnd);
+      socket.off(events.GENERATION_COMPLETE, handleGenerationComplete);
+      socket.off(events.ERROR, handleServerError);
     };
-  }, [sessionID, token, handleResponseChunk, handleQuizArtifactGenerated, handleThinkingStart, handleThinkingEnd, handleGenerationComplete]);
+  }, [sessionID, token, handleResponseChunk, handleQuizArtifactGenerated, handleThinkingStart, handleThinkingEnd, handleGenerationComplete, handleServerError]);
 
   if (mode === "quiz") return null;
 
