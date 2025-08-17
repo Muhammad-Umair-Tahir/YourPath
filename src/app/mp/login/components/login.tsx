@@ -45,6 +45,9 @@ const Login = () => {
             setUser(response.data.user);
             setUserName(response.data.user.name);
           }
+
+          // Emit login success event for other components to listen
+          window.dispatchEvent(new CustomEvent('login-success'));
         }
 
         showToast({

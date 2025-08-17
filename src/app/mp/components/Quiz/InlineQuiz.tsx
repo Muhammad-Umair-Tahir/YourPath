@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import quizStore from "@/app/mp/store/quizStore";
 import { useChatbotStore } from "../../store/chatbotStore";
 import CustomMarkdown from "../global/ReactMarkdown";
-import { quizResultHandler } from "../../mpHandler/quizHandler";
 import { createChatAlert } from "../global/constants";
 import ConfirmationModal from "../Modal/ConfirmationModal";
 

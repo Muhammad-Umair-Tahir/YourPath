@@ -1,14 +1,14 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
-import { Search, X, MessageSquare, Clock, History } from "lucide-react";
+import { Search, X, MessageSquare, Clock, History, Plus, Router } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { DeleteButton, MoreButton, ShareButton } from "../CopyButton";
 import { useChatbotStore } from "../../store/chatbotStore";
 import { useRouter } from "next/navigation";
 import { clearChat } from "../../mpHandler/chatbotChatHandler";
 // import ConfirmationModal from "./ConfirmationModal";
-import { getChats } from "@/services/llmChat";
+import { getChats, handleNewChat } from "@/services/llmChat";
 interface ChatItem {
   id: string;
   title: string;
@@ -26,7 +26,7 @@ const ChatHistoryModal = ({ setShowChatHistory }: { setShowChatHistory: (value: 
   const searchInputRef = useRef<HTMLInputElement>(null);
   const [chats, setChats] = useState<ChatItem[]>([]);
   const [loading, setLoading] = useState(true);
-  const { setSessionID, setFetchChat } = useChatbotStore();
+  const { setSessionID, setFetchChat, setMessages } = useChatbotStore();
   const route = useRouter();
 
   useEffect(() => {
@@ -130,15 +130,24 @@ const ChatHistoryModal = ({ setShowChatHistory }: { setShowChatHistory: (value: 
     route.push(`/mp/chatbot?chat=${encodeURIComponent(chatId)}`);
   };
 
+  const newChatHandler = async () => {
+    await handleNewChat().then(
+      (session) => {
+        setSessionID(session);
+        setMessages([])
+        setShowChatHistory(false);
+        route.push(`/mp/chatbot`);
+      }
+    )
+  }
+
   const confirmClear = async (chat_id: string) => {
     setDeleteChatId(chat_id);
     setDeleteChat(true);
     await handleClearChat(chat_id);
   };
-  const closeModal = () => setDeleteChat(false);
-  // ------------------
+
   // Clearing Chat function
-  // ------------------
   const handleClearChat = async (chat_id: any) => {
     try {
       const resp = await clearChat(chat_id);
@@ -157,39 +166,44 @@ const ChatHistoryModal = ({ setShowChatHistory }: { setShowChatHistory: (value: 
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
-        className="fixed inset-0 bg-black/30 z-50 flex items-center justify-center p-4 backdrop-blur-sm"
+        className="fixed inset-0 bg-black/30 z-[999] flex items-center justify-center p-0 md:p-4 backdrop-blur-sm"
       >
         <motion.div
           ref={modalRef}
           initial={{ scale: 0.95, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
           transition={{ type: "spring", damping: 25, stiffness: 300 }}
-          className="bg-white/90 rounded-2xl shadow-2xl w-full max-w-5xl h-[75vh] flex overflow-hidden border border-gray-200"
+          className="bg-white/90 rounded-none md:rounded-2xl shadow-2xl w-full md:max-w-3xl h-full md:h-[60vh] flex overflow-hidden border-0 md:border border-gray-200"
         >
           {/* Left panel - Chat list */}
-          <div className="w-full md:w-1/2 lg:w-2/5 border-r border-gray-200 flex flex-col">
+          <div className="w-full border-r border-gray-200 flex flex-col">
             {/* Search header */}
-            <div className="p-4 border-b border-gray-200">
-              <div className="relative">
+            <div className="p-4 pb-0 space-y-4 pt-6 md:pt-4">
+              <div className="relative flex items-center flex-row border-b border-neutral-200">
                 <input
                   ref={searchInputRef}
                   type="text"
                   placeholder="Search conversations..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full py-2.5 pl-10 pr-4 rounded-xl text-dark-custom-dark-blue bg-gray-100 border border-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all"
+                  className="w-full py-2.5 pl-10 pr-4 rounded-xl text-dark-custom-dark-blue bg-transparent focus:outline-none focus:ring-2 focus:ring-neutral-300 transition-all"
                 />
                 <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-5 w-5" />
-                {searchQuery && (
-                  <button
-                    onClick={() => setSearchQuery("")}
-                    className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600"
-                  >
-                    <X className="h-4 w-4" />
-                  </button>
-                )}
+                <button
+                  onClick={() => {
+                    setShowChatHistory(false);
+                  }}
+                  className="text-gray-400 hover:text-gray-600 transition-all"
+                >
+                  <X className="h-5 w-5" />
+                </button>
+              </div>
+              <div onClick={newChatHandler} className="cursor-pointer flex flex-row gap-2 items-center text-logo-primary rounded-md py-2 md:py-1 px-3 md:px-2 bg-logo-primary/10 hover:bg-logo-primary/20 transition-all">
+                <Plus className="h-4 w-4" />
+                <p>New chat</p>
               </div>
             </div>
+
 
             {/* Chat list content */}
             <div className="flex-1 overflow-y-auto scroll-container">
@@ -203,7 +217,7 @@ const ChatHistoryModal = ({ setShowChatHistory }: { setShowChatHistory: (value: 
                     <div key={chat.id} className="group flex">
                       <li
                         onClick={() => handleSelectChat(chat.id)}
-                        className={`cursor-pointer text-dark-custom-dark-blue w-full flex justify-between items-center px-4 py-3 hover:bg-gray-100 transition-colors ${selectedChat === chat.id ? "bg-blue-50 border-l-4 border-blue-500" : ""
+                        className={`cursor-pointer text-dark-custom-dark-blue w-full flex justify-between items-center px-4 py-4 md:py-3 hover:bg-gray-100 transition-colors ${selectedChat === chat.id ? "bg-blue-50 border-l-4 border-blue-500" : ""
                           }`}
                       >
                         <div className="flex-1 min-w-0">
@@ -256,7 +270,7 @@ const ChatHistoryModal = ({ setShowChatHistory }: { setShowChatHistory: (value: 
 
           {/* Right panel - Preview (keep your existing preview panel) */}
           {/* Right panel - Preview */}
-          <div className="hidden md:flex md:w-1/2 lg:w-3/5 flex-col bg-gray-50 relative">
+          {/* <div className="hidden md:flex md:w-1/2 lg:w-3/5 flex-col bg-gray-50 relative">
             {selectedChat ? (
               <motion.div
                 initial={{ opacity: 0, y: 10 }}
@@ -264,7 +278,6 @@ const ChatHistoryModal = ({ setShowChatHistory }: { setShowChatHistory: (value: 
                 transition={{ duration: 0.2 }}
                 className="flex flex-col h-full"
               >
-                {/* Preview header */}
                 <div className="p-6 border-b border-gray-200">
                   <h2 className="text-xl font-semibold text-gray-800">
                     {selectedChatDetails?.title}
@@ -274,13 +287,11 @@ const ChatHistoryModal = ({ setShowChatHistory }: { setShowChatHistory: (value: 
                   </p>
                 </div>
 
-                {/* Preview content */}
                 <div className="flex-1 p-6 overflow-y-auto custom-scrollbar">
                   <div className="bg-white rounded-xl p-5 shadow-sm border border-gray-200">
                     <p className="text-gray-700 leading-relaxed">{selectedChatDetails?.preview}</p>
                   </div>
 
-                  {/* Sample message bubbles */}
                   <div className="mt-8 space-y-6">
                     <div className="flex items-start justify-end flex-row-reverse gap-3">
                       <div className="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center flex-shrink-0">
@@ -307,7 +318,6 @@ const ChatHistoryModal = ({ setShowChatHistory }: { setShowChatHistory: (value: 
                   </div>
                 </div>
 
-                {/* Preview footer */}
                 <div className="p-6 border-t border-gray-200">
                   <button
                     onClick={() => setShowChatHistory(false)}
@@ -336,20 +346,12 @@ const ChatHistoryModal = ({ setShowChatHistory }: { setShowChatHistory: (value: 
               </motion.div>
             )}
           </div>
-
-          {/* Close button - Top right */}
-          <button
-            onClick={() => setShowChatHistory(false)}
-            className="absolute top-4 right-4 p-2 rounded-full bg-gray-100 hover:bg-gray-200 transition-colors"
-            aria-label="Close dialog"
-          >
-            <X className="h-5 w-5 text-gray-500" />
-          </button>
+           */}
         </motion.div>
       </motion.div>
       {deleteChat && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white dark:bg-dark-custom-blue p-6 rounded-lg shadow-lg">
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-[9999] p-4">
+          <div className="bg-white dark:bg-dark-custom-blue p-6 rounded-lg shadow-lg w-full max-w-md mx-4">
             <h2 className="text-xl font-bold mb-4 text-black dark:text-dark-primary-text">
               Confirm Deletion
             </h2>

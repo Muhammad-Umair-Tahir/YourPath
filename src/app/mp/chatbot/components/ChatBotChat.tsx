@@ -36,6 +36,9 @@ const ChatBotChat = () => {
   const [loading, setLoading] = useState<boolean>(false);
   const searchParams = useSearchParams();
 
+  // Ref for ChatbotInputField to control focus
+  const chatInputRef = useRef<{ focus: () => void }>(null);
+
   // Drag and drop state
   const [isDragging, setIsDragging] = useState(false);
   const [dragCounter, setDragCounter] = useState(0);
@@ -167,6 +170,47 @@ const ChatBotChat = () => {
       fetchChats();
     }
   }, [newChat, fetchChat, fetchChats]);
+
+  // Auto-focus input after chat loads or navigation
+  useEffect(() => {
+    if (sessionID && !loading && mode !== "quiz") {
+      // Small delay to ensure the input is rendered
+      const timer = setTimeout(() => {
+        chatInputRef.current?.focus();
+      }, 100);
+      return () => clearTimeout(timer);
+    }
+  }, [sessionID, loading, mode, fetchChat]);
+
+  // Focus on new chat creation
+  useEffect(() => {
+    if (newChat && mode !== "quiz") {
+      const timer = setTimeout(() => {
+        chatInputRef.current?.focus();
+      }, 100);
+      return () => clearTimeout(timer);
+    }
+  }, [newChat, mode]);
+
+  // Handle "/" key to focus input
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      // Only focus if "/" is pressed and we're not already focused on an input/textarea
+      if (
+        event.key === "/" &&
+        mode !== "quiz" &&
+        document.activeElement?.tagName !== "INPUT" &&
+        document.activeElement?.tagName !== "TEXTAREA" &&
+        !(document.activeElement as HTMLElement)?.isContentEditable
+      ) {
+        event.preventDefault();
+        chatInputRef.current?.focus();
+      }
+    };
+
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [mode]);
 
   // Handle opening a chat from sidebar via query param
   useEffect(() => {
@@ -309,7 +353,7 @@ const ChatBotChat = () => {
             </div>
           </HighlightPopover>
 
-          {socketConnected && <ChatbotInputField />}
+          {socketConnected && <ChatbotInputField ref={chatInputRef} />}
         </>
       )}
     </div>

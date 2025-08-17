@@ -295,22 +295,25 @@ const ChatbotMessages = memo(() => {
       setThinkingMessageIndex((prevIndex) => {
         const nextIndex = (prevIndex + 1) % thinkingMessages.length;
         setCurrentMessage(thinkingMessages[nextIndex]);
-
-        // Update the thinking message in the chat in real-time
-        setMessages((prev: any[]) => {
-          return prev.map((msg: any) =>
-            msg.type === "thinking"
-              ? { ...msg, content: thinkingMessages[nextIndex] }
-              : msg
-          );
-        });
-
         return nextIndex;
       });
     }, 2000);
 
     return () => clearInterval(interval);
-  }, [showThinking, thinkingMessages, setMessages]);
+  }, [showThinking, thinkingMessages]);
+
+  // Update thinking message in chat when currentMessage changes
+  useEffect(() => {
+    if (!showThinking) return;
+
+    setMessages((prev: any[]) => {
+      return prev.map((msg: any) =>
+        msg.type === "thinking"
+          ? { ...msg, content: currentMessage }
+          : msg
+      );
+    });
+  }, [currentMessage, showThinking, setMessages]);
 
 
 

@@ -1,6 +1,8 @@
 import Cookies from "js-cookie";
 import type { ChatbotMessageType } from "@/types";
 import { llmClient } from "@/lib/apiClient";
+import { socket } from "@/lib/socketClient";
+import { randomSessionIdGenerator } from "@/util/helpers";
 
 export type ChatListItem = {
   chat_id: string;
@@ -76,7 +78,6 @@ function transformConversationData(
     }
 
     // 3) Quiz artifact restoration from history (if present)
-    // The guide notes a `quiz_generated` event in history; we also check other possible keys.
     const quizEvent: any = turnEvents.find(
       (e: any) =>
         e?.type === "quiz_generated" ||
@@ -96,14 +97,7 @@ function transformConversationData(
         type: "quiz_artifact",
         content: quizEvent.intro_text || "I've prepared a quiz for you.",
         quiz_id: quizId,
-        // Our UI expects `quiz_data` on the message object
-        // even though it's not part of the strict union type for `content`.
-        // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-        // @ts-ignore
         quiz_data: quizData,
-        // Provide a generic topic when not available
-        // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-        // @ts-ignore
         topic: quizEvent.topic || "Quiz",
       } as any);
     }
@@ -118,6 +112,23 @@ export async function getChatHistory(chatId: string): Promise<{ title: string; m
   const messages = transformConversationData(data, chatId);
   const title = data?.metadata?.title || chatId;
   return { title, messages };
+}
+
+// creates a new chat and joins the room
+// need to handle state updates manually for now
+// TODO: find a better solution for this
+export async function handleNewChat(): Promise<string> {
+  const session = randomSessionIdGenerator();
+
+  try {
+    await socket.connect();
+    await socket.emit("join_room", { chat_id: session });
+  } catch (e) {
+    // fail silently; sending a message will reconnect
+    console.warn("Socket join failed", e);
+  }
+
+  return session;
 }
 
 

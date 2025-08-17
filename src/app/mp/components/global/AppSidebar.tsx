@@ -15,10 +15,8 @@ import { useChatbotStore } from "../../store/chatbotStore";
 import ChatHistoryModal from "../../components/Modal/ChatHistoryModal";
 import { usePathname, useRouter } from "next/navigation";
 import Cookies from "js-cookie";
-import { socket } from "@/lib/socketClient";
-import { randomSessionIdGenerator } from "@/util/helpers";
-import { getChats, type ChatListItem } from "@/services/llmChat";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { getChats, type ChatListItem, handleNewChat } from "@/services/llmChat";
+import { useQuery } from "@tanstack/react-query";
 
 type AppSidebarProps = {
   onNewChat?: () => void;
@@ -61,12 +59,47 @@ const AppSidebar = ({ onNewChat, onSearch, className }: AppSidebarProps) => {
   // Ensure consistent SSR/CSR by deferring auth detection to client
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
-  const [hasToken, setHasToken] = useState(false);
-  useEffect(() => {
-    setHasToken(Boolean(Cookies.get("serviceToken")));
-  }, []);
 
-  const queryClient = useQueryClient();
+  const [hasToken, setHasToken] = useState(false);
+
+  // Check for token changes reactively
+  useEffect(() => {
+    if (!mounted) return;
+
+    const checkToken = () => {
+      const token = Boolean(Cookies.get("serviceToken"));
+      setHasToken(token);
+    };
+
+    // Check immediately
+    checkToken();
+
+    // Listen for custom login events
+    const handleLogin = () => {
+      setTimeout(checkToken, 100); // Small delay to ensure cookie is set
+    };
+
+    // Listen for storage changes (in case token is set in another tab)
+    const handleStorageChange = (e: StorageEvent) => {
+      if (e.key === 'serviceToken') {
+        checkToken();
+      }
+    };
+
+    // Set up listeners
+    window.addEventListener('login-success', handleLogin);
+    window.addEventListener('storage', handleStorageChange);
+
+    // Fallback interval check (less frequent)
+    const interval = setInterval(checkToken, 5000);
+
+    return () => {
+      window.removeEventListener('login-success', handleLogin);
+      window.removeEventListener('storage', handleStorageChange);
+      clearInterval(interval);
+    };
+  }, [mounted]);
+
   const { data: chats = [], isLoading: loadingChats, error: chatsError } = useQuery<ChatListItem[], any, ChatListItem[], [string, boolean]>({
     queryKey: ["llm-chats", hasToken],
     queryFn: getChats,
@@ -110,21 +143,16 @@ const AppSidebar = ({ onNewChat, onSearch, className }: AppSidebarProps) => {
     return entries;
   }, [chats]);
 
-  const handleNewChat = useCallback(async () => {
+  const handleNewChatClick = useCallback(async () => {
     if (onNewChat) return onNewChat();
-    // Default behavior: create a new session and join room
-    const session = randomSessionIdGenerator();
-    setNewChat(false);
-    setSessionID(session);
-    setMessages([]);
-    try {
-      await socket.connect();
-      await socket.emit("join_room", { chat_id: session });
-    } catch (e) {
-      // fail silently; sending a message will reconnect
-      console.warn("Socket join failed", e);
-    }
-    router.push("/mp/chatbot");
+
+    await handleNewChat()
+      .then((session: string) => {
+        setSessionID(session);
+        setNewChat(false);
+        setMessages([]);
+        router.push("/mp/chatbot");
+      });
   }, [onNewChat, setNewChat, setSessionID, setMessages, router]);
 
   const handleSearch = useCallback(() => {
@@ -190,7 +218,7 @@ const AppSidebar = ({ onNewChat, onSearch, className }: AppSidebarProps) => {
         <button
           className={iconBtn}
           aria-label="New chat"
-          onClick={handleNewChat}
+          onClick={handleNewChatClick}
         >
           <Plus className="h-5 w-5 text-gray-700" />
         </button>
@@ -218,7 +246,7 @@ const AppSidebar = ({ onNewChat, onSearch, className }: AppSidebarProps) => {
               <button
                 className={iconBtn}
                 aria-label="New chat"
-                onClick={handleNewChat}
+                onClick={handleNewChatClick}
                 title="New chat"
               >
                 <Plus className="h-5 w-5 text-gray-700" />
@@ -234,7 +262,7 @@ const AppSidebar = ({ onNewChat, onSearch, className }: AppSidebarProps) => {
             </div>
           ) : (
             <div className="flex flex-col gap-1">
-              <button className={baseBtn} onClick={handleNewChat}>
+              <button className={baseBtn} onClick={handleNewChatClick}>
                 <Plus className="h-5 w-5 text-gray-700" />
                 <span className="text-gray-800">New chat</span>
               </button>
@@ -330,7 +358,7 @@ const AppSidebar = ({ onNewChat, onSearch, className }: AppSidebarProps) => {
         <div
           className={[
             "absolute left-0 top-0 h-full w-72 bg-back-white border-r border-gray-200 shadow-xl",
-            "transition-transform duration-200 ease-out",
+            "transition-transform duration-200 ease-out flex flex-col",
             mobileOpen ? "translate-x-0" : "-translate-x-full",
           ].join(" ")}
           onClick={(e) => e.stopPropagation()}
@@ -340,15 +368,77 @@ const AppSidebar = ({ onNewChat, onSearch, className }: AppSidebarProps) => {
             <Image src="/Logo/logo.svg" alt="MyPath" width={40} height={40} />
           </div>
           {/* Drawer actions same as expanded */}
-          <div className="p-3 space-y-1">
-            <button className={baseBtn} onClick={handleNewChat}>
+          <div className="p-3 space-y-1 flex-1 overflow-hidden">
+            <button className={baseBtn} onClick={() => {
+              handleNewChatClick();
+              setMobileOpen(false);
+            }}>
               <Plus className="h-5 w-5 text-gray-700" />
               <span className="text-gray-800">New chat</span>
             </button>
-            <button className={baseBtn} onClick={handleSearch}>
+            <button className={baseBtn} onClick={() => {
+              handleSearch();
+              setMobileOpen(false);
+            }}>
               <Search className="h-5 w-5 text-gray-700" />
               <span className="text-gray-800">Search chats</span>
             </button>
+
+            {/* Mobile History Dropdown */}
+            <div className="">
+              <button
+                className={`${baseBtn} w-full`}
+                onClick={() => setHistoryOpen((o) => !o)}
+                aria-expanded={historyOpen}
+              >
+                <HistoryIcon className="h-5 w-5 text-gray-700" />
+                <span className="text-gray-800">History</span>
+              </button>
+
+              {historyOpen && (
+                <div className="relative">
+                  {/* vertical thread line under the history icon, centered beneath it */}
+                  <span aria-hidden className="absolute left-[22px] top-0 bottom-1 w-px bg-gray-200" />
+
+                  <div className="pl-6 overflow-y-auto pr-1" style={{ maxHeight: "calc(100vh - 300px)" }}>
+                    {(!mounted || loadingChats) && (
+                      <div className="text-xs text-gray-500 px-3 py-2">Loading chats...</div>
+                    )}
+                    {mounted && !loadingChats && chatError && (
+                      <div className="text-xs text-red-500 px-3 py-2">{chatError}</div>
+                    )}
+                    {mounted && !loadingChats && !chatError && chats.length === 0 && (
+                      <div className="text-xs text-gray-400 px-3 py-2">No chats yet</div>
+                    )}
+
+                    {mounted && !loadingChats && (
+                      <div className="space-y-3">
+                        {groupedChats.map(([group, items]) => (
+                          <div key={group}>
+                            <div className="text-[11px] uppercase tracking-wide text-gray-400 px-2">{group}</div>
+                            <ul className="mt-1 space-y-1">
+                              {items.map((c) => (
+                                <li key={c.chat_id} className="animate-in fade-in slide-in-from-left-1 duration-200">
+                                  <button
+                                    className="w-full text-left px-3 py-2 rounded-xl hover:bg-gray-100 text-sm text-gray-800"
+                                    onClick={() => {
+                                      router.push(`/mp/chatbot?chat=${encodeURIComponent(c.chat_id)}`);
+                                      setMobileOpen(false);
+                                    }}
+                                  >
+                                    <span className="truncate block">{c.title || c.chat_id}</span>
+                                  </button>
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+            </div>
           </div>
           <div className="mt-auto border-t border-gray-100 p-3">
             <div className="flex items-center gap-3">

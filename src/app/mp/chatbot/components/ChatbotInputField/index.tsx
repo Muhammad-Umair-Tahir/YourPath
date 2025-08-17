@@ -1,11 +1,19 @@
 "use client";
 import { Tooltip } from "@mui/material";
-import { GlobeIcon, Paperclip, Send, FileText, File as FileIcon, Loader2 } from "lucide-react";
-import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Paperclip, Send, FileText, File as FileIcon, Loader2 } from "lucide-react";
+import React, {
+  memo,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  forwardRef,
+  useImperativeHandle,
+} from "react";
 import { socket } from "@/lib/socketClient";
 import { useChatbotStore } from "../../../store/chatbotStore";
 import HighlightedInput from "../../../components/global/HighlightedInput";
-
 import GenericDropdown, { DropdownOption } from "../../../components/Dropdown/GenericDropdown";
 import DropUp from "../../../components/Dropdown/dropUp";
 import { dropUpOptions } from "../../../components/global/constants";
@@ -25,7 +33,7 @@ import { createMessage, countWords, parseAtCommand, uploadToCloudinary } from ".
 import { useToast } from "../../../components/Toast";
 import { useQueryClient } from "@tanstack/react-query";
 
-const ChatbotInputField = memo(() => {
+const ChatbotInputField = memo(forwardRef<{ focus: () => void }>((props, ref) => {
   const {
     sessionID,
     thinking,
@@ -48,7 +56,6 @@ const ChatbotInputField = memo(() => {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   // Local state
-  const [internet, setInternet] = useState(false);
   const [attachmentsWithStatus, setAttachmentsWithStatus] = useState<AttachmentWithStatus[]>([]);
   const [atDropdown, setAtDropdown] = useState(false);
   const [attachmentDropdown, setAttachmentDropdown] = useState(false);
@@ -98,6 +105,15 @@ const ChatbotInputField = memo(() => {
   }, [thinking, isQuizMode]);
 
   useAutoResizeTextarea(textareaRef, inputMessage);
+
+  // Expose focus method through ref
+  useImperativeHandle(ref, () => ({
+    focus: () => {
+      if (!isQuizMode) {
+        textareaRef.current?.focus();
+      }
+    }
+  }), [isQuizMode]);
 
   // Session management
   const ensureSession = useCallback(async () => {
@@ -610,7 +626,7 @@ const ChatbotInputField = memo(() => {
       )}
     </div>
   );
-});
+}));
 
 ChatbotInputField.displayName = "ChatbotInputField";
 export default ChatbotInputField;
