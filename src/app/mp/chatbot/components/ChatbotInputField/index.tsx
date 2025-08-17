@@ -543,7 +543,7 @@ const ChatbotInputField = memo(forwardRef<{ focus: () => void }>((props, ref) =>
 
   return (
     <div className={`sticky bottom-0 z-40 w-full mx-auto px-4 pb-2 lg:pb-6 pt-2 bg-white ${isQuizMode ? "z-50" : ""}`}>
-      <div className="flex flex-col mx-auto w-full max-w-3xl relative border rounded-xl shadow-sm shadow-neutral-100 border-neutral-300 bg-white p-1 lg:p-2 overflow-hidden">
+      <div className="flex flex-col mx-auto w-full max-w-3xl relative border rounded-xl shadow-sm shadow-neutral-100 border-neutral-300 bg-white p-1 lg:p-2 overflow-visible">
         {attachmentsWithStatus.length > 0 && (
           <AttachmentPreview
             attachments={attachmentsWithStatus}
