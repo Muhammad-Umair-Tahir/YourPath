@@ -63,17 +63,17 @@ export const fetchChatHistory = async (sessionID: string | undefined) => {
   return [responseData.message.metadata.title, normalizedMessages];
 };
 
-export const createChatbotChat = async () => {
-  const response = await fetch("/api/createChatbotChat", {
-    method: "GET",
-    headers: {
-      "Content-Type": "application/json",
-    },
-  });
-  const responseMessage = await response.json();
+// export const createChatbotChat = async () => {
+//   const response = await fetch("/api/createChatbotChat", {
+//     method: "GET",
+//     headers: {
+//       "Content-Type": "application/json",
+//     },
+//   });
+//   const responseMessage = await response.json();
 
-  return responseMessage;
-};
+//   return responseMessage;
+// };
 
 // -----------------------
 // Sending message to chatbot
@@ -138,7 +138,11 @@ export const chatbotChat = async (message: ChatbotMessageType) => {
 // -----------------------
 
 export const visualizer = async (sessionID: string | undefined) => {
-  const resp = await axios.get("/api/visualize");
+  const token = Cookies.get("serviceToken");
+  const resp = await axios.post(`/api/visualize`, {
+    chatId: sessionID,
+    token: token,
+  });
 
   if (resp.status === 200) {
     const botMessage: ChatbotMessageType = {

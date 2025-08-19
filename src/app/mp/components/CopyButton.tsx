@@ -116,7 +116,7 @@ export const ThumbsUp = () => {
 
   return (
     <div className="relative">
-      <Tooltip arrow={true} title={"Thank You!"} placement="bottom">
+      <Tooltip arrow={true} title={"Good response!"} placement="bottom">
         <button onClick={handleClick}>
           <ThumbsUpIcon
             className={`size-3.5 ${clicked ? "text-dark-logo-primary" : "text-neutral-400"} hover:scale-110 transition-all duration-200`}
@@ -149,7 +149,7 @@ export const ThumbsDown = () => {
 
   return (
     <div className="relative">
-      <Tooltip arrow={true} title={"No Thank You!"} placement="bottom">
+      <Tooltip arrow={true} title={"Useless response :("} placement="bottom">
         <button onClick={handleClick}>
           <ThumbsDownIcon
             className={`size-3.5 ${clicked ? "text-red-500" : "text-neutral-400"} hover:scale-110 transition-all duration-200`}

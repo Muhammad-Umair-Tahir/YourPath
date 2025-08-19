@@ -1,20 +1,21 @@
 "use client";
-import {useRef, useEffect, useState} from "react";
-import {useRouter} from "next/navigation";
-import {Formik, Form, Field} from "formik";
-import toast from "react-hot-toast";
+import { useRef, useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { Formik, Form, Field } from "formik";
+import { useToast } from "../Toast";
 import Link from "next/link";
-import {usePathname} from "next/navigation";
+import { usePathname } from "next/navigation";
 import stateStore from "@/store/zuStore";
-import {resendOTP, validateOTP} from "../../mpHandler/regloHandler";
-const Otp = ({showOTP, setNewPasswordForm}: {showOTP?: any; setNewPasswordForm?: any}) => {
-  const {email} = stateStore();
+import { resendOTP, validateOTP } from "../../mpHandler/regloHandler";
+const Otp = ({ showOTP, setNewPasswordForm }: { showOTP?: any; setNewPasswordForm?: any }) => {
+  const { email } = stateStore();
   const [timer, setTimer] = useState<number>(0);
   const [resend, setResend] = useState<boolean>(false);
   const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
   const [submitting, setSubmitting] = useState<boolean>(false);
   const route = useRouter();
   const pathname = usePathname();
+  const { showToast } = useToast();
   useEffect(() => {
     if (inputRefs.current[0]) {
       inputRefs.current[0].focus();
@@ -47,14 +48,16 @@ const Otp = ({showOTP, setNewPasswordForm}: {showOTP?: any; setNewPasswordForm?:
     try {
       setResend(true);
       const res = await resendOTP(email);
-      toast.success(res.message, {
+      showToast({
+        message: res.message,
+        status: "success",
         duration: 3000,
-        position: "top-center",
       });
     } catch (error: any) {
-      toast.error(error, {
+      showToast({
+        message: error,
+        status: "error",
         duration: 6000,
-        position: "top-center",
       });
     }
   };
@@ -113,7 +116,7 @@ const Otp = ({showOTP, setNewPasswordForm}: {showOTP?: any; setNewPasswordForm?:
 
         <div className="p-6 sm:p-8">
           <Formik
-            initialValues={{otp: ["", "", "", "", "", ""]}}
+            initialValues={{ otp: ["", "", "", "", "", ""] }}
             onSubmit={async (values) => {
               setSubmitting(true);
               const value = {
@@ -127,31 +130,34 @@ const Otp = ({showOTP, setNewPasswordForm}: {showOTP?: any; setNewPasswordForm?:
                     showOTP(false);
                     setNewPasswordForm(true);
                   } else {
-                    toast.error(resp.message, {
+                    showToast({
+                      message: resp.message,
+                      status: "error",
                       duration: 6000,
-                      position: "top-center",
                     });
                   }
                 } else {
                   if (resp.status === 200) {
-                    toast.success(resp.message, {
+                    showToast({
+                      message: resp.message,
+                      status: "success",
                       duration: 3000,
-                      position: "top-center",
                     });
                     route.push("/mp/login");
                   }
                 }
               } catch (error: any) {
-                toast.error(error, {
+                showToast({
+                  message: error,
+                  status: "error",
                   duration: 3000,
-                  position: "top-center",
                 });
               } finally {
                 setSubmitting(false);
               }
             }}
           >
-            {({setFieldValue}) => (
+            {({ setFieldValue }) => (
               <Form>
                 <div className="mb-8" onPaste={(e) => handlePaste(e, setFieldValue)}>
                   <div className="flex justify-center gap-2 sm:gap-3 md:gap-4">
@@ -194,11 +200,10 @@ const Otp = ({showOTP, setNewPasswordForm}: {showOTP?: any; setNewPasswordForm?:
                   <div className="flex items-center">
                     <button
                       type="button"
-                      className={`flex items-center ${
-                        resend
+                      className={`flex items-center ${resend
                           ? "text-gray-400 dark:text-gray-500 cursor-not-allowed"
                           : "text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300"
-                      } text-sm font-medium transition-colors duration-200`}
+                        } text-sm font-medium transition-colors duration-200`}
                       onClick={handleResend}
                       disabled={resend}
                     >
@@ -223,7 +228,7 @@ const Otp = ({showOTP, setNewPasswordForm}: {showOTP?: any; setNewPasswordForm?:
                       <div className="w-20 h-5 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
                         <div
                           className="h-full bg-blue-500 transition-all duration-1000 ease-linear"
-                          style={{width: `${(timer / 30) * 100}%`}}
+                          style={{ width: `${(timer / 30) * 100}%` }}
                         ></div>
                       </div>
                       <span className="ml-2 text-sm text-gray-600 dark:text-gray-400 min-w-[30px]">

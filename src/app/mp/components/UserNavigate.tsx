@@ -1,10 +1,6 @@
-// -------------------------------
-// Imports
-// -------------------------------
 import Link from "next/link";
-// -------------------------------
+
 // Heading: It is being used at Settings & User Profile to display links.
-// -------------------------------
 const Heading = ({title}: {title: string}) => {
   return (
     <>

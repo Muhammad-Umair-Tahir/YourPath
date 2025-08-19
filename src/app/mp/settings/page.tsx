@@ -1,9 +1,11 @@
 // ----------------------
 // Imports
 // ----------------------
-import {Metadata} from "next";
-import STop from "./components/Stop";
-import {Toaster} from "react-hot-toast";
+import { Metadata } from "next";
+import { Toaster } from "react-hot-toast";
+import ProfileLayout from "../components/global/Profile/ProfileLayout";
+import SettingsContentArea from "./components/SettingsContentArea";
+
 // ----------------------
 // Setting details
 // ----------------------
@@ -18,13 +20,9 @@ export const metadata: Metadata = {
 // ----------------------
 export default function Settings() {
   return (
-    <>
-      <section className="bg-white/80 dark:bg-dark-custom-dark-blue h-screen">
-        <div className="pt-5">
-          <STop />
-        </div>
-        <Toaster />
-      </section>
-    </>
+    <ProfileLayout>
+      <SettingsContentArea />
+      <Toaster />
+    </ProfileLayout>
   );
 }

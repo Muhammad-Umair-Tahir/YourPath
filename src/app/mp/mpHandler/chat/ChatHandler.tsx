@@ -3,8 +3,10 @@
 // -----------------------
 import Cookies from "js-cookie";
 import axios from "axios";
-import toast from "react-hot-toast";
-import {removingToken} from "../../components/global/constants";
+// Note: This handler needs to be refactored to work with our custom toast system
+// For now, keeping console.error instead of toast
+// import toast from "react-hot-toast";
+import { removingToken } from "../../components/global/constants";
 
 // -----------------------
 // Fetching all the conversations
@@ -23,7 +25,7 @@ export const fetchChats = async () => {
       removingToken();
     } else {
       console.error("Error fetching chats:", error?.response?.data?.error || error.message);
-      toast.error("An error occurred while fetching chats");
+      console.error("An error occurred while fetching chats");
     }
     return [];
   }
@@ -65,7 +67,7 @@ export const fetchChatMessages = async (userId: string) => {
       removingToken();
     }
     console.error("Error fetching messages:", error?.response?.data?.error || error.message);
-    toast.error("An error occurred while fetching messages");
+    console.error("An error occurred while fetching messages");
     return [];
   }
 };

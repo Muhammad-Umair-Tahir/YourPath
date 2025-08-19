@@ -69,6 +69,8 @@ type FriendRequestType = {
   updatedAt: Date;
 };
 
+type ThemeType = "light" | "dark" | "system";
+
 type StateType = {
   user: UserType | null;
   userName: string;
@@ -84,6 +86,8 @@ type StateType = {
   selectedChat: ChatHistoryType | null;
   friendProfile: boolean;
   chats: ChatHistoryType[];
+  theme: ThemeType;
+  isCollapsed: boolean;
   setChats: (chats: ChatHistoryType[]) => void;
   setUser: (user: UserType) => void;
   setUserName: (name: string) => void;
@@ -98,6 +102,8 @@ type StateType = {
   setMessages: (newMessages: MessageType[] | ((prev: MessageType[]) => MessageType[])) => void;
   setSelectedChat: (selectedChat: ChatHistoryType | null) => void;
   setFriendProfile: (settingfriendProfile: boolean) => void;
+  setTheme: (theme: ThemeType) => void;
+  setIsCollapsed: (collapsed: boolean) => void;
 };
 
 type FriendRequestCardProps = {
@@ -138,7 +144,7 @@ type ChatbotMessageType = {
   newChat?: boolean;
   role?: Role;
   type?: string;
-  content?: string | { quiz: QuizType[]; quiz_id: string };
+  content?: string | {quiz: QuizType[]; quiz_id: string};
   quiz_id?: string;
   agentName?: string;
   internet?: boolean;
@@ -147,7 +153,7 @@ type ChatbotMessageType = {
   alertType?: "success" | "error" | "warning" | "info" | "quiz-complete" | "quiz-cancel";
   title?: string;
   score?: string;
-  attachments?: Array<{ name: string, type: string, size: number, url: string }>;
+  attachments?: Array<{name: string; type: string; size: number; url: string}>;
 };
 
 type StateQuizType = {
@@ -229,4 +235,5 @@ export type {
   StateQuizType,
   QuizType,
   MainAppStoreType,
+  ThemeType,
 };

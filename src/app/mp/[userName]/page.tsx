@@ -1,8 +1,9 @@
 // ------------------------
 // Imports
 // ------------------------
-import {Metadata} from "next";
+import { Metadata } from "next";
 import ProfileSettings from "./components/ContentArea";
+import ProfileLayout from "../components/global/Profile/ProfileLayout";
 
 // ------------------------
 // User profile details
@@ -18,10 +19,8 @@ export const metadata: Metadata = {
 // ------------------------
 export default function UserProfile() {
   return (
-    <>
-      <section className="text-dark-primary-text bg-white h-screen">
-        <ProfileSettings />
-      </section>
-    </>
+    <ProfileLayout>
+      <ProfileSettings />
+    </ProfileLayout>
   );
 }

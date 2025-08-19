@@ -2,14 +2,14 @@
 import ProfileDropdown from "../Profile/ProfileDropdown";
 import Image from "next/image";
 import Button from "../Buttons/button";
-import {usePathname} from "next/navigation";
-import {navLinks} from "./constants";
+import { usePathname } from "next/navigation";
+import { navLinks } from "./constants";
 // import {useMainAppStore} from "../../store/mainAppStore";
-import {useChatbotStore} from "../../store/chatbotStore";
-import {useRouter} from "next/navigation";
+import { useChatbotStore } from "../../store/chatbotStore";
+import { useRouter } from "next/navigation";
 const Navbar = () => {
   const path = usePathname();
-  const {setNewChat, setFetchChat, setMessages} = useChatbotStore();
+  const { setNewChat, setFetchChat, setMessages, setSessionID } = useChatbotStore();
   // const {dark, setDark} = useMainAppStore();
   const route = useRouter();
   if (path.match("/mp/login") || path.match("/mp/reset-password")) return null;
@@ -18,6 +18,8 @@ const Navbar = () => {
     setNewChat(true);
     setFetchChat(false);
     setMessages([]);
+    // Clear session ID so a new one will be generated
+    setSessionID(undefined);
     route.push("/mp/chatbot");
   };
   return (

@@ -19,13 +19,6 @@ export const teamData = {
       linkedin: "https://www.linkedin.com/in/athar-naveed-477775224/",
     },
     {
-      role: "Co-founder/COO",
-      img: "/Team/reshmail.webp",
-      name: "Reshmail Fatima",
-      scale: 1,
-      linkedin: "https://www.linkedin.com/in/reshmail-fatima-b79620227/",
-    },
-    {
       role: "Gen AI Developer",
       img: "/Team/AI.webp",
       name: "Fahad Rashid",
@@ -46,7 +39,13 @@ export const teamData = {
       scale: 1,
       linkedin: "https://www.linkedin.com/in/bilalk902/",
     },
-    // {role: "Backend Developer", img: "/Team/backend.webp", name: "Taha",scale: 1,linkedin:""},
+    {
+      role: "Backend Developer",
+      img: "/Team/backend_intern.jpeg",
+      name: "Taha Ahmed",
+      scale: 1,
+      linkedin: "https://www.linkedin.com/in/taha-ahmad-dev/",
+    },
     {
       role: "Frontend Developer",
       img: "/Team/frontend.webp",
@@ -54,14 +53,13 @@ export const teamData = {
       scale: 2,
       linkedin: "https://www.linkedin.com/in/muhammad-ahmad-shahzad-533544282/",
     },
+
     {
-      role: "Social Media Manager",
+      role: "UI/UX Designer",
       img: "/Team/ladies.webp",
-      name: "Zunaira Maalik",
+      name: "Iqra Waheed",
       scale: 1,
-      linkedin: "https://www.linkedin.com/in/zunaira-maalik/",
+      linkedin: "https://www.linkedin.com/in/iqra-waheed2002/",
     },
-    {role: "UI/UX Designer", img: "/Team/ladies.webp", name: "Iqra ", scale: 1, linkedin: ""},
-    // {role: "Graphic Designer", img: "/Team/ladies.webp", name: "Mohsin Raza",scale: 1,linkedin:""},
   ],
 };

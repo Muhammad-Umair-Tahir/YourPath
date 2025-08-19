@@ -1,28 +1,42 @@
 "use client";
 import Image from "next/image";
 import { useState, useRef, useEffect, memo, useCallback } from "react";
-import { Role } from "@/types";
 import CustomMarkdown from "../../components/global/ReactMarkdown";
 import { CopyButton, ThumbsDown, ThumbsUp } from "../../components/CopyButton";
-import { ChevronDown, FileIcon, Loader2, X, ExternalLink } from "lucide-react";
+import { ChevronDown, FileIcon, X, ExternalLink } from "lucide-react";
 import { socket } from "@/lib/socketClient";
 import { useChatbotStore } from "../../store/chatbotStore";
 import Cookies from "js-cookie";
 import HighlightedMessage from "../../components/global/HighlightedMessage";
 import ChatAlert from "../../components/global/ChatAlert";
+import quizStore from "../../store/quizStore";
+import { useToast } from "../../components/Toast";
+import { events } from "@/data/socket/constants";
 
 const ChatbotMessages = memo(() => {
+  const { setQuiz, setShowQuiz, setQuizId } = quizStore();
   const token = Cookies.get("serviceToken");
   const messages = useChatbotStore(useCallback((state) => state.messages, []));
   const sessionID = useChatbotStore(useCallback((state) => state.sessionID, []));
   const mode = useChatbotStore(useCallback((state) => state.mode, []));
+  const setMode = useChatbotStore(useCallback((state) => state.setMode, []));
   const setMessages = useChatbotStore(useCallback((state) => state.setMessages, []));
   const [isButtonVisible, setIsButtonVisible] = useState(false);
-  const [thinkingMessage, setThinkingMessage] = useState<string | null>(null);
-  const [thinkingMode, setThinkingMode] = useState<boolean>(false);
-  const [isDropdown, setIsDropdown] = useState<boolean>(true);
+  const [showThinking, setShowThinking] = useState(true);
+  const [currentMessage, setCurrentMessage] = useState("AI is thinking...");
+  const [thinkingMessageIndex, setThinkingMessageIndex] = useState(0);
+  const { showToast, hideToast } = useToast();
+  const [thinkingToastId, setThinkingToastId] = useState<string | null>(null);
 
-  // Attachment preview modal state
+  // Enhanced thinking messages with progressive flow
+  const thinkingMessages = [
+    "Thinking...",
+    "Analyzing your request...",
+    "Processing information...",
+    "Generating response...",
+    "Almost ready...",
+  ];
+
   const [selectedAttachment, setSelectedAttachment] = useState<{
     url: string;
     name: string;
@@ -45,11 +59,13 @@ const ChatbotMessages = memo(() => {
     }
   };
 
-  // Attachment preview handlers
-  const openAttachmentPreview = useCallback((attachment: { url: string; name: string; type: string }) => {
-    setSelectedAttachment(attachment);
-    setIsPreviewOpen(true);
-  }, []);
+  const openAttachmentPreview = useCallback(
+    (attachment: { url: string; name: string; type: string }) => {
+      setSelectedAttachment(attachment);
+      setIsPreviewOpen(true);
+    },
+    [],
+  );
 
   const closeAttachmentPreview = useCallback(() => {
     setIsPreviewOpen(false);
@@ -58,10 +74,10 @@ const ChatbotMessages = memo(() => {
 
   const downloadAttachment = useCallback(() => {
     if (selectedAttachment) {
-      const link = document.createElement('a');
+      const link = document.createElement("a");
       link.href = selectedAttachment.url;
       link.download = selectedAttachment.name;
-      link.target = '_blank';
+      link.target = "_blank";
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
@@ -73,128 +89,243 @@ const ChatbotMessages = memo(() => {
     if (scrollContainer) {
       scrollContainer.addEventListener("scroll", handleScroll);
       handleScroll();
-      return () => {
-        scrollContainer.removeEventListener("scroll", handleScroll);
-      };
+      return () => scrollContainer.removeEventListener("scroll", handleScroll);
     }
   }, []);
 
-  useEffect(() => scrollToBottom(), [messages]);
+  // Allow other components to request a scroll-to-bottom explicitly
+  useEffect(() => {
+    const handleExternalScroll = () => scrollToBottom();
+    window.addEventListener("chat-scroll-to-bottom", handleExternalScroll as EventListener);
+    return () => window.removeEventListener("chat-scroll-to-bottom", handleExternalScroll as EventListener);
+  }, []);
 
-  // Handle escape key to close preview modal
+  // Disable auto-scroll entirely; only scroll when user clicks the button
+
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && isPreviewOpen) {
+      if (e.key === "Escape" && isPreviewOpen) {
         closeAttachmentPreview();
       }
     };
 
     if (isPreviewOpen) {
-      document.addEventListener('keydown', handleKeyDown);
-      document.body.style.overflow = 'hidden'; // Prevent background scrolling
+      document.addEventListener("keydown", handleKeyDown);
+      document.body.style.overflow = "hidden";
     }
 
     return () => {
-      document.removeEventListener('keydown', handleKeyDown);
-      document.body.style.overflow = 'auto';
+      document.removeEventListener("keydown", handleKeyDown);
+      document.body.style.overflow = "auto";
     };
   }, [isPreviewOpen, closeAttachmentPreview]);
 
-  useEffect(() => {
-    if (!socket.connected) socket.connect();
-
-    const handleResponseChunk = (data: { type: string; role: Role; chunk: string }) => {
+  const handleResponseChunk = useCallback(
+    (data: any) => {
+      console.log('Received pathai_chunk:', data);
       setMessages((prev: any[]) => {
-        if (data.type === "thinking_start") {
-          return [
-            ...prev,
-            {
-              type: "thinking",
-              content: data.chunk || "Thinking...",
-              role: "PathAI",
-              conversation_id: sessionID,
-              category: "chat",
-            },
-          ];
-        }
+        const filteredPrev = prev.filter((msg: any) => msg.type !== "thinking");
+        const lastMessage = filteredPrev[filteredPrev.length - 1];
 
-        // When actual content starts coming, remove all thinking messages
-        if (data.type === "content_start" || data.type === "content") {
-          const filteredPrev = prev.filter((msg: any) => msg.type !== "thinking");
-
-          const lastMessage = filteredPrev[filteredPrev.length - 1];
-          const newMessage = {
-            type: data.type,
-            content: data.chunk,
-            role: data.role,
-            conversation_id: sessionID,
-            category: "chat",
-          };
-
-          if (lastMessage?.role === "PathAI") {
+        if (lastMessage?.role === "PathAI") {
+          if (!lastMessage.content.includes(data.chunk)) {
             return filteredPrev.map((msg: any, index: any) =>
               index === filteredPrev.length - 1
-                ? { ...msg, content: msg.content + newMessage.content }
+                ? { ...msg, content: msg.content + (data.chunk || "") }
                 : msg,
             );
           }
-
-          return [...filteredPrev, newMessage];
+          return filteredPrev;
         }
 
-        // For thinking content updates
-        if (data.type === "thinking_content") {
-          return prev.map((msg: any, i: number) =>
-            msg.type === "thinking" && i === prev.length - 1 ? { ...msg, content: data.chunk } : msg,
-          );
-        }
-
-        // Default case - filter out thinking messages and add new content
-        const filteredPrev = prev.filter((msg: any) => msg.type !== "thinking");
         return [
           ...filteredPrev,
           {
-            type: data.type,
-            content: data.chunk,
-            role: data.role,
+            content: data.chunk || "",
+            role: "PathAI",
             conversation_id: sessionID,
             category: "chat",
           },
         ];
       });
+    },
+    [sessionID, setMessages],
+  );
+
+  // Handle quiz artifact generation
+  const handleQuizArtifactGenerated = useCallback(
+    (data: any) => {
+      const { intro_text, quiz_id, topic, quiz_data } = data;
+
+      // Store quiz data in quiz store
+      setQuizId(quiz_id);
+      setQuiz(quiz_data.questions);
+
+      // Create AI message with intro text and quiz artifact
+      const quizMessage = {
+        content: intro_text,
+        role: "PathAI",
+        conversation_id: sessionID,
+        category: "quiz",
+        type: "quiz_artifact",
+        quiz_id: quiz_id,
+        topic: topic,
+        quiz_data: quiz_data,
+      };
+
+      setMessages((prev: any[]) => {
+        const filteredPrev = prev.filter((msg: any) => msg.type !== "thinking");
+        return [...filteredPrev, quizMessage];
+      });
+    },
+    [sessionID, setMessages, setQuizId, setQuiz],
+  );
+
+  // Handle thinking events
+  const handleThinkingStart = useCallback(() => {
+    // Reset thinking message index and start with first message
+    setThinkingMessageIndex(0);
+    setCurrentMessage(thinkingMessages[0]);
+    setShowThinking(true);
+
+    // Show persistent top toast indicating PathAI is thinking
+    if (!thinkingToastId) {
+      const id = showToast({
+        message: "PathAI is thinking...",
+        status: "loading",
+        duration: 0,
+        position: "top-center",
+        showClose: false,
+      });
+      setThinkingToastId(id);
+    }
+
+    // Add or update thinking message to chat
+    const thinkingMessage = {
+      content: thinkingMessages[0],
+      role: "PathAI",
+      conversation_id: sessionID,
+      category: "chat",
+      type: "thinking",
     };
-    socket.emit("join_room", {
-      user_id: token,
-      chat_id: sessionID,
-    });
 
-    socket.on("reconnect", () => {
+    setMessages((prev: any[]) => {
+      // Remove any existing thinking messages and add new one
+      const filteredPrev = prev.filter((msg: any) => msg.type !== "thinking");
+      return [...filteredPrev, thinkingMessage];
+    });
+    // Note: Input should remain enabled during thinking
+  }, [sessionID, setMessages, thinkingMessages, showToast, thinkingToastId]);
+
+  const handleThinkingEnd = useCallback(() => {
+    // Stop the thinking animation
+    setShowThinking(false);
+
+    // Hide thinking toast if visible
+    if (thinkingToastId) {
+      hideToast(thinkingToastId);
+      setThinkingToastId(null);
+    }
+
+    // Remove thinking message, could show typing indicator here if needed
+    setMessages((prev: any[]) => {
+      const filtered = prev.filter((msg: any) => msg.type !== "thinking");
+      return filtered;
+    });
+  }, [setMessages, hideToast, thinkingToastId]);
+
+  // Handle generation complete
+  const handleGenerationComplete = useCallback(() => {
+    // Re-enable input field, stop any cursors, etc.
+  }, []);
+
+  // Handle server-side error events and show as a red badge
+  const handleServerError = useCallback((data: any) => {
+    const messageText = typeof data === "string" ? data : (data?.message || "An error occurred. Please try again.");
+    const errorAlert = {
+      conversation_id: sessionID,
+      type: "alert",
+      alertType: "error",
+      category: "system",
+      title: "Error",
+      content: messageText,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    } as any;
+
+    console.log('Received error:', messageText);
+
+    setMessages((prev: any[]) => {
+      const filteredPrev = prev.filter((msg: any) => msg.type !== "thinking");
+      return [...filteredPrev, errorAlert];
+    });
+  }, [sessionID, setMessages]);
+
+  useEffect(() => {
+    const handleReconnect = () => {
       socket.emit("join_room", { user_id: token, chat_id: sessionID });
-    });
+    };
 
-    socket.on("response_chunk", handleResponseChunk);
+    socket.on(events.RECONNECT, handleReconnect);
+    socket.on(events.PATHAI_CHUNK, handleResponseChunk);
+    socket.on(events.QUIZ_ARTIFACT_GENERATED, handleQuizArtifactGenerated);
+    socket.on(events.THINKING_START, handleThinkingStart);
+    socket.on(events.THINKING_END, handleThinkingEnd);
+    socket.on(events.GENERATION_COMPLETE, handleGenerationComplete);
+    socket.on(events.ERROR, handleServerError);
 
     return () => {
-      socket.off("response_chunk", handleResponseChunk);
+      socket.off(events.RECONNECT, handleReconnect);
+      socket.off(events.PATHAI_CHUNK, handleResponseChunk);
+      socket.off(events.QUIZ_ARTIFACT_GENERATED, handleQuizArtifactGenerated);
+      socket.off(events.THINKING_START, handleThinkingStart);
+      socket.off(events.THINKING_END, handleThinkingEnd);
+      socket.off(events.GENERATION_COMPLETE, handleGenerationComplete);
+      socket.off(events.ERROR, handleServerError);
     };
-  }, [sessionID]);
+  }, [sessionID, token, handleResponseChunk, handleQuizArtifactGenerated, handleThinkingStart, handleThinkingEnd, handleGenerationComplete, handleServerError]);
 
-  // Hide messages during quiz mode - moved to end after all hooks
-  if (mode === "quiz") {
-    return null;
-  }
+  if (mode === "quiz") return null;
+
+  // Progressive thinking message cycling
+  useEffect(() => {
+    if (!showThinking) return;
+
+    const interval = setInterval(() => {
+      setThinkingMessageIndex((prevIndex) => {
+        const nextIndex = (prevIndex + 1) % thinkingMessages.length;
+        setCurrentMessage(thinkingMessages[nextIndex]);
+        return nextIndex;
+      });
+    }, 2000);
+
+    return () => clearInterval(interval);
+  }, [showThinking, thinkingMessages]);
+
+  // Update thinking message in chat when currentMessage changes
+  useEffect(() => {
+    if (!showThinking) return;
+
+    setMessages((prev: any[]) => {
+      return prev.map((msg: any) =>
+        msg.type === "thinking"
+          ? { ...msg, content: currentMessage }
+          : msg
+      );
+    });
+  }, [currentMessage, showThinking, setMessages]);
+
+
 
   return (
     <>
       <div
-        className="flex-1 py-8 lg:px-8 xl:pr-14 xl:pl-0 space-y-6 mx-auto mb-20 md:mb-32 w-full md:w-[39rem] lg:w-[50rem] scroll-container"
+        className="flex-1 py-8 lg:px-8 xl:px-4 space-y-6 mx-auto w-full md:w-[39rem] lg:w-[55rem] scroll-container"
         ref={scrollContainerRef}
       >
         {messages.map((message: any, index: number) => {
-          // Skip rendering if message has no content
-          if (!message || typeof message.content === 'undefined') return null;
+          if (!message || typeof message.content === "undefined") return null;
 
-          // Render chat alerts (system notifications)
           if (message.type === "alert") {
             return (
               <div key={index}>
@@ -216,105 +347,166 @@ const ChatbotMessages = memo(() => {
               <div
                 className={`inline-block rounded-xl break-words overflow-x-scroll scroll-container p-1 ${message.role !== "PathAI"
                   ? "text-light-light-black max-w-2xl lg:max-w-xl"
-                  : "text-light-light-black sm:max-w-xl lg:max-w-3xl"
+                  : "text-light-light-black w-full"
                   }`}
               >
                 {message.role !== "PathAI" ? (
                   <>
-                    {/* Attachments */}
                     <div className="flex flex-row justify-end gap-2 max-w-lg mb-2">
-                      {
-                        message.attachments && message.attachments.length > 0 && (
-                          <div className="flex flex-row gap-2 mt-3">
-                            {message.attachments.map((attachment: any, index: any) =>
-                              attachment.type.startsWith("image/") ? (
-                                <div
-                                  key={index}
-                                  className="w-full h-full w-full max-h-56 cursor-pointer hover:opacity-90 transition-opacity"
-                                  onClick={() => openAttachmentPreview(attachment)}
-                                >
-                                  <Image
-                                    key={index}
-                                    src={attachment.url}
-                                    alt={attachment.name}
-                                    width={1000}
-                                    height={1000}
-                                    className="w-full h-full max-h-56 object-cover rounded-lg"
-                                  />
-                                </div>
-                              ) : (
-                                <div
-                                  key={index}
-                                  className="w-full h-20 p-3 flex flex-col gap-2 items-center justify-center rounded-lg bg-logo-primary/10 border border-logo-primary/20 cursor-pointer hover:bg-logo-primary/20 transition-colors"
-                                  onClick={() => openAttachmentPreview(attachment)}
-                                >
-                                  <FileIcon className="w-8 h-8 text-logo-primary/50" />
-                                  <p className="text-xs text-logo-primary/80">{attachment.name}</p>
-                                </div>
-                              ))}
-                          </div>
-                        )
-                      }
+                      {message.attachments && message.attachments.length > 0 && (
+                        <div className="flex flex-row gap-2 mt-3">
+                          {message.attachments.map((attachment: any, i: number) =>
+                            attachment.type.startsWith("image/") ? (
+                              <div
+                                key={i}
+                                className="w-full h-full max-h-56 cursor-pointer hover:opacity-90 transition-opacity"
+                                onClick={() => openAttachmentPreview(attachment)}
+                              >
+                                <Image
+                                  src={attachment.url}
+                                  alt={attachment.name}
+                                  width={1000}
+                                  height={1000}
+                                  className="w-full h-full max-h-56 object-cover rounded-lg"
+                                />
+                              </div>
+                            ) : (
+                              <div
+                                key={i}
+                                className="w-full h-20 p-3 flex flex-col gap-2 items-center justify-center rounded-lg bg-logo-primary/10 border border-logo-primary/20 cursor-pointer hover:bg-logo-primary/20 transition-colors"
+                                onClick={() => openAttachmentPreview(attachment)}
+                              >
+                                <FileIcon className="w-8 h-8 text-logo-primary/50" />
+                                <p className="text-xs text-logo-primary/80">{attachment.name}</p>
+                              </div>
+                            ),
+                          )}
+                        </div>
+                      )}
                     </div>
-                    <div className="grid items-center group gap-2 justify-end">
-                      {/* User Message */}
-                      <div className="whitespace-pre-wrap py-2 px-4 lg:p-4 rounded-2xl rounded-br-sm bg-[#E6EFFF] border border-text-blue/20 font-poppins">
-                        <HighlightedMessage content={message.content} attachments={message.attachments} />
+                    {message.content?.trim() ? (
+                      <div className="grid items-center group gap-2 justify-end">
+                        <div className="whitespace-pre-wrap py-2 px-4 lg:p-4 rounded-2xl rounded-br-sm bg-[#E6EFFF] border border-text-blue/20 font-poppins">
+                          <HighlightedMessage
+                            content={message.content}
+                            attachments={message.attachments}
+                          />
+                        </div>
+                        <div className="flex justify-end group-hover:opacity-100 opacity-0 transition-opacity duration-300">
+                          <CopyButton selection={message.content} />
+                        </div>
                       </div>
-
-                      {/* Copy Button outside the chat bubble */}
-                      <div className="flex justify-end group-hover:opacity-100 opacity-0 transition-opacity duration-300">
-                        <CopyButton selection={message.content} />
-                      </div>
-                    </div>
+                    ) : null}
                   </>
                 ) : (
-                  <>
+                  <div className="flex items-start space-x-4 max-w-full">
                     {message.type === "thinking" ? (
-                      <div className="flex items-center space-x-2 p-4">
-                        <Loader2 className="animate-spin dark:text-logo-primary text-text-blue" />
-                        <span className="text-gray-500">{message.content}</span>
-                      </div>
-                    ) : (
-                      <>
-                        <div className="flex items-center gap-1">
-                          <Image src="/Logo/logo.svg" width={50} height={50} alt="MyPath AI" />
-                          {/* <p className="text-lg font-poppins">PathAI</p> */}
+                      <div className="flex items-start space-x-4 py-1.5">
+                        <div className="flex-shrink-0">
+                          <div className="relative">
+                          </div>
                         </div>
-                        <div className="grid gap-3 px-1 max-w-full group">
-                          {message.content && (
-                            <div className="chatbot">
-                              <bdi className="leading-10 font-sans">
-                                <CustomMarkdown content={message.content} />
-                              </bdi>
-                              <div className="flex items-center mt-1 gap-3">
-                                <div className="icon">
+                        <div className="pt-2">
+                          <div className="text-md animate-pulse text-shimmer-gray flex items-center">
+                            <span key={thinkingMessageIndex} className="animate-in fade-in duration-500">
+                              {currentMessage}
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+                    ) : message.type === "quiz_artifact" ? (
+                      <>
+                        <div className="flex-shrink-0">
+                          <div className="relative">
+                          </div>
+                        </div>
+                        <div className="flex-1 w-full">
+                          <div className="group w-full">
+                            {message.content && (
+                              <div className="py-1.5">
+                                <div className="prose prose-sm max-w-none">
+                                  <CustomMarkdown content={message.content} />
+                                </div>
+                              </div>
+                            )}
+                            {/* Quiz Start Button */}
+                            <div className="mt-4 w-full p-4 bg-blue-50 rounded-lg border border-blue-200">
+                              <div className="flex items-center justify-between">
+                                <div>
+                                  <h4 className="font-medium text-blue-900">Quiz: {message.topic}</h4>
+                                  <p className="text-sm text-blue-700">{message.quiz_data?.questions?.length || 0} questions</p>
+                                </div>
+                                <button
+                                  onClick={() => {
+                                    setShowQuiz();
+                                    setMode("quiz"); // Switch to quiz mode to show InlineQuiz
+                                  }}
+                                  className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors"
+                                >
+                                  Start Quiz
+                                </button>
+                              </div>
+                            </div>
+                            <div className="flex items-center mt-3 space-x-2 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+                              <div className="flex items-center space-x-1 p-1">
+                                <div className="p-1 rounded-full transition-colors">
                                   <CopyButton selection={message.content} />
                                 </div>
-                                <div className="icon">
+                                <div className="p-1 hover:bg-gray-50 rounded-full transition-colors">
                                   <ThumbsUp />
                                 </div>
-                                <div className="icon">
+                                <div className="p-1 hover:bg-gray-50 rounded-full transition-colors">
                                   <ThumbsDown />
                                 </div>
                               </div>
                             </div>
-                          )}
-                          {message.visualization && (
-                            <div className="video mt-4">
-                              <video
-                                controls
-                                className="w-full rounded-lg"
-                                src={`/api/visualize/${message.visualization}`}
-                              >
-                                Your browser does not support the video tag.
-                              </video>
+                          </div>
+                        </div>
+                      </>
+                    ) : (
+                      <>
+                        <div className="flex-shrink-0">
+                          <div className="relative">
+                          </div>
+                        </div>
+                        <div className="flex-1 min-w-0 max-w-3xl">
+                          <div className="group">
+                            {message.content && (
+                              <div className="py-1.5">
+                                <div className="prose prose-sm max-w-none">
+                                  <CustomMarkdown content={message.content} />
+                                </div>
+                              </div>
+                            )}
+                            {message.visualization && (
+                              <div className="mt-4 bg-white p-4 rounded-2xl shadow-sm border border-gray-100">
+                                <video
+                                  controls
+                                  className="w-full rounded-lg"
+                                  src={`/api/visualize/${message.visualization}`}
+                                >
+                                  Your browser does not support the video tag.
+                                </video>
+                              </div>
+                            )}
+                            <div className="flex items-center mt-3 space-x-2 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+                              <div className="flex items-center space-x-1 p-1">
+                                <div className="p-1  rounded-full transition-colors">
+                                  <CopyButton selection={message.content} />
+                                </div>
+                                <div className="p-1 hover:bg-gray-50 rounded-full transition-colors">
+                                  <ThumbsUp />
+                                </div>
+                                <div className="p-1 hover:bg-gray-50 rounded-full transition-colors">
+                                  <ThumbsDown />
+                                </div>
+                              </div>
                             </div>
-                          )}
+                          </div>
                         </div>
                       </>
                     )}
-                  </>
+                  </div>
                 )}
               </div>
             </div>
@@ -323,17 +515,15 @@ const ChatbotMessages = memo(() => {
         <div ref={messagesEndRef} />
       </div>
 
-      {/* Scroll to Bottom Button */}
       {isButtonVisible && (
         <button
-          className="fixed bottom-32 right-8 p-2 bg-white rounded-full shadow-lg hover:bg-gray-50 transition-colors"
+          className="fixed bottom-36 left-1/2 -translate-x-1/2 w-fit right-8 p-2 bg-white rounded-full shadow-lg hover:bg-gray-50 transition-colors"
           onClick={scrollToBottom}
         >
           <ChevronDown className="w-5 h-5 text-gray-600" />
         </button>
       )}
 
-      {/* Attachment Preview Modal */}
       {isPreviewOpen && selectedAttachment && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm"
@@ -343,33 +533,26 @@ const ChatbotMessages = memo(() => {
             className="relative max-w-4xl max-h-[90vh] w-full h-full flex items-center justify-center p-4"
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Close Button */}
             <button
               onClick={closeAttachmentPreview}
               className="absolute top-4 right-4 z-10 p-2 bg-black/50 hover:bg-black/70 rounded-full text-white transition-colors"
             >
               <X className="w-6 h-6" />
             </button>
-
-            {/* Action Buttons */}
             <div className="absolute top-4 left-4 z-10 flex gap-2">
               <button
-                onClick={() => window.open(selectedAttachment.url, '_blank')}
+                onClick={() => window.open(selectedAttachment.url, "_blank")}
                 className="p-2 bg-black/50 hover:bg-black/70 rounded-full text-white transition-colors"
                 title="Open in new tab"
               >
                 <ExternalLink className="w-5 h-5" />
               </button>
             </div>
-
-            {/* File Name */}
             <div className="absolute bottom-4 left-1/2 transform -translate-x-1/2 z-10 bg-black/50 px-4 py-2 rounded-lg text-white text-sm">
               {selectedAttachment.name}
             </div>
-
-            {/* Preview Content */}
             <div className="w-full h-full flex items-center justify-center">
-              {selectedAttachment.type.startsWith('image/') ? (
+              {selectedAttachment.type.startsWith("image/") ? (
                 <Image
                   src={selectedAttachment.url}
                   alt={selectedAttachment.name}
@@ -378,7 +561,7 @@ const ChatbotMessages = memo(() => {
                   className="max-w-full max-h-full object-contain rounded-lg"
                   unoptimized
                 />
-              ) : selectedAttachment.type === 'application/pdf' ? (
+              ) : selectedAttachment.type === "application/pdf" ? (
                 <div className="w-full h-full bg-white rounded-lg overflow-hidden">
                   <iframe
                     src={selectedAttachment.url}

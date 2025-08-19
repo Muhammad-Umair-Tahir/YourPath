@@ -1,10 +1,10 @@
 "use client";
-import {Tooltip} from "@mui/material";
-import {useMainAppStore} from "../../store/mainAppStore";
-import {useChatbotStore} from "../../store/chatbotStore";
-const Button = ({title, icon, route}: {title: string; icon: any; route?: any}) => {
-  const {showChatHistory, setShowChatHistory} = useMainAppStore();
-  const {setNewChat, setFetchChat, setMessages} = useChatbotStore();
+import { Tooltip } from "@mui/material";
+import { useMainAppStore } from "../../store/mainAppStore";
+import { useChatbotStore } from "../../store/chatbotStore";
+const Button = ({ title, icon, route }: { title: string; icon: any; route?: any }) => {
+  const { showChatHistory, setShowChatHistory } = useMainAppStore();
+  const { setNewChat, setFetchChat, setMessages, setSessionID } = useChatbotStore();
   const handleButton = () => {
     switch (title) {
       case "Chat History":
@@ -14,6 +14,8 @@ const Button = ({title, icon, route}: {title: string; icon: any; route?: any}) =
         setNewChat(true);
         setFetchChat(false);
         setMessages([]);
+        // Clear session ID so a new one will be generated
+        setSessionID(undefined);
         route.push("/mp/chatbot");
         break;
       default:

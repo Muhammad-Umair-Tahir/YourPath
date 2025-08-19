@@ -2,11 +2,11 @@
 // ----------------------------
 // Imports
 // ----------------------------
-import React, {useRef, useEffect, useState} from "react";
-import {useRouter} from "next/navigation";
-import {Formik, Form, ErrorMessage} from "formik"; // Removed Field as we use custom inputs
-import {resendOTP, validateOTP} from "../../../mpHandler/regloHandler";
-import toast from "react-hot-toast";
+import React, { useRef, useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { Formik, Form, ErrorMessage } from "formik"; // Removed Field as we use custom inputs
+import { resendOTP, validateOTP } from "../../../mpHandler/regloHandler";
+import { useToast } from "../../Toast";
 import stateStore from "@/store/zuStore";
 import Link from "next/link";
 import * as Yup from "yup";
@@ -21,12 +21,13 @@ const otpSchema = Yup.object().shape({
 // OTP component starts here
 // ----------------------------
 const Otp = () => {
-  const {email} = stateStore();
+  const { email } = stateStore();
   const setReglo = stateStore((state) => state.setReglo);
   const [timer, setTimer] = useState<number>(0);
   const [resend, setResend] = useState<boolean>(false);
   const inputRefs = useRef<(HTMLInputElement | null)[]>([]); // Refs for multiple inputs
   const router = useRouter(); // Corrected: useRouter import used as router
+  const { showToast } = useToast();
 
   const OTP_LENGTH = 6; // Define OTP length constant
 
@@ -46,18 +47,20 @@ const Otp = () => {
       setResend(true);
       setTimer(30); // Start timer immediately for visual feedback
       const res = await resendOTP(email);
-      toast.success(res.message, {
+      showToast({
+        message: res.message,
+        status: "success",
         duration: 3000,
-        position: "top-center",
       });
     } catch (error: any) {
       const errorMessage =
         typeof error === "string"
           ? error
           : error?.message || "Failed to resend OTP. Please try again.";
-      toast.error(errorMessage, {
+      showToast({
+        message: errorMessage,
+        status: "error",
         duration: 6000,
-        position: "top-center",
       });
       setResend(false); // Allow trying again if error
       setTimer(0);
@@ -109,7 +112,7 @@ const Otp = () => {
     setValues: React.Dispatch<React.SetStateAction<string[]>>, // Setter for local state
     setFieldValue: (field: string, value: any, shouldValidate?: boolean) => void, // Formik's setter
   ) => {
-    const {value} = e.target;
+    const { value } = e.target;
     const newValues = [...values];
 
     // Allow only one digit per input
@@ -205,9 +208,9 @@ const Otp = () => {
           An OTP has been sent to <span className="font-medium">{email}</span>.
         </p>
         <Formik
-          initialValues={{otp: ""}} // Formik holds the combined OTP string
+          initialValues={{ otp: "" }} // Formik holds the combined OTP string
           validationSchema={otpSchema}
-          onSubmit={async (values, {setSubmitting: formikSetSubmitting}) => {
+          onSubmit={async (values, { setSubmitting: formikSetSubmitting }) => {
             formikSetSubmitting(true);
 
             const dataToSend = {
@@ -217,16 +220,18 @@ const Otp = () => {
             try {
               const resp = await validateOTP(dataToSend);
               if (resp.status === 200) {
-                toast.success(resp.message || "OTP validated successfully!", {
+                showToast({
+                  message: resp.message || "OTP validated successfully!",
+                  status: "success",
                   duration: 3000,
-                  position: "top-center",
                 });
                 setReglo(); // Update registration status in store
                 router.push("/mp/login"); // Redirect on success
               } else {
-                toast.error(resp.message || "Invalid OTP or validation failed.", {
+                showToast({
+                  message: resp.message || "Invalid OTP or validation failed.",
+                  status: "error",
                   duration: 6000,
-                  position: "top-center",
                 });
               }
             } catch (error: any) {
@@ -234,9 +239,10 @@ const Otp = () => {
                 typeof error === "string"
                   ? error
                   : error?.message || "An error occurred during OTP validation.";
-              toast.error(errorMessage, {
+              showToast({
+                message: errorMessage,
+                status: "error",
                 duration: 4000,
-                position: "top-center",
               });
             } finally {
               formikSetSubmitting(false);
@@ -244,7 +250,7 @@ const Otp = () => {
           }}
         >
           {/* Get Formik helpers */}
-          {({setFieldValue, isSubmitting, errors, touched}) => {
+          {({ setFieldValue, isSubmitting, errors, touched }) => {
             // Local state to manage the value of each individual input box
             const [inputValues, setInputValues] = useState<string[]>(Array(OTP_LENGTH).fill(""));
 

@@ -15,18 +15,17 @@ const DropUp = ({
 }) => {
   return (
     <>
-      <div className="fixed bottom-32 lg:bottom-36 left-0 right-0 max-w-xl lg:max-w-3xl mx-auto md:px-4 z-20 animate-fade-in">
+      <div className="absolute bottom-28 lg:bottom-32 left-0 right-0 max-w-xl lg:max-w-3xl mx-auto md:px-4 z-20 animate-fade-in">
         <div className="bg-white rounded-xl shadow-lg border border-gray-200 overflow-hidden backdrop-blur-sm">
           <div className="p-3">
             <ul className="grid gap-1.5">
               {dropUpOptions.map((option, index) => (
                 <li
                   key={index}
-                  className={`relative rounded-lg transition-all duration-200 cursor-pointer group ${
-                    index === selectedIndex
+                  className={`relative rounded-lg transition-all duration-200 cursor-pointer group ${index === selectedIndex
                       ? "bg-blue-50 border-blue-100 "
                       : "hover:bg-gray-50"
-                  }`}
+                    }`}
                   onMouseEnter={() => setSelectedIndex(index)}
                   onClick={() => handleDropUpOption(option.title)}
                 >
@@ -34,21 +33,19 @@ const DropUp = ({
                     <div className="flex items-center gap-2">
                       {/* You can add an icon here if you have one for each option */}
                       <h3
-                        className={`font-medium text-sm ${
-                          index === selectedIndex
+                        className={`font-medium text-sm ${index === selectedIndex
                             ? "text-blue-700 "
                             : "text-gray-800 "
-                        }`}
+                          }`}
                       >
                         {option.title}
                       </h3>
                     </div>
                     <p
-                      className={`mt-1 text-xs ${
-                        index === selectedIndex
+                      className={`mt-1 text-xs ${index === selectedIndex
                           ? "text-blue-600/80"
                           : "text-gray-500 "
-                      }`}
+                        }`}
                     >
                       {option.desc}
                     </p>

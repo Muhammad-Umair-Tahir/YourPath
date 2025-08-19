@@ -1,4 +1,4 @@
-import {MessageSquare, BookOpen, Heart, Users, FileText, Briefcase, Calendar} from "lucide-react";
+import { MessageSquare, BookOpen, Heart, Users, FileText, Briefcase, Calendar } from "lucide-react";
 import pla from "../assets/images/AllFeatures/pla.webp";
 import aibr from "../assets/images/AllFeatures/aibr.webp";
 import aih from "../assets/images/AllFeatures/aih.webp";
@@ -6,7 +6,7 @@ import chatbot from "../assets/images/AllFeatures/chatbot.webp";
 import events from "../assets/images/AllFeatures/events.webp";
 import job from "../assets/images/AllFeatures/job.webp";
 import sco from "../assets/images/AllFeatures/sco.webp";
-import {Card} from "@/types";
+import { Card } from "@/types";
 import axios from "axios";
 
 export const NavItems = [
@@ -358,3 +358,11 @@ export const getUSDPrice = async (amount: number) => {
     return res.data;
   }
 };
+
+export const ALLOWED_FILE_TYPES = ['.jpg', '.jpeg', '.png', '.pdf', '.docx'];
+export const ALLOWED_MIME_TYPES = [
+  'image/jpeg',
+  'image/png',
+  'application/pdf',
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+];

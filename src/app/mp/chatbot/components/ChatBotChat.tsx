@@ -1,44 +1,47 @@
 "use client";
-// ------------------------
-// Imports
-// ------------------------
 import { useRef, useEffect, useCallback, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { HighlightPopover } from "@omsimos/react-highlight-popover";
-import renderPopover from "./Popover";
 import ChatbotMessages from "./Messages";
 import { useChatbotStore } from "../../store/chatbotStore";
 import { oneChabotMessage } from "../../components/global/constants";
 import { ChatbotMessageType } from "@/types";
-import { fetchChatHistory } from "../../mpHandler/chatbotChatHandler";
-import ChatbotInputField from "./ChatbotInput";
+import { getChatHistory } from "@/services/llmChat";
+import ChatbotInputField from "./ChatbotInputField";
 import NewChat from "./NewChat";
-import { socket } from "@/lib/socketClient";
-import toast from "react-hot-toast";
+import { useToast } from "../../components/Toast";
 import Loader from "../../components/Loaders/Loader";
 import WordMeaningPopover from "./Popover";
-import { Upload } from "lucide-react";
-// Chatbot chat code starts here
-// ------------------------
+import { ALLOWED_FILE_TYPES, ALLOWED_MIME_TYPES } from "@/data/constants";
+import InlineQuiz from "../../components/Quiz/InlineQuiz";
+import dropFolder from '@/assets/images/dropFolder.svg'
+import Image from "next/image";
+
 const ChatBotChat = () => {
-  const { newChat, fetchChat, messages, sessionID, mode, setMessages } = useChatbotStore();
+  const {
+    newChat,
+    fetchChat,
+    messages,
+    sessionID,
+    mode,
+    setMessages,
+    setSessionID,
+    setFetchChat,
+    setNewChat,
+  } = useChatbotStore();
+  const { showToast } = useToast();
   const [socketConnected, setSocketConnected] = useState(true);
   const [timer, setTimer] = useState<number>(0);
-  const [title, setTitle] = useState<string>("");
   const [refresh, setRefresh] = useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(false);
+  const searchParams = useSearchParams();
+
+  // Ref for ChatbotInputField to control focus
+  const chatInputRef = useRef<{ focus: () => void }>(null);
 
   // Drag and drop state
   const [isDragging, setIsDragging] = useState(false);
   const [dragCounter, setDragCounter] = useState(0);
-
-  // File validation constants
-  const ALLOWED_FILE_TYPES = ['.jpg', '.jpeg', '.png', '.pdf', '.docx'];
-  const ALLOWED_MIME_TYPES = [
-    'image/jpeg',
-    'image/png',
-    'application/pdf',
-    'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
-  ];
 
   // File validation function
   const validateDroppedFiles = (files: FileList): File[] => {
@@ -57,7 +60,11 @@ const ChatBotChat = () => {
     });
 
     if (invalidFiles.length > 0) {
-      toast.error(`Unsupported file type(s): ${invalidFiles.join(', ')}. Only JPG, PNG, PDF, and DOCX files are allowed.`);
+      showToast({
+        message: `Unsupported file type(s): ${invalidFiles.join(', ')}. Only JPG, PNG, PDF, and DOCX files are allowed.`,
+        status: "error",
+        duration: 4000,
+      });
     }
 
     return validFiles;
@@ -101,7 +108,11 @@ const ChatBotChat = () => {
     setDragCounter(0);
 
     if (mode === "quiz") {
-      toast.error("File uploads are not allowed in quiz mode");
+      showToast({
+        message: "File uploads are not allowed in quiz mode",
+        status: "error",
+        duration: 3000,
+      });
       return;
     }
 
@@ -117,44 +128,26 @@ const ChatBotChat = () => {
         });
         window.dispatchEvent(fileEvent);
 
-        toast.success(`${validFiles.length} file(s) ready to upload`);
+        showToast({
+          message: `${validFiles.length} file(s) ready to upload`,
+          status: "success",
+          duration: 3000,
+          position: "above-chatbot-input",
+        });
       }
     }
   }, [mode, validateDroppedFiles]);
 
-  // ------------------------
   // Fetching chat  here
-  // ------------------------
   const fetchChats = useCallback(async () => {
     try {
       setLoading(true);
-      const message: ChatbotMessageType = oneChabotMessage({
-        newChat,
-        conversation_id: sessionID,
-        role: "PathAI",
-        category: "chat",
-        content: "Just Wait! Fetching your chats; if any...",
-      }) as ChatbotMessageType;
-      setMessages([message]);
-      const resp = await fetchChatHistory(sessionID);
-
-      const greetMessage: ChatbotMessageType = oneChabotMessage({
-        newChat,
-        conversation_id: sessionID,
-        role: "PathAI",
-        category: "chat",
-        content: "Hi there! Up for something new.",
-      }) as ChatbotMessageType;
-
-      if (resp.length <= 0) {
-        setMessages([greetMessage]);
-      } else {
-        const initialMessage: ChatbotMessageType[] = [greetMessage];
-
-        setTitle(resp[0]);
-
-        setMessages([...initialMessage, ...resp[1]]);
+      if (!sessionID) {
+        return;
       }
+
+      const resp = await getChatHistory(sessionID);
+      setMessages([...resp.messages]);
     } catch (error) {
       console.error(`Error fetching chat history: ${error}`);
       const message: ChatbotMessageType = oneChabotMessage({
@@ -170,14 +163,65 @@ const ChatBotChat = () => {
       setLoading(false);
     }
   }, [sessionID, newChat, setMessages]);
+
   useEffect(() => {
     if (fetchChat) {
-      // ------------------------
       // Function call here: Fetching chat history
-      // ------------------------
       fetchChats();
     }
   }, [newChat, fetchChat, fetchChats]);
+
+  // Auto-focus input after chat loads or navigation
+  useEffect(() => {
+    if (sessionID && !loading && mode !== "quiz") {
+      // Small delay to ensure the input is rendered
+      const timer = setTimeout(() => {
+        chatInputRef.current?.focus();
+      }, 100);
+      return () => clearTimeout(timer);
+    }
+  }, [sessionID, loading, mode, fetchChat]);
+
+  // Focus on new chat creation
+  useEffect(() => {
+    if (newChat && mode !== "quiz") {
+      const timer = setTimeout(() => {
+        chatInputRef.current?.focus();
+      }, 100);
+      return () => clearTimeout(timer);
+    }
+  }, [newChat, mode]);
+
+  // Handle "/" key to focus input
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      // Only focus if "/" is pressed and we're not already focused on an input/textarea
+      if (
+        event.key === "/" &&
+        mode !== "quiz" &&
+        document.activeElement?.tagName !== "INPUT" &&
+        document.activeElement?.tagName !== "TEXTAREA" &&
+        !(document.activeElement as HTMLElement)?.isContentEditable
+      ) {
+        event.preventDefault();
+        chatInputRef.current?.focus();
+      }
+    };
+
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [mode]);
+
+  // Handle opening a chat from sidebar via query param
+  useEffect(() => {
+    const chatId = searchParams.get("chat");
+    if (chatId && chatId !== sessionID) {
+      setSessionID(chatId);
+      setNewChat(false);
+      setFetchChat(true);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchParams]);
 
   // --- Timer Logic (same as before) ---
   useEffect(() => {
@@ -264,23 +308,23 @@ const ChatBotChat = () => {
   }, [handleDragEnter, handleDragLeave, handleDragOver, handleDrop, handleKeyDown, handleWindowBlur]);
 
   return (
-    <div className="mx-4 md:mx-20 lg:mx-28 md:w-[35rem] lg:w-[47rem] xl:w-[47rem] max-w-3xl xl:mx-auto pt-10">
+    <div className="mx-auto w-full px-4 pt-10">
       {/* Drag and Drop Overlay */}
       {isDragging && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm cursor-pointer"
+          className="fixed inset-0 z-50 w-full mx-auto flex items-center justify-center bg-black/30 backdrop-blur-xs cursor-pointer"
           onClick={closeDragOverlay}
         >
           <div
-            className="border-2 border-dashed border-logo-primary bg-white/50 rounded-2xl p-12 m-8 flex flex-col items-center justify-center text-center max-w-md mx-auto shadow-2xl"
+            className="rounded-2xl p-12 m-8 flex flex-col items-center justify-center text-center max-w-md mx-auto"
             onClick={(e) => e.stopPropagation()} // Prevent closing when clicking on the drop zone itself
           >
-            <Upload className="w-16 h-16 text-logo-primary mb-4" />
-            <h3 className="text-xl font-semibold text-gray-800 mb-2">
+            <Image src={dropFolder} alt="dropFolder" className="w-20 h-20 text-logo-primary mb-4" />
+            <h3 className="text-xl font-semibold text-white mb-2">
               Drop your files here
             </h3>
-            <p className="text-neutral-500 text-sm">
-              Supports JPG, PNG, PDF, and DOCX files
+            <p className="text-white text-md">
+              Supports JPG, PNG, and PDF files
             </p>
           </div>
         </div>
@@ -292,24 +336,24 @@ const ChatBotChat = () => {
         </div>
       ) : (
         <>
-          {title.length > 0 && (
-            <div className="fixed top-4 left-1/2 transform -translate-x-1/2 bg-white/80 text-black px-6 py-2 rounded-xl text-lg z-50 backdrop-blur">
-              {title}
-            </div>
-          )}
 
           <HighlightPopover
             renderPopover={({ selection }) => <WordMeaningPopover selection={selection} />}
           >
             <div
-              className={`flex flex-col h-[95vh] ${mode === "quiz" ? "overflow-hidden" : ""}`}
+              className={`flex flex-col max-w-4xl mx-auto min-h-[calc(100vh-10rem)] pb-5 ${mode === "quiz" ? "overflow-hidden" : ""}`}
               ref={chatContainerRef}
             >
-              {messages.length > 0 ? <ChatbotMessages /> : <NewChat />}
+
+              {mode === "quiz" ? (
+                <InlineQuiz sessionId={sessionID} />
+              ) : (
+                messages.length > 0 ? <ChatbotMessages /> : <NewChat />
+              )}
             </div>
           </HighlightPopover>
 
-          {socketConnected && <ChatbotInputField />}
+          {socketConnected && <ChatbotInputField ref={chatInputRef} />}
         </>
       )}
     </div>

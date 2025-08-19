@@ -1,12 +1,8 @@
 "use client";
-// -------------------------------
-// Imports
-// -------------------------------
+
 import {useState, useEffect} from "react";
 
-// -------------------------------
 // Getting window size to hide and show sidebar;
-// -------------------------------
 export const useWindowSize = () => {
   const [screenWidth, setScreenWidth] = useState(320);
 

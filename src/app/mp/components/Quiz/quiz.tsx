@@ -1,12 +1,12 @@
 "use client";
 
-import {useEffect, useState} from "react";
+import { useEffect, useState } from "react";
 import quizStore from "@/app/mp/store/quizStore";
 import CustomMarkdown from "../global/ReactMarkdown";
-import {quizResultHandler} from "../../mpHandler/quizHandler";
+import { quizResultHandler } from "../../mpHandler/quizHandler";
 
-const QuizModal = ({sessionId}: {sessionId: string | undefined}) => {
-  const {quiz, quiz_id, setShowQuiz, setTotalScore} = quizStore();
+const QuizModal = ({ sessionId }: { sessionId: string | undefined }) => {
+  const { quiz, quiz_id, setShowQuiz, setTotalScore } = quizStore();
   const [isClosing, setIsClosing] = useState(false);
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [selectedAnswer, setSelectedAnswer] = useState<number | null>(null);
@@ -28,20 +28,26 @@ const QuizModal = ({sessionId}: {sessionId: string | undefined}) => {
       const submitQuizResults = async () => {
         setIsSubmitting(true);
         try {
-          const newQuiz = {
+          // Format user answers for socket submission
+          const userAnswers = quiz.map((question, index) => ({
+            question: question.question,
+            answer: question.options[selectedAnswers[index] || 0] || "",
+          }));
+
+          const submitData = {
             conversation_id: sessionId,
             quiz_id: quiz_id,
-            user_answers: selectedAnswers,
+            user_answers: userAnswers,
           };
 
-          const response = await quizResultHandler(newQuiz);
+          // Use socket to submit quiz instead of HTTP
+          const { socket } = await import("@/lib/socketClient");
+          await socket.emit("submit_quiz", submitData);
 
-          setAnalysisMessage(
-            "PathAI will provide you a detailed analysis now. You can close this.",
-          );
+          setAnalysisMessage("Grading your answers...");
           setTimeout(() => {
-            setAnalysisMessage("");
-          }, 5000);
+            setAnalysisMessage("PathAI will provide you a detailed analysis now. You can close this.");
+          }, 2000);
         } catch (error) {
           console.error("Error submitting quiz:", error);
           setAnalysisMessage("Failed to submit quiz results. Please try again.");
@@ -52,7 +58,7 @@ const QuizModal = ({sessionId}: {sessionId: string | undefined}) => {
 
       submitQuizResults();
     }
-  }, [showResult, quiz_id, selectedAnswers]);
+  }, [showResult, quiz_id, selectedAnswers, quiz]);
 
   const closeModal = () => {
     if (showResult) {
@@ -92,9 +98,8 @@ const QuizModal = ({sessionId}: {sessionId: string | undefined}) => {
     return (
       <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black bg-opacity-50">
         <div
-          className={`bg-white rounded-lg shadow-xl w-full max-w-md transform transition-all duration-300 ${
-            isClosing ? "scale-95 opacity-0" : "scale-100 opacity-100"
-          }`}
+          className={`bg-white rounded-lg shadow-xl w-full max-w-md transform transition-all duration-300 ${isClosing ? "scale-95 opacity-0" : "scale-100 opacity-100"
+            }`}
         >
           <div className="p-6">
             <div className="flex justify-between items-center mb-4">
@@ -139,9 +144,8 @@ const QuizModal = ({sessionId}: {sessionId: string | undefined}) => {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black bg-opacity-50">
       <div
-        className={`bg-white rounded-lg shadow-xl w-full max-w-xl transform transition-all duration-300 ${
-          isClosing ? "scale-95 opacity-0" : "scale-100 opacity-100"
-        }`}
+        className={`bg-white rounded-lg shadow-xl w-full max-w-xl transform transition-all duration-300 ${isClosing ? "scale-95 opacity-0" : "scale-100 opacity-100"
+          }`}
       >
         <div className="p-6">
           <div className="flex justify-between items-center mb-4">
@@ -175,11 +179,10 @@ const QuizModal = ({sessionId}: {sessionId: string | undefined}) => {
                 <button
                   key={index}
                   onClick={() => handleAnswerSelection(index)}
-                  className={`w-full text-left px-4 py-2 rounded-lg border ${
-                    selectedAnswer === index
+                  className={`w-full text-left px-4 py-2 rounded-lg border ${selectedAnswer === index
                       ? "bg-blue-500 text-white border-blue-500"
                       : "bg-white text-gray-800 border-gray-300 hover:bg-gray-100"
-                  } transition-colors duration-200`}
+                    } transition-colors duration-200`}
                 >
                   {option}
                 </button>
