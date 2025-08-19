@@ -1,20 +1,20 @@
 "use client";
 import Image from "next/image";
-import { useState, useRef, useEffect, memo, useCallback } from "react";
+import {useState, useRef, useEffect, memo, useCallback} from "react";
 import CustomMarkdown from "../../components/global/ReactMarkdown";
-import { CopyButton, ThumbsDown, ThumbsUp } from "../../components/CopyButton";
-import { ChevronDown, FileIcon, X, ExternalLink } from "lucide-react";
-import { socket } from "@/lib/socketClient";
-import { useChatbotStore } from "../../store/chatbotStore";
+import {CopyButton, ThumbsDown, ThumbsUp} from "../../components/CopyButton";
+import {ChevronDown, FileIcon, X, ExternalLink} from "lucide-react";
+import {socket} from "@/lib/socketClient";
+import {useChatbotStore} from "../../store/chatbotStore";
 import Cookies from "js-cookie";
 import HighlightedMessage from "../../components/global/HighlightedMessage";
 import ChatAlert from "../../components/global/ChatAlert";
 import quizStore from "../../store/quizStore";
-import { useToast } from "../../components/Toast";
-import { events } from "@/data/socket/constants";
+import {useToast} from "../../components/Toast";
+import {events} from "@/data/socket/constants";
 
 const ChatbotMessages = memo(() => {
-  const { setQuiz, setShowQuiz, setQuizId } = quizStore();
+  const {setQuiz, setShowQuiz, setQuizId} = quizStore();
   const token = Cookies.get("serviceToken");
   const messages = useChatbotStore(useCallback((state) => state.messages, []));
   const sessionID = useChatbotStore(useCallback((state) => state.sessionID, []));
@@ -25,10 +25,9 @@ const ChatbotMessages = memo(() => {
   const [showThinking, setShowThinking] = useState(true);
   const [currentMessage, setCurrentMessage] = useState("AI is thinking...");
   const [thinkingMessageIndex, setThinkingMessageIndex] = useState(0);
-  const { showToast, hideToast } = useToast();
+  const {showToast, hideToast} = useToast();
   const [thinkingToastId, setThinkingToastId] = useState<string | null>(null);
 
-  // Enhanced thinking messages with progressive flow
   const thinkingMessages = [
     "Thinking...",
     "Analyzing your request...",
@@ -47,20 +46,20 @@ const ChatbotMessages = memo(() => {
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
 
-  const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  };
+  const scrollToBottom = useCallback(() => {
+    messagesEndRef.current?.scrollIntoView({behavior: "smooth"});
+  }, []);
 
-  const handleScroll = () => {
+  const handleScroll = useCallback(() => {
     if (scrollContainerRef.current) {
-      const { scrollTop, scrollHeight, clientHeight } = scrollContainerRef.current;
+      const {scrollTop, scrollHeight, clientHeight} = scrollContainerRef.current;
       const isNearBottom = scrollHeight - scrollTop - clientHeight < 200;
       setIsButtonVisible(!isNearBottom);
     }
-  };
+  }, []);
 
   const openAttachmentPreview = useCallback(
-    (attachment: { url: string; name: string; type: string }) => {
+    (attachment: {url: string; name: string; type: string}) => {
       setSelectedAttachment(attachment);
       setIsPreviewOpen(true);
     },
@@ -91,16 +90,15 @@ const ChatbotMessages = memo(() => {
       handleScroll();
       return () => scrollContainer.removeEventListener("scroll", handleScroll);
     }
-  }, []);
+  }, [handleScroll]);
 
-  // Allow other components to request a scroll-to-bottom explicitly
+  // Scroll to bottom whenever user message arrives
   useEffect(() => {
-    const handleExternalScroll = () => scrollToBottom();
-    window.addEventListener("chat-scroll-to-bottom", handleExternalScroll as EventListener);
-    return () => window.removeEventListener("chat-scroll-to-bottom", handleExternalScroll as EventListener);
-  }, []);
-
-  // Disable auto-scroll entirely; only scroll when user clicks the button
+    const lastMessage = messages[messages.length - 1];
+    if (lastMessage && lastMessage.role !== "PathAI") {
+      scrollToBottom();
+    }
+  }, [messages, scrollToBottom]);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -122,7 +120,6 @@ const ChatbotMessages = memo(() => {
 
   const handleResponseChunk = useCallback(
     (data: any) => {
-      console.log('Received pathai_chunk:', data);
       setMessages((prev: any[]) => {
         const filteredPrev = prev.filter((msg: any) => msg.type !== "thinking");
         const lastMessage = filteredPrev[filteredPrev.length - 1];
@@ -131,7 +128,7 @@ const ChatbotMessages = memo(() => {
           if (!lastMessage.content.includes(data.chunk)) {
             return filteredPrev.map((msg: any, index: any) =>
               index === filteredPrev.length - 1
-                ? { ...msg, content: msg.content + (data.chunk || "") }
+                ? {...msg, content: msg.content + (data.chunk || "")}
                 : msg,
             );
           }
@@ -152,16 +149,13 @@ const ChatbotMessages = memo(() => {
     [sessionID, setMessages],
   );
 
-  // Handle quiz artifact generation
   const handleQuizArtifactGenerated = useCallback(
     (data: any) => {
-      const { intro_text, quiz_id, topic, quiz_data } = data;
+      const {intro_text, quiz_id, topic, quiz_data} = data;
 
-      // Store quiz data in quiz store
       setQuizId(quiz_id);
       setQuiz(quiz_data.questions);
 
-      // Create AI message with intro text and quiz artifact
       const quizMessage = {
         content: intro_text,
         role: "PathAI",
@@ -181,14 +175,11 @@ const ChatbotMessages = memo(() => {
     [sessionID, setMessages, setQuizId, setQuiz],
   );
 
-  // Handle thinking events
   const handleThinkingStart = useCallback(() => {
-    // Reset thinking message index and start with first message
     setThinkingMessageIndex(0);
     setCurrentMessage(thinkingMessages[0]);
     setShowThinking(true);
 
-    // Show persistent top toast indicating PathAI is thinking
     if (!thinkingToastId) {
       const id = showToast({
         message: "PathAI is thinking...",
@@ -200,7 +191,6 @@ const ChatbotMessages = memo(() => {
       setThinkingToastId(id);
     }
 
-    // Add or update thinking message to chat
     const thinkingMessage = {
       content: thinkingMessages[0],
       role: "PathAI",
@@ -210,60 +200,57 @@ const ChatbotMessages = memo(() => {
     };
 
     setMessages((prev: any[]) => {
-      // Remove any existing thinking messages and add new one
       const filteredPrev = prev.filter((msg: any) => msg.type !== "thinking");
       return [...filteredPrev, thinkingMessage];
     });
-    // Note: Input should remain enabled during thinking
   }, [sessionID, setMessages, thinkingMessages, showToast, thinkingToastId]);
 
   const handleThinkingEnd = useCallback(() => {
-    // Stop the thinking animation
     setShowThinking(false);
 
-    // Hide thinking toast if visible
     if (thinkingToastId) {
       hideToast(thinkingToastId);
       setThinkingToastId(null);
     }
 
-    // Remove thinking message, could show typing indicator here if needed
     setMessages((prev: any[]) => {
       const filtered = prev.filter((msg: any) => msg.type !== "thinking");
       return filtered;
     });
   }, [setMessages, hideToast, thinkingToastId]);
 
-  // Handle generation complete
   const handleGenerationComplete = useCallback(() => {
     // Re-enable input field, stop any cursors, etc.
   }, []);
 
-  // Handle server-side error events and show as a red badge
-  const handleServerError = useCallback((data: any) => {
-    const messageText = typeof data === "string" ? data : (data?.message || "An error occurred. Please try again.");
-    const errorAlert = {
-      conversation_id: sessionID,
-      type: "alert",
-      alertType: "error",
-      category: "system",
-      title: "Error",
-      content: messageText,
-      createdAt: new Date(),
-      updatedAt: new Date(),
-    } as any;
+  const handleServerError = useCallback(
+    (data: any) => {
+      const messageText =
+        typeof data === "string" ? data : data?.message || "An error occurred. Please try again.";
+      const errorAlert = {
+        conversation_id: sessionID,
+        type: "alert",
+        alertType: "error",
+        category: "system",
+        title: "Error",
+        content: messageText,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      } as any;
 
-    console.log('Received error:', messageText);
+      console.log("Received error:", messageText);
 
-    setMessages((prev: any[]) => {
-      const filteredPrev = prev.filter((msg: any) => msg.type !== "thinking");
-      return [...filteredPrev, errorAlert];
-    });
-  }, [sessionID, setMessages]);
+      setMessages((prev: any[]) => {
+        const filteredPrev = prev.filter((msg: any) => msg.type !== "thinking");
+        return [...filteredPrev, errorAlert];
+      });
+    },
+    [sessionID, setMessages],
+  );
 
   useEffect(() => {
     const handleReconnect = () => {
-      socket.emit("join_room", { user_id: token, chat_id: sessionID });
+      socket.emit("join_room", {user_id: token, chat_id: sessionID});
     };
 
     socket.on(events.RECONNECT, handleReconnect);
@@ -283,11 +270,19 @@ const ChatbotMessages = memo(() => {
       socket.off(events.GENERATION_COMPLETE, handleGenerationComplete);
       socket.off(events.ERROR, handleServerError);
     };
-  }, [sessionID, token, handleResponseChunk, handleQuizArtifactGenerated, handleThinkingStart, handleThinkingEnd, handleGenerationComplete, handleServerError]);
+  }, [
+    sessionID,
+    token,
+    handleResponseChunk,
+    handleQuizArtifactGenerated,
+    handleThinkingStart,
+    handleThinkingEnd,
+    handleGenerationComplete,
+    handleServerError,
+  ]);
 
   if (mode === "quiz") return null;
 
-  // Progressive thinking message cycling
   useEffect(() => {
     if (!showThinking) return;
 
@@ -302,20 +297,15 @@ const ChatbotMessages = memo(() => {
     return () => clearInterval(interval);
   }, [showThinking, thinkingMessages]);
 
-  // Update thinking message in chat when currentMessage changes
   useEffect(() => {
     if (!showThinking) return;
 
     setMessages((prev: any[]) => {
       return prev.map((msg: any) =>
-        msg.type === "thinking"
-          ? { ...msg, content: currentMessage }
-          : msg
+        msg.type === "thinking" ? {...msg, content: currentMessage} : msg,
       );
     });
   }, [currentMessage, showThinking, setMessages]);
-
-
 
   return (
     <>
@@ -345,10 +335,11 @@ const ChatbotMessages = memo(() => {
               className={`flex ${message.role !== "PathAI" ? "justify-end" : "justify-start"}`}
             >
               <div
-                className={`inline-block rounded-xl break-words overflow-x-scroll scroll-container p-1 ${message.role !== "PathAI"
-                  ? "text-light-light-black max-w-2xl lg:max-w-xl"
-                  : "text-light-light-black w-full"
-                  }`}
+                className={`inline-block rounded-xl break-words overflow-x-scroll scroll-container p-1 ${
+                  message.role !== "PathAI"
+                    ? "text-light-light-black max-w-2xl lg:max-w-xl"
+                    : "text-light-light-black w-full"
+                }`}
               >
                 {message.role !== "PathAI" ? (
                   <>
@@ -403,12 +394,14 @@ const ChatbotMessages = memo(() => {
                     {message.type === "thinking" ? (
                       <div className="flex items-start space-x-4 py-1.5">
                         <div className="flex-shrink-0">
-                          <div className="relative">
-                          </div>
+                          <div className="relative"></div>
                         </div>
                         <div className="pt-2">
                           <div className="text-md animate-pulse text-shimmer-gray flex items-center">
-                            <span key={thinkingMessageIndex} className="animate-in fade-in duration-500">
+                            <span
+                              key={thinkingMessageIndex}
+                              className="animate-in fade-in duration-500"
+                            >
                               {currentMessage}
                             </span>
                           </div>
@@ -417,8 +410,7 @@ const ChatbotMessages = memo(() => {
                     ) : message.type === "quiz_artifact" ? (
                       <>
                         <div className="flex-shrink-0">
-                          <div className="relative">
-                          </div>
+                          <div className="relative"></div>
                         </div>
                         <div className="flex-1 w-full">
                           <div className="group w-full">
@@ -429,17 +421,20 @@ const ChatbotMessages = memo(() => {
                                 </div>
                               </div>
                             )}
-                            {/* Quiz Start Button */}
                             <div className="mt-4 w-full p-4 bg-blue-50 rounded-lg border border-blue-200">
                               <div className="flex items-center justify-between">
                                 <div>
-                                  <h4 className="font-medium text-blue-900">Quiz: {message.topic}</h4>
-                                  <p className="text-sm text-blue-700">{message.quiz_data?.questions?.length || 0} questions</p>
+                                  <h4 className="font-medium text-blue-900">
+                                    Quiz: {message.topic}
+                                  </h4>
+                                  <p className="text-sm text-blue-700">
+                                    {message.quiz_data?.questions?.length || 0} questions
+                                  </p>
                                 </div>
                                 <button
                                   onClick={() => {
                                     setShowQuiz();
-                                    setMode("quiz"); // Switch to quiz mode to show InlineQuiz
+                                    setMode("quiz");
                                   }}
                                   className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors"
                                 >
@@ -466,8 +461,7 @@ const ChatbotMessages = memo(() => {
                     ) : (
                       <>
                         <div className="flex-shrink-0">
-                          <div className="relative">
-                          </div>
+                          <div className="relative"></div>
                         </div>
                         <div className="flex-1 min-w-0 max-w-3xl">
                           <div className="group">
@@ -517,7 +511,7 @@ const ChatbotMessages = memo(() => {
 
       {isButtonVisible && (
         <button
-          className="fixed bottom-36 left-1/2 -translate-x-1/2 w-fit right-8 p-2 bg-white rounded-full shadow-lg hover:bg-gray-50 transition-colors"
+          className="fixed bottom-36 left-1/2 -translate-x-1/2 w-fit right-8 p-2 bg-blue-500 rounded-full shadow-lg hover:bg-gray-50 transition-colors"
           onClick={scrollToBottom}
         >
           <ChevronDown className="w-5 h-5 text-gray-600" />

@@ -1,13 +1,13 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
+import {useState, useRef, useEffect} from "react";
 import Link from "next/link";
-import { User2Icon, LogOut, ExternalLink } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
-import { generateColor, getInitials, profileDropdownLinks } from "../global/constants";
+import {User2Icon, LogOut, ExternalLink} from "lucide-react";
+import {motion, AnimatePresence} from "framer-motion";
+import {generateColor, getInitials, profileDropdownLinks} from "../global/constants";
 import stateStore from "@/store/zuStore";
 import Image from "next/image";
-import { logout } from "@/services/auth";
+import {logout} from "@/services/auth";
 
 type DropdownPlacement =
   | "top"
@@ -20,14 +20,15 @@ type DropdownPlacement =
   | "left";
 
 type ProfileDropdownProps = {
+  open: boolean;
+  setOpen: (open: boolean) => void;
   placement?: DropdownPlacement;
 };
 
-const ProfileDropdown = ({ placement = "bottom-right" }: ProfileDropdownProps) => {
-  const [open, setOpen] = useState(false);
+const ProfileDropdown = ({placement = "bottom-right", open, setOpen}: ProfileDropdownProps) => {
   const dropdownRef = useRef<HTMLDivElement>(null);
   const avatarRef = useRef<HTMLDivElement>(null);
-  const { user, userName } = stateStore();
+  const {user, userName} = stateStore();
 
   const handleDropdown = () => setOpen(!open);
   const handleLogout = () => {
@@ -77,7 +78,6 @@ const ProfileDropdown = ({ placement = "bottom-right" }: ProfileDropdownProps) =
       <div
         ref={avatarRef}
         className="relative flex items-center gap-2 cursor-pointer group"
-        onClick={handleDropdown}
         aria-expanded={open}
         aria-haspopup="true"
         aria-label="User menu"
@@ -112,7 +112,6 @@ const ProfileDropdown = ({ placement = "bottom-right" }: ProfileDropdownProps) =
               </div>
             )}
           </div>
-
         </div>
       </div>
 
@@ -123,24 +122,24 @@ const ProfileDropdown = ({ placement = "bottom-right" }: ProfileDropdownProps) =
             ref={dropdownRef}
             initial={
               placement.startsWith("top")
-                ? { opacity: 0, y: -10, scale: 0.95 }
+                ? {opacity: 0, y: -10, scale: 0.95}
                 : placement.startsWith("bottom")
-                  ? { opacity: 0, y: 10, scale: 0.95 }
+                  ? {opacity: 0, y: 10, scale: 0.95}
                   : placement === "left"
-                    ? { opacity: 0, x: -10, scale: 0.95 }
-                    : { opacity: 0, x: 10, scale: 0.95 }
+                    ? {opacity: 0, x: -10, scale: 0.95}
+                    : {opacity: 0, x: 10, scale: 0.95}
             }
-            animate={{ opacity: 1, x: 0, y: 0, scale: 1 }}
+            animate={{opacity: 1, x: 0, y: 0, scale: 1}}
             exit={
               placement.startsWith("top")
-                ? { opacity: 0, y: -10, scale: 0.95 }
+                ? {opacity: 0, y: -10, scale: 0.95}
                 : placement.startsWith("bottom")
-                  ? { opacity: 0, y: 10, scale: 0.95 }
+                  ? {opacity: 0, y: 10, scale: 0.95}
                   : placement === "left"
-                    ? { opacity: 0, x: -10, scale: 0.95 }
-                    : { opacity: 0, x: 10, scale: 0.95 }
+                    ? {opacity: 0, x: -10, scale: 0.95}
+                    : {opacity: 0, x: 10, scale: 0.95}
             }
-            transition={{ duration: 0.15, ease: "easeOut" }}
+            transition={{duration: 0.15, ease: "easeOut"}}
             className={[
               "absolute z-[70] w-44",
               // Positioning relative to avatar
