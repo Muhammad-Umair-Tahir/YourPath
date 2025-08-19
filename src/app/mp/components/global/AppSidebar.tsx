@@ -1,22 +1,16 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import {useCallback, useEffect, useMemo, useState} from "react";
 import Image from "next/image";
-import {
-  Menu,
-  Plus,
-  Search,
-  PanelLeft,
-  History as HistoryIcon,
-} from "lucide-react";
+import {Menu, Plus, Search, PanelLeft, History as HistoryIcon} from "lucide-react";
 import ProfileDropdown from "../../components/Profile/ProfileDropdown";
 import stateStore from "@/store/zuStore";
-import { useChatbotStore } from "../../store/chatbotStore";
+import {useChatbotStore} from "../../store/chatbotStore";
 import ChatHistoryModal from "../../components/Modal/ChatHistoryModal";
-import { usePathname, useRouter } from "next/navigation";
+import {usePathname, useRouter} from "next/navigation";
 import Cookies from "js-cookie";
-import { getChats, type ChatListItem, handleNewChat } from "@/services/llmChat";
-import { useQuery } from "@tanstack/react-query";
+import {getChats, type ChatListItem, handleNewChat} from "@/services/llmChat";
+import {useQuery} from "@tanstack/react-query";
 
 type AppSidebarProps = {
   onNewChat?: () => void;
@@ -24,16 +18,21 @@ type AppSidebarProps = {
   className?: string;
 };
 
-const AppSidebar = ({ onNewChat, onSearch, className }: AppSidebarProps) => {
+const AppSidebar = ({onNewChat, onSearch, className}: AppSidebarProps) => {
   const pathname = usePathname();
-  const hideSidebar = pathname?.startsWith("/mp/login") || pathname?.startsWith("/mp/register") || pathname === "/mp/profile" || pathname === "/mp/settings";
-  const { user, userName, isCollapsed, setIsCollapsed } = stateStore();
+  const hideSidebar =
+    pathname?.startsWith("/mp/login") ||
+    pathname?.startsWith("/mp/register") ||
+    pathname === "/mp/profile" ||
+    pathname === "/mp/settings";
+  const {user, userName, isCollapsed, setIsCollapsed} = stateStore();
   const router = useRouter();
   const setSessionID = useChatbotStore((s) => s.setSessionID);
   const setNewChat = useChatbotStore((s) => s.setNewChat);
   const setMessages = useChatbotStore((s) => s.setMessages);
   const [showChatHistory, setShowChatHistory] = useState(false);
-
+  // Dropdown open for user profile
+  const [open, setOpen] = useState(false);
   // Layout state
   const [isHovering, setIsHovering] = useState<boolean>(false);
 
@@ -81,26 +80,30 @@ const AppSidebar = ({ onNewChat, onSearch, className }: AppSidebarProps) => {
 
     // Listen for storage changes (in case token is set in another tab)
     const handleStorageChange = (e: StorageEvent) => {
-      if (e.key === 'serviceToken') {
+      if (e.key === "serviceToken") {
         checkToken();
       }
     };
 
     // Set up listeners
-    window.addEventListener('login-success', handleLogin);
-    window.addEventListener('storage', handleStorageChange);
+    window.addEventListener("login-success", handleLogin);
+    window.addEventListener("storage", handleStorageChange);
 
     // Fallback interval check (less frequent)
     const interval = setInterval(checkToken, 5000);
 
     return () => {
-      window.removeEventListener('login-success', handleLogin);
-      window.removeEventListener('storage', handleStorageChange);
+      window.removeEventListener("login-success", handleLogin);
+      window.removeEventListener("storage", handleStorageChange);
       clearInterval(interval);
     };
   }, [mounted]);
 
-  const { data: chats = [], isLoading: loadingChats, error: chatsError } = useQuery<ChatListItem[], any, ChatListItem[], [string, boolean]>({
+  const {
+    data: chats = [],
+    isLoading: loadingChats,
+    error: chatsError,
+  } = useQuery<ChatListItem[], any, ChatListItem[], [string, boolean]>({
     queryKey: ["llm-chats", hasToken],
     queryFn: getChats,
     enabled: hasToken,
@@ -127,11 +130,12 @@ const AppSidebar = ({ onNewChat, onSearch, className }: AppSidebarProps) => {
 
     for (const c of sorted) {
       const d = c.last_updated ? new Date(c.last_updated) : null;
-      const key = d && d.toDateString() === todayStr
-        ? "Today"
-        : d
-          ? d.toLocaleString(undefined, { month: "long", year: "numeric" })
-          : "Other";
+      const key =
+        d && d.toDateString() === todayStr
+          ? "Today"
+          : d
+            ? d.toLocaleString(undefined, {month: "long", year: "numeric"})
+            : "Other";
       if (!groups.has(key)) groups.set(key, [] as any);
       groups.get(key)!.push(c);
     }
@@ -146,13 +150,12 @@ const AppSidebar = ({ onNewChat, onSearch, className }: AppSidebarProps) => {
   const handleNewChatClick = useCallback(async () => {
     if (onNewChat) return onNewChat();
 
-    await handleNewChat()
-      .then((session: string) => {
-        setSessionID(session);
-        setNewChat(false);
-        setMessages([]);
-        router.push("/mp/chatbot");
-      });
+    await handleNewChat().then((session: string) => {
+      setSessionID(session);
+      setNewChat(false);
+      setMessages([]);
+      router.push("/mp/chatbot");
+    });
   }, [onNewChat, setNewChat, setSessionID, setMessages, router]);
 
   const handleSearch = useCallback(() => {
@@ -168,7 +171,10 @@ const AppSidebar = ({ onNewChat, onSearch, className }: AppSidebarProps) => {
   const iconBtn =
     "flex items-center justify-center rounded-lg p-2 transition-colors hover:bg-gray-100";
 
-  const toggleCollapsed = useCallback(() => setIsCollapsed(!isCollapsed), [isCollapsed, setIsCollapsed]);
+  const toggleCollapsed = useCallback(
+    () => setIsCollapsed(!isCollapsed),
+    [isCollapsed, setIsCollapsed],
+  );
 
   const CollapsedLogo = (
     <button
@@ -208,18 +214,10 @@ const AppSidebar = ({ onNewChat, onSearch, className }: AppSidebarProps) => {
     <>
       {/* Mobile Top Bar */}
       <div className="lg:hidden fixed top-0 left-0 right-0 z-30 flex items-center justify-between bg-white/80 backdrop-blur px-3 py-2">
-        <button
-          className={iconBtn}
-          aria-label="Open sidebar"
-          onClick={() => setMobileOpen(true)}
-        >
+        <button className={iconBtn} aria-label="Open sidebar" onClick={() => setMobileOpen(true)}>
           <Menu className="h-5 w-5 text-gray-700" />
         </button>
-        <button
-          className={iconBtn}
-          aria-label="New chat"
-          onClick={handleNewChatClick}
-        >
+        <button className={iconBtn} aria-label="New chat" onClick={handleNewChatClick}>
           <Plus className="h-5 w-5 text-gray-700" />
         </button>
       </div>
@@ -251,12 +249,7 @@ const AppSidebar = ({ onNewChat, onSearch, className }: AppSidebarProps) => {
               >
                 <Plus className="h-5 w-5 text-gray-700" />
               </button>
-              <button
-                className={iconBtn}
-                aria-label="Search"
-                onClick={handleSearch}
-                title="Search"
-              >
+              <button className={iconBtn} aria-label="Search" onClick={handleSearch} title="Search">
                 <Search className="h-5 w-5 text-gray-700" />
               </button>
             </div>
@@ -284,9 +277,15 @@ const AppSidebar = ({ onNewChat, onSearch, className }: AppSidebarProps) => {
                 {historyOpen && (
                   <div className="relative">
                     {/* vertical thread line under the history icon, centered beneath it */}
-                    <span aria-hidden className="absolute left-[22px] top-0 bottom-1 w-px bg-gray-200" />
+                    <span
+                      aria-hidden
+                      className="absolute left-[22px] top-0 bottom-1 w-px bg-gray-200"
+                    />
 
-                    <div className="pl-6 overflow-y-auto pr-1" style={{ maxHeight: "calc(100vh - 260px)" }}>
+                    <div
+                      className="pl-6 overflow-y-auto pr-1"
+                      style={{maxHeight: "calc(100vh - 260px)"}}
+                    >
                       {(!mounted || loadingChats) && (
                         <div className="text-xs text-gray-500 px-3 py-2">Loading chats...</div>
                       )}
@@ -301,13 +300,22 @@ const AppSidebar = ({ onNewChat, onSearch, className }: AppSidebarProps) => {
                         <div className="space-y-3">
                           {groupedChats.map(([group, items]) => (
                             <div key={group}>
-                              <div className="text-[11px] uppercase tracking-wide text-gray-400 px-2">{group}</div>
+                              <div className="text-[11px] uppercase tracking-wide text-gray-400 px-2">
+                                {group}
+                              </div>
                               <ul className="mt-1 space-y-1">
                                 {items.map((c) => (
-                                  <li key={c.chat_id} className="animate-in fade-in slide-in-from-left-1 duration-200">
+                                  <li
+                                    key={c.chat_id}
+                                    className="animate-in fade-in slide-in-from-left-1 duration-200"
+                                  >
                                     <button
                                       className="w-full text-left px-3 py-2 rounded-xl hover:bg-gray-100 text-sm text-gray-800"
-                                      onClick={() => router.push(`/mp/chatbot?chat=${encodeURIComponent(c.chat_id)}`)}
+                                      onClick={() =>
+                                        router.push(
+                                          `/mp/chatbot?chat=${encodeURIComponent(c.chat_id)}`,
+                                        )
+                                      }
                                     >
                                       <span className="truncate block">{c.title || c.chat_id}</span>
                                     </button>
@@ -327,19 +335,20 @@ const AppSidebar = ({ onNewChat, onSearch, className }: AppSidebarProps) => {
         </div>
 
         {/* Footer / Profile */}
-        <div className="mt-auto border-t border-gray-100 p-3">
+        <div
+          onClick={() => setOpen(!open)}
+          className="mt-auto border-t cursor-pointer border-gray-100 p-3"
+        >
           {isCollapsed ? (
             <div className="flex items-center justify-center">
-              <ProfileDropdown placement="top-right" />
+              <ProfileDropdown placement="top-right" open={open} setOpen={setOpen} />
             </div>
           ) : (
             <div className="flex items-center gap-3">
-              <ProfileDropdown placement="top-right" />
+              <ProfileDropdown placement="top-right" open={open} setOpen={setOpen} />
               <div className="min-w-0">
                 <p className="truncate text-sm font-medium text-gray-800">{userDisplayName}</p>
-                {user?.email && (
-                  <p className="truncate text-xs text-gray-500">{user.email}</p>
-                )}
+                {user?.email && <p className="truncate text-xs text-gray-500">{user.email}</p>}
               </div>
             </div>
           )}
@@ -369,17 +378,23 @@ const AppSidebar = ({ onNewChat, onSearch, className }: AppSidebarProps) => {
           </div>
           {/* Drawer actions same as expanded */}
           <div className="p-3 space-y-1 flex-1 overflow-hidden">
-            <button className={baseBtn} onClick={() => {
-              handleNewChatClick();
-              setMobileOpen(false);
-            }}>
+            <button
+              className={baseBtn}
+              onClick={() => {
+                handleNewChatClick();
+                setMobileOpen(false);
+              }}
+            >
               <Plus className="h-5 w-5 text-gray-700" />
               <span className="text-gray-800">New chat</span>
             </button>
-            <button className={baseBtn} onClick={() => {
-              handleSearch();
-              setMobileOpen(false);
-            }}>
+            <button
+              className={baseBtn}
+              onClick={() => {
+                handleSearch();
+                setMobileOpen(false);
+              }}
+            >
               <Search className="h-5 w-5 text-gray-700" />
               <span className="text-gray-800">Search chats</span>
             </button>
@@ -398,9 +413,15 @@ const AppSidebar = ({ onNewChat, onSearch, className }: AppSidebarProps) => {
               {historyOpen && (
                 <div className="relative">
                   {/* vertical thread line under the history icon, centered beneath it */}
-                  <span aria-hidden className="absolute left-[22px] top-0 bottom-1 w-px bg-gray-200" />
+                  <span
+                    aria-hidden
+                    className="absolute left-[22px] top-0 bottom-1 w-px bg-gray-200"
+                  />
 
-                  <div className="pl-6 overflow-y-auto pr-1" style={{ maxHeight: "calc(100vh - 300px)" }}>
+                  <div
+                    className="pl-6 overflow-y-auto pr-1"
+                    style={{maxHeight: "calc(100vh - 300px)"}}
+                  >
                     {(!mounted || loadingChats) && (
                       <div className="text-xs text-gray-500 px-3 py-2">Loading chats...</div>
                     )}
@@ -415,14 +436,21 @@ const AppSidebar = ({ onNewChat, onSearch, className }: AppSidebarProps) => {
                       <div className="space-y-3">
                         {groupedChats.map(([group, items]) => (
                           <div key={group}>
-                            <div className="text-[11px] uppercase tracking-wide text-gray-400 px-2">{group}</div>
+                            <div className="text-[11px] uppercase tracking-wide text-gray-400 px-2">
+                              {group}
+                            </div>
                             <ul className="mt-1 space-y-1">
                               {items.map((c) => (
-                                <li key={c.chat_id} className="animate-in fade-in slide-in-from-left-1 duration-200">
+                                <li
+                                  key={c.chat_id}
+                                  className="animate-in fade-in slide-in-from-left-1 duration-200"
+                                >
                                   <button
                                     className="w-full text-left px-3 py-2 rounded-xl hover:bg-gray-100 text-sm text-gray-800"
                                     onClick={() => {
-                                      router.push(`/mp/chatbot?chat=${encodeURIComponent(c.chat_id)}`);
+                                      router.push(
+                                        `/mp/chatbot?chat=${encodeURIComponent(c.chat_id)}`,
+                                      );
                                       setMobileOpen(false);
                                     }}
                                   >
@@ -441,13 +469,11 @@ const AppSidebar = ({ onNewChat, onSearch, className }: AppSidebarProps) => {
             </div>
           </div>
           <div className="mt-auto border-t border-gray-100 p-3">
-            <div className="flex items-center gap-3">
-              <ProfileDropdown placement="top-right" />
+            <div onClick={() => setOpen(!open)} className="flex items-center gap-3 cursor-pointer">
+              <ProfileDropdown placement="top-right" open={open} setOpen={setOpen} />
               <div className="min-w-0">
                 <p className="truncate text-sm font-medium text-gray-800">{userDisplayName}</p>
-                {user?.email && (
-                  <p className="truncate text-xs text-gray-500">{user.email}</p>
-                )}
+                {user?.email && <p className="truncate text-xs text-gray-500">{user.email}</p>}
               </div>
             </div>
           </div>
@@ -455,13 +481,9 @@ const AppSidebar = ({ onNewChat, onSearch, className }: AppSidebarProps) => {
       </div>
 
       {/* Chat History Modal */}
-      {showChatHistory && (
-        <ChatHistoryModal setShowChatHistory={setShowChatHistory} />
-      )}
+      {showChatHistory && <ChatHistoryModal setShowChatHistory={setShowChatHistory} />}
     </>
   );
 };
 
 export default AppSidebar;
-
-
