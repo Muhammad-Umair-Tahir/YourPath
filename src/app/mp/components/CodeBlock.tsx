@@ -95,7 +95,6 @@ const MermaidDiagram: React.FC<{
           theme: 'neutral',
           securityLevel: 'loose',
           logLevel: 5,
-          suppressErrorRendering: true,
           deterministicIds: true,
           flowchart: { useMaxWidth: true },
           sequence: { useMaxWidth: true },
@@ -104,8 +103,13 @@ const MermaidDiagram: React.FC<{
           class: { useMaxWidth: true },
           state: { useMaxWidth: true },
           er: { useMaxWidth: true },
-          pie: { useMaxWidth: true }
+          pie: { useMaxWidth: true },
+          suppressErrorRendering: true,
         });
+
+        mermaid.run({
+          suppressErrors: true,
+        })
 
         const id = `mermaid-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
         const { svg } = await mermaid.render(id, content);
@@ -135,29 +139,6 @@ const MermaidDiagram: React.FC<{
   return <div ref={containerRef} />;
 };
 
-// Helper function to extract a more user-friendly error message
-const extractMermaidErrorMessage = (error: any): string => {
-  if (!error) return "Unknown error occurred";
-
-  // Check if there's a specific syntax error message
-  if (typeof error === 'object' && error.str) {
-    // This is likely a Mermaid syntax error with detailed info
-    return `Syntax error: ${error.str}`;
-  }
-
-  // Extract message from Error object or string
-  const message = error.message || error.toString();
-
-  // Check for common patterns in Mermaid error messages
-  if (message.includes('Parse error')) {
-    const lines = message.split('\n');
-    // Return just the first line that explains the parse error
-    return lines.find((line: string) => line.includes('Parse error')) || "Diagram syntax error";
-  }
-
-  return message.substring(0, 100); // Limit length
-};
-
 const CodeBlock: React.FC<CodeBlockProps> = ({
   language,
   value,
@@ -169,18 +150,10 @@ const CodeBlock: React.FC<CodeBlockProps> = ({
   const [isLoading, setIsLoading] = useState(false);
   const [renderedSvg, setRenderedSvg] = useState<string | null>(null);
   const [svgKey, setSvgKey] = useState(0); // Force re-render key
-  const mermaidContainerRef = useRef<HTMLDivElement>(null);
-  const [isInitialized, setIsInitialized] = useState(false);
   const [isMounted, setIsMounted] = useState(false);
   // const {dark} = useMainAppStore();
 
   const isMermaid = language.toLowerCase() === 'mermaid';
-
-  // Create a stable hash of the mermaid content to prevent unnecessary re-renders
-  const mermaidHash = useMemo(() => {
-    if (!isMermaid) return null;
-    return btoa(value).replace(/[^a-zA-Z0-9]/g, '').substring(0, 10);
-  }, [isMermaid, value]);
 
   const handleCopy = async () => {
     try {
@@ -381,7 +354,7 @@ const CodeBlock: React.FC<CodeBlockProps> = ({
             background: "transparent",
             borderRadius: 0,
             padding: "0.875rem 1rem",
-            fontSize: "0.9rem",
+            fontSize: "10px",
             width: "100%",
           }}
           codeTagProps={{

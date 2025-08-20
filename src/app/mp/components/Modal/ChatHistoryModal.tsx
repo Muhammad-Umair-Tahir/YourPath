@@ -7,7 +7,6 @@ import { DeleteButton, MoreButton, ShareButton } from "../CopyButton";
 import { useChatbotStore } from "../../store/chatbotStore";
 import { useRouter } from "next/navigation";
 import { clearChat } from "../../mpHandler/chatbotChatHandler";
-// import ConfirmationModal from "./ConfirmationModal";
 import { getChats, handleNewChat } from "@/services/llmChat";
 interface ChatItem {
   id: string;
@@ -173,7 +172,7 @@ const ChatHistoryModal = ({ setShowChatHistory }: { setShowChatHistory: (value: 
           initial={{ scale: 0.95, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
           transition={{ type: "spring", damping: 25, stiffness: 300 }}
-          className="bg-white/90 rounded-none md:rounded-2xl shadow-2xl w-full md:max-w-3xl h-full md:h-[60vh] flex overflow-hidden border-0 md:border border-gray-200"
+          className="bg-white/90 rounded-none md:rounded-xl shadow-2xl w-full md:max-w-3xl h-full md:h-[60vh] flex overflow-hidden border-0 md:border border-gray-200"
         >
           {/* Left panel - Chat list */}
           <div className="w-full border-r border-gray-200 flex flex-col">
@@ -198,7 +197,7 @@ const ChatHistoryModal = ({ setShowChatHistory }: { setShowChatHistory: (value: 
                   <X className="h-5 w-5" />
                 </button>
               </div>
-              <div onClick={newChatHandler} className="cursor-pointer flex flex-row gap-2 items-center text-logo-primary rounded-md py-2 md:py-1 px-3 md:px-2 bg-logo-primary/10 hover:bg-logo-primary/20 transition-all">
+              <div onClick={newChatHandler} className="text-gray-600 hover:bg-neutral-200 rounded-md pl-1 cursor-pointer flex flex-row gap-2 items-center py-2 md:py-1 transition-all">
                 <Plus className="h-4 w-4" />
                 <p>New chat</p>
               </div>
@@ -206,7 +205,7 @@ const ChatHistoryModal = ({ setShowChatHistory }: { setShowChatHistory: (value: 
 
 
             {/* Chat list content */}
-            <div className="flex-1 overflow-y-auto scroll-container">
+            <div className="flex-1 md:mt-2 overflow-y-auto scroll-container">
               {loading ? (
                 <div className="flex items-center justify-center h-full">
                   <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-500"></div>
