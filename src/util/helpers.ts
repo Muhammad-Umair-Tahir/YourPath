@@ -37,10 +37,12 @@ export function extractCode(node: Element): { language: string; code: string } {
   }
 
   const codeNode = node.children[0] as Element;
+  // @ts-ignore
   const className = (codeNode.properties?.className as string[] | undefined)?.[0] || "";
   const language = className.replace("language-", "") || "text";
 
   const code = (codeNode.children || [])
+    // @ts-ignore
     .map((child: any) => (child.type === "text" ? child.value : ""))
     .join("");
 
