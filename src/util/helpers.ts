@@ -29,3 +29,20 @@ export const getDirtyFields = <T extends Record<string, any>>(
 };
 
 export const randomSessionIdGenerator = () => crypto.randomUUID();
+
+// extracts the code lang and code content received from the AI
+export function extractCode(node: Element): { language: string; code: string } {
+  if (!node || !node.children || node.children.length === 0) {
+    return { language: "text", code: "" };
+  }
+
+  const codeNode = node.children[0] as Element;
+  const className = (codeNode.properties?.className as string[] | undefined)?.[0] || "";
+  const language = className.replace("language-", "") || "text";
+
+  const code = (codeNode.children || [])
+    .map((child: any) => (child.type === "text" ? child.value : ""))
+    .join("");
+
+  return { language, code };
+}

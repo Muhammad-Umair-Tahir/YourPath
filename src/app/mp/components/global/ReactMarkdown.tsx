@@ -2,6 +2,7 @@
 import React, { memo, useMemo } from "react";
 import CodeBlock from "../CodeBlock";
 import { Streamdown } from 'streamdown';
+import { extractCode } from "@/util/helpers";
 
 // Memoized component definitions
 const StrongComponent = memo(({ children }: any) => (
@@ -123,14 +124,14 @@ SupComponent.displayName = 'SupComponent';
 const CustomMarkdown = memo(({ content }: { content: string | undefined }) => {
   // Memoize components object to prevent recreation
   const components = useMemo(() => ({
-    code: ({ inline, className, children, ...props }: any) => {
-      console.log("Rendering code block with className:", children);
-      const match = /language-(\w+)/.exec(className || "");
-      const language = match ? match[1] : "bash";
-      const isMermaid = language === "mermaid";
+    pre: ({ inline, className, children, node, ...props }: any) => {
+      const { language, code } = extractCode(node);
+
+      // TODO: Fix the backtick inline code not rendering with a bg color
+
       // Handle LaTeX code blocks specially
-      if (!inline && match && language === "latex") {
-        const latexContent = String(children).trim();
+      if (!inline && language === "latex") {
+        const latexContent = String(code);
         try {
           return (
             <div className="max-w-full">
@@ -150,42 +151,42 @@ const CustomMarkdown = memo(({ content }: { content: string | undefined }) => {
       }
 
       // Handle other code blocks
-      return ((!inline && match) || isMermaid)  ? (
+      return !inline && language !== "latex" ? (
         <CodeBlock
           language={language}
-          value={String(children || "")}
+          value={String(code || "")}
           key={`${language}-sd`}
         />
       )
         : (
           <code
             className="
-          font-mono text-xs sm:text-sm px-1.5 sm:px-1.5 py-0.5 sm:py-1 rounded-md
-          bg-logo-primary/10 text-gray-800
-          break-words
-        "
+        font-mono text-xs sm:text-sm px-1.5 sm:px-1.5 py-0.5 sm:py-1 rounded-md
+        bg-logo-primary/10 text-gray-800
+        break-words
+      "
             {...props}
           >
-            <span className="opacity-90">{children}</span>
+            <span className="opacity-90">{code}</span>
           </code>
         );
     },
-    strong: StrongComponent,
-    h1: H1Component,
-    h2: H2Component,
-    h3: H3Component,
-    p: PComponent,
-    blockquote: BlockquoteComponent,
-    ul: UlComponent,
-    ol: OlComponent,
-    li: LiComponent,
-    a: AComponent,
-    img: ImgComponent,
-    table: TableComponent,
-    th: ThComponent,
-    td: TdComponent,
-    em: EmComponent,
-    sup: SupComponent,
+    // strong: StrongComponent,
+    // h1: H1Component,
+    // h2: H2Component,
+    // h3: H3Component,
+    // p: PComponent,
+    // blockquote: BlockquoteComponent,
+    // ul: UlComponent,
+    // ol: OlComponent,
+    // li: LiComponent,
+    // a: AComponent,
+    // img: ImgComponent,
+    // table: TableComponent,
+    // th: ThComponent,
+    // td: TdComponent,
+    // em: EmComponent,
+    // sup: SupComponent,
     // span: SpanComponent,
   }), []);
 
