@@ -1,4 +1,6 @@
 @tailwind base;
+@tailwind components;
+@tailwind utilities;
 
 /* Hide scrollbar for WebKit browsers */
 .scroll-container::-webkit-scrollbar {
@@ -26,8 +28,10 @@
   contain: layout style paint;
 }
 
-@tailwind components;
-@tailwind utilities;
+.mermaid-svg-container svg text {
+  fill: #111 !important;
+  font-family: Arial, sans-serif !important;
+}
 
 @layer components {
 

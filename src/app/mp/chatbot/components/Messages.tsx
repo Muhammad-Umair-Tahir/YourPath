@@ -390,7 +390,7 @@ const ChatbotMessages = memo(() => {
                     ) : null}
                   </>
                 ) : (
-                  <div className="flex items-start space-x-4 max-w-full">
+                  <div className="flex items-start max-w-full">
                     {message.type === "thinking" ? (
                       <div className="flex items-start space-x-4 py-1.5">
                         <div className="flex-shrink-0">
