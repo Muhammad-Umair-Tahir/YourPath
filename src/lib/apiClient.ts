@@ -1,19 +1,21 @@
-import axios, { AxiosInstance, AxiosRequestConfig, AxiosResponse, AxiosError } from 'axios';
-import Cookies from 'js-cookie';
+import axios, {AxiosInstance, AxiosRequestConfig, AxiosResponse, AxiosError} from "axios";
+import Cookies from "js-cookie";
 
 // Environment-based URLs
-const GOLANG_API_URL = process.env.NODE_ENV === 'development'
-  ? process.env.NEXT_PUBLIC_GOLANG_API_URL || 'https://campuscompanionserver.fly.dev'
-  : process.env.NEXT_PUBLIC_GOLANG_API_URL || 'https://campuscompanionserver.fly.dev';
+const GOLANG_API_URL =
+  process.env.NODE_ENV === "development"
+    ? process.env.NEXT_PUBLIC_GOLANG_API_URL || "https://campuscompanionserver.fly.dev"
+    : process.env.NEXT_PUBLIC_GOLANG_API_URL || "https://campuscompanionserver.fly.dev";
 
-const LLM_API_URL = process.env.NEXT_PUBLIC_LLM_API_URL || 'https://pxs4gntvw7asyuvy243qhmtbly.srv.us';
+const LLM_API_URL =
+  process.env.PRODUCTION_CHATBOT_API_URL || "https://ohhqvsa2ncla6wgoiywgch7mkq.srv.us";
 
 // Base configuration
 const createBaseConfig = (baseURL: string): AxiosRequestConfig => ({
   baseURL,
   timeout: 30000,
   headers: {
-    'Content-Type': 'application/json',
+    "Content-Type": "application/json",
   },
 });
 
@@ -26,7 +28,7 @@ const llmApiClient: AxiosInstance = axios.create(createBaseConfig(LLM_API_URL));
 const addAuthInterceptor = (client: AxiosInstance) => {
   client.interceptors.request.use(
     (config) => {
-      const serviceToken = Cookies.get('serviceToken');
+      const serviceToken = Cookies.get("serviceToken");
       if (serviceToken) {
         config.headers.Authorization = `Bearer ${serviceToken}`;
       }
@@ -34,7 +36,7 @@ const addAuthInterceptor = (client: AxiosInstance) => {
     },
     (error: AxiosError) => {
       return Promise.reject(error);
-    }
+    },
   );
 
   client.interceptors.response.use(
@@ -46,19 +48,25 @@ const addAuthInterceptor = (client: AxiosInstance) => {
         // handle errors here
       }
       return Promise.reject(error);
-    }
+    },
   );
 };
 
 const createApiWrapper = (client: AxiosInstance) => ({
   GET: <T = any>(url: string, config?: AxiosRequestConfig): Promise<AxiosResponse<T>> =>
     client.get<T>(url, config),
-  POST: <T = any>(url: string, data?: any, config?: AxiosRequestConfig): Promise<AxiosResponse<T>> =>
-    client.post<T>(url, data, config),
+  POST: <T = any>(
+    url: string,
+    data?: any,
+    config?: AxiosRequestConfig,
+  ): Promise<AxiosResponse<T>> => client.post<T>(url, data, config),
   PUT: <T = any>(url: string, data?: any, config?: AxiosRequestConfig): Promise<AxiosResponse<T>> =>
     client.put<T>(url, data, config),
-  PATCH: <T = any>(url: string, data?: any, config?: AxiosRequestConfig): Promise<AxiosResponse<T>> =>
-    client.patch<T>(url, data, config),
+  PATCH: <T = any>(
+    url: string,
+    data?: any,
+    config?: AxiosRequestConfig,
+  ): Promise<AxiosResponse<T>> => client.patch<T>(url, data, config),
   DELETE: <T = any>(url: string, config?: AxiosRequestConfig): Promise<AxiosResponse<T>> =>
     client.delete<T>(url, config),
 });
@@ -72,5 +80,5 @@ export const llmApi = createApiWrapper(llmApiClient);
 export const llmClient = llmApi;
 
 // Export clients for advanced usage
-export { apiClient, llmApiClient };
+export {apiClient, llmApiClient};
 export default apiClient;
