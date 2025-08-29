@@ -43,6 +43,7 @@ const ChatbotInputField = memo(
       inputMessage,
       newChat,
       mode,
+      agentName,
       setSessionID,
       setNewChat,
       setInputMessage,
@@ -182,7 +183,8 @@ const ChatbotInputField = memo(
           const userMessage = createMessage({
             conversation_id: currentSessionId,
             category: getMessageCategory(messageText),
-            agentName: "PathAI",
+            role: "user",
+            agentName: agentName,
             content: messageText,
             attachments: fileUrls.length > 0 ? fileUrls : undefined,
           });

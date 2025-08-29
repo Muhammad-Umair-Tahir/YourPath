@@ -1,6 +1,6 @@
 import {ChatbotChatType, ChatbotMessageType} from "@/types";
 import {create} from "zustand";
-import {persist} from "zustand/middleware";
+import {createJSONStorage, persist} from "zustand/middleware";
 
 type ChatMode = "chat" | "quiz";
 
@@ -24,8 +24,8 @@ export const useChatbotStore = create<ExtendedChatbotType>()(
       agentName: "",
       thinking: false,
       deepThink: "",
-      allowedWords: 600,
-      remainingWords: 600,
+      allowedWords: 5000,
+      remainingWords: 5000,
       messages: [],
       inputMessage: "",
       mode: "chat",
@@ -61,7 +61,17 @@ export const useChatbotStore = create<ExtendedChatbotType>()(
         })),
     }),
     {
-      name: "myPath-chatbot-store", // Key for localStorage
+      name: "myPath-chatbot-store",
+      storage: createJSONStorage(() => sessionStorage), // Change to sessionStorage
+      partialize: (state) => ({
+        // Only persist specific fields
+        sessionID: state.sessionID,
+        messages: state.messages,
+        agentName: state.agentName,
+        mode: state.mode,
+        quizCurrentQuestion: state.quizCurrentQuestion,
+        quizSelectedAnswers: state.quizSelectedAnswers,
+      }),
     },
   ),
 );

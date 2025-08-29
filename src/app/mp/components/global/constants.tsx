@@ -1,4 +1,4 @@
-import { Role, StateType } from "@/types";
+import {Role, StateType} from "@/types";
 import {
   Bot,
   Users2,
@@ -11,7 +11,7 @@ import {
 
 import Cookies from "js-cookie";
 import toast from "react-hot-toast";
-import { CodeIcon, NewtonIcon, SatIcon } from "../CopyButton";
+import {CodeIcon, NewtonIcon, SatIcon} from "../CopyButton";
 
 // Types
 interface sideNavigationType {
@@ -22,13 +22,13 @@ interface sideNavigationType {
 
 // Sidebar Navigation
 export const sideNavigation: sideNavigationType[] = [
-  { title: "PathAI", icon: <Bot className="icon-color" />, href: "/mp/chatbot" },
+  {title: "PathAI", icon: <Bot className="icon-color" />, href: "/mp/chatbot"},
   {
     title: "Student Matching Platform",
     icon: <Users2 className="icon-color" />,
     href: "/mp/matching_platform",
   },
-  { title: "Messages", icon: <MessagesSquare className="icon-color" />, href: "/mp/messages" },
+  {title: "Messages", icon: <MessagesSquare className="icon-color" />, href: "/mp/messages"},
 ];
 
 export const navLinks = [
@@ -60,27 +60,56 @@ export const settings = [
     title: "Billing",
   },
 ];
-
-export const agents = [
+export type AgentType = {
+  title: string;
+  icon: React.ComponentType<React.SVGProps<SVGSVGElement>>;
+  desc: string;
+  sampleMessages: {title: string}[];
+}[];
+export const agents: AgentType = [
   {
-    title: "Parabola AI",
+    title: "Turing",
     icon: BotIcon,
-    desc: "There to help you with your Maths stuff!",
+    desc: "Your AI tutor for mastering Math concepts!",
+    sampleMessages: [
+      {title: "Can you explain quadratic equations with a step-by-step solution?"},
+      {title: "Show me a GeoGebra graph for y = x^2 + 2x + 1."},
+      {title: "Give me an adaptive quiz on trigonometry."},
+      {title: "Summarize my algebra notes into key formulas."},
+    ],
   },
   {
-    title: "Newton AI",
+    title: "Frankenstein",
     icon: NewtonIcon,
-    desc: "There to help you with your Physics stuff!",
+    desc: "Your Physics tutor with real-time simulations!",
+    sampleMessages: [
+      {title: "Explain Newton's second law with an example."},
+      {title: "Show me a simulation of projectile motion."},
+      {title: "Generate a quiz on electricity and magnetism."},
+      {title: "Summarize my physics lecture notes into key points."},
+    ],
   },
   {
-    title: "Code AI",
+    title: "CoCo",
     icon: CodeIcon,
-    desc: "There to help you with your Coding stuff!",
+    desc: "Your AI coding tutor for problem-solving!",
+    sampleMessages: [
+      {title: "Teach me how to write a basic Python loop."},
+      {title: "Explain recursion with a coding example."},
+      {title: "Generate a coding quiz on arrays and functions."},
+      {title: "Summarize my programming notes into practice problems."},
+    ],
   },
   {
     title: "SAT AI",
     icon: SatIcon,
-    desc: "There to help you with your SAT stuff!",
+    desc: "Your prep buddy for SAT & A/O Levels!",
+    sampleMessages: [
+      {title: "Give me a practice question for SAT Math."},
+      {title: "Explain the main idea of this reading passage."},
+      {title: "Generate a quiz on SAT grammar rules."},
+      {title: "Create a study path for improving my weak areas in math."},
+    ],
   },
 ];
 

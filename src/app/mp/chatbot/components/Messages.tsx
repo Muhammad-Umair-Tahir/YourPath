@@ -16,6 +16,7 @@ import {events} from "@/data/socket/constants";
 const ChatbotMessages = memo(() => {
   const {setQuiz, setShowQuiz, setQuizId} = quizStore();
   const token = Cookies.get("serviceToken");
+  const agentName = useChatbotStore(useCallback((state) => state.agentName, []));
   const messages = useChatbotStore(useCallback((state) => state.messages, []));
   const sessionID = useChatbotStore(useCallback((state) => state.sessionID, []));
   const mode = useChatbotStore(useCallback((state) => state.mode, []));
@@ -122,19 +123,24 @@ const ChatbotMessages = memo(() => {
     (data: any) => {
       setMessages((prev: any[]) => {
         const filteredPrev = prev.filter((msg: any) => msg.type !== "thinking");
-        const lastMessage = filteredPrev[filteredPrev.length - 1];
+        const lastIndex = filteredPrev.length - 1;
+        const lastMessage = filteredPrev[lastIndex];
 
         if (lastMessage?.role === "PathAI") {
+          // append new chunk
           if (!lastMessage.content.includes(data.chunk)) {
-            return filteredPrev.map((msg: any, index: any) =>
-              index === filteredPrev.length - 1
-                ? {...msg, content: msg.content + (data.chunk || "")}
-                : msg,
-            );
+            const updatedMessage = {
+              ...lastMessage,
+              content: lastMessage.content + (data.chunk || ""),
+            };
+
+            // replace only the last PathAI message
+            return [...filteredPrev.slice(0, lastIndex), updatedMessage];
           }
           return filteredPrev;
         }
 
+        // if no PathAI message yet, create new one
         return [
           ...filteredPrev,
           {
@@ -159,6 +165,7 @@ const ChatbotMessages = memo(() => {
       const quizMessage = {
         content: intro_text,
         role: "PathAI",
+        agentName: agentName,
         conversation_id: sessionID,
         category: "quiz",
         type: "quiz_artifact",
@@ -219,10 +226,38 @@ const ChatbotMessages = memo(() => {
     });
   }, [setMessages, hideToast, thinkingToastId]);
 
-  const handleGenerationComplete = useCallback(() => {
-    // Re-enable input field, stop any cursors, etc.
-  }, []);
+  // Add this new helper function at the top level of your component
+  const addMessageKeys = (messages: any[]) => {
+    return messages.map((message) => ({
+      ...message,
+      key: `${message.role}-${Date.now()}-${Math.random()}`,
+    }));
+  };
 
+  // Replace the existing handleGenerationComplete function
+  const handleGenerationComplete = useCallback(() => {
+    setMessages((prev: any[]) => {
+      // Add unique keys to force re-render of all messages
+      const messagesWithKeys = addMessageKeys(prev);
+
+      // Update the last AI message specifically
+      const lastIndex = messagesWithKeys.length - 1;
+      if (lastIndex >= 0 && messagesWithKeys[lastIndex].role === "PathAI") {
+        messagesWithKeys[lastIndex] = {
+          ...messagesWithKeys[lastIndex],
+          forceRender: true, // Add a flag to force markdown update
+        };
+      }
+
+      return messagesWithKeys;
+    });
+  }, [setMessages]);
+
+  function fixStreamingMarkdown(text: string) {
+    const count = (text.match(/```/g) || []).length;
+    if (count % 2 !== 0) return text + "\n```"; // temporary close code block
+    return text;
+  }
   const handleServerError = useCallback(
     (data: any) => {
       const messageText =
@@ -417,7 +452,10 @@ const ChatbotMessages = memo(() => {
                             {message.content && (
                               <div className="py-1.5">
                                 <div className="prose prose-sm max-w-none">
-                                  <CustomMarkdown content={message.content} />
+                                  <CustomMarkdown
+                                    key={message.role !== "user" ? message.content : index}
+                                    content={fixStreamingMarkdown(message.content)}
+                                  />
                                 </div>
                               </div>
                             )}
@@ -468,7 +506,10 @@ const ChatbotMessages = memo(() => {
                             {message.content && (
                               <div className="py-1.5">
                                 <div className="prose prose-sm max-w-none">
-                                  <CustomMarkdown content={message.content} />
+                                  <CustomMarkdown
+                                    key={message.role !== "user" ? message.content : index}
+                                    content={fixStreamingMarkdown(message.content)}
+                                  />
                                 </div>
                               </div>
                             )}
