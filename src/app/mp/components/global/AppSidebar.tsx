@@ -30,6 +30,7 @@ const AppSidebar = ({onNewChat, onSearch, className}: AppSidebarProps) => {
   const setSessionID = useChatbotStore((s) => s.setSessionID);
   const setNewChat = useChatbotStore((s) => s.setNewChat);
   const setMessages = useChatbotStore((s) => s.setMessages);
+  const setMode = useChatbotStore((s) => s.setMode);
   const [showChatHistory, setShowChatHistory] = useState(false);
   // Dropdown open for user profile
   const [open, setOpen] = useState(false);
@@ -38,7 +39,7 @@ const AppSidebar = ({onNewChat, onSearch, className}: AppSidebarProps) => {
 
   // Mobile drawer state
   const [mobileOpen, setMobileOpen] = useState<boolean>(false);
-  const [historyOpen, setHistoryOpen] = useState<boolean>(true);
+  const [historyOpen, setHistoryOpen] = useState<boolean>(false);
 
   // Prefer collapsed by default on small screens
   useEffect(() => {
@@ -152,6 +153,7 @@ const AppSidebar = ({onNewChat, onSearch, className}: AppSidebarProps) => {
 
     await handleNewChat().then((session: string) => {
       setSessionID(session);
+      setMode("chat");
       setNewChat(false);
       setMessages([]);
       router.push("/mp/chatbot");

@@ -308,7 +308,7 @@ const ChatBotChat = () => {
   }, [handleDragEnter, handleDragLeave, handleDragOver, handleDrop, handleKeyDown, handleWindowBlur]);
 
   return (
-    <div className="mx-auto w-full px-4 pt-10">
+    <div className="mx-auto w-full px-3 md:pr-4 md:px-4 pt-10">
       {/* Drag and Drop Overlay */}
       {isDragging && (
         <div

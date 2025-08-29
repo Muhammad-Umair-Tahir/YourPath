@@ -21,6 +21,7 @@ const ProfileSettings = () => {
   const handleLogout = () => {
     Cookies.remove("serviceToken");
     localStorage.clear();
+    sessionStorage.clear();
     location.reload();
   };
 
@@ -61,10 +62,7 @@ const ProfileSettings = () => {
       />
 
       {/* Messages */}
-      <MessageDisplay
-        successMessage={successMessage}
-        errorMessage={errorMessage}
-      />
+      <MessageDisplay successMessage={successMessage} errorMessage={errorMessage} />
     </>
   );
 };

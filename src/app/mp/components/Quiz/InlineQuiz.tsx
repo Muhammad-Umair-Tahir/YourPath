@@ -15,6 +15,7 @@ const InlineQuiz = ({ sessionId }: { sessionId: string | undefined }) => {
     setQuizCurrentQuestion,
     setQuizSelectedAnswers,
     resetQuizState,
+    setMode,
     setMessages,
   } = useChatbotStore();
 
@@ -204,24 +205,15 @@ const InlineQuiz = ({ sessionId }: { sessionId: string | undefined }) => {
     resetQuiz();
     resetQuizState();
     setScore(0);
+    setMode("chat");
     setShowResult(false);
     setAnalysisMessage("");
   };
 
   const confirmLeave = () => {
-    const action = pendingActionRef.current;
     setShowLeaveConfirm(false);
-    if (!action || !action.type) return;
-    // Cancel quiz and then proceed
+    // Cancel quiz
     handleCancelQuiz();
-    if (action.type === "navigate" && action.href) {
-      window.location.href = action.href;
-    } else if (action.type === "back") {
-      try {
-        history.back();
-      } catch { }
-    }
-    pendingActionRef.current = { type: null, href: null };
   };
 
   const closeLeaveConfirm = () => {

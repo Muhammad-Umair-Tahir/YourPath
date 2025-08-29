@@ -3,12 +3,12 @@
 // ------------------------
 // Imports
 // ------------------------
-import { useState, ReactNode } from "react";
-import { Menu } from "lucide-react";
-import { usePathname } from "next/navigation";
+import {useState, ReactNode} from "react";
+import {Menu} from "lucide-react";
+import {usePathname} from "next/navigation";
 import stateStore from "@/store/zuStore";
 import Cookies from "js-cookie";
-import { useChatbotStore } from "../../../store/chatbotStore";
+import {useChatbotStore} from "../../../store/chatbotStore";
 
 // Component imports
 import ProfileSidebar from "./ProfileSidebar";
@@ -23,10 +23,10 @@ interface ProfileLayoutProps {
 // ------------------------
 // Main Component
 // ------------------------
-const ProfileLayout = ({ children }: ProfileLayoutProps) => {
+const ProfileLayout = ({children}: ProfileLayoutProps) => {
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
-  const { user, userName } = stateStore();
-  const { setFetchChat, setNewChat } = useChatbotStore();
+  const {user, userName} = stateStore();
+  const {setFetchChat, setNewChat} = useChatbotStore();
   const pathname = usePathname();
 
   // Event Handlers
@@ -34,6 +34,8 @@ const ProfileLayout = ({ children }: ProfileLayoutProps) => {
     Cookies.remove("serviceToken");
     setFetchChat(false);
     setNewChat(true);
+    localStorage.clear();
+    sessionStorage.clear();
     location.reload();
   };
 
@@ -46,7 +48,7 @@ const ProfileLayout = ({ children }: ProfileLayoutProps) => {
       {/* Mobile Menu Button */}
       <button
         onClick={toggleDrawer}
-        className={`md:hidden ${isDrawerOpen && 'hidden'} fixed z-50 mt-[5rem] ml-4 text-dark-text-hover`}
+        className={`md:hidden ${isDrawerOpen && "hidden"} fixed z-50 mt-[5rem] ml-4 text-dark-text-hover`}
         aria-label="Toggle menu"
       >
         <Menu size={24} />
@@ -71,9 +73,7 @@ const ProfileLayout = ({ children }: ProfileLayoutProps) => {
 
       {/* Main Content */}
       <main className="flex-1 md:px-10 px-4 py-10 flex bg-back-white flex-col items-center mt-[6rem] md:pl-10 ">
-        <div className="w-full max-w-4xl">
-          {children}
-        </div>
+        <div className="w-full max-w-4xl">{children}</div>
       </main>
     </div>
   );

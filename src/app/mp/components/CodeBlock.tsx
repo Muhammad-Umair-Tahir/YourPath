@@ -93,19 +93,13 @@ const MermaidDiagram: React.FC<{
         mermaid.initialize({
           startOnLoad: false,
           theme: 'neutral',
-          securityLevel: 'loose',
-          logLevel: 5,
+          securityLevel: 'antiscript',
           suppressErrorRendering: true,
-          deterministicIds: true,
-          flowchart: { useMaxWidth: true },
-          sequence: { useMaxWidth: true },
-          gantt: { useMaxWidth: true },
-          journey: { useMaxWidth: true },
-          class: { useMaxWidth: true },
-          state: { useMaxWidth: true },
-          er: { useMaxWidth: true },
-          pie: { useMaxWidth: true }
         });
+
+        mermaid.run({
+          suppressErrors: true,
+        })
 
         const id = `mermaid-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
         const { svg } = await mermaid.render(id, content);
@@ -135,33 +129,10 @@ const MermaidDiagram: React.FC<{
   return <div ref={containerRef} />;
 };
 
-// Helper function to extract a more user-friendly error message
-const extractMermaidErrorMessage = (error: any): string => {
-  if (!error) return "Unknown error occurred";
-
-  // Check if there's a specific syntax error message
-  if (typeof error === 'object' && error.str) {
-    // This is likely a Mermaid syntax error with detailed info
-    return `Syntax error: ${error.str}`;
-  }
-
-  // Extract message from Error object or string
-  const message = error.message || error.toString();
-
-  // Check for common patterns in Mermaid error messages
-  if (message.includes('Parse error')) {
-    const lines = message.split('\n');
-    // Return just the first line that explains the parse error
-    return lines.find((line: string) => line.includes('Parse error')) || "Diagram syntax error";
-  }
-
-  return message.substring(0, 100); // Limit length
-};
-
 const CodeBlock: React.FC<CodeBlockProps> = ({
   language,
   value,
-  showLineNumbers = true,
+  showLineNumbers = false,
   fileName,
 }) => {
   const [copied, setCopied] = useState(false);
@@ -169,18 +140,9 @@ const CodeBlock: React.FC<CodeBlockProps> = ({
   const [isLoading, setIsLoading] = useState(false);
   const [renderedSvg, setRenderedSvg] = useState<string | null>(null);
   const [svgKey, setSvgKey] = useState(0); // Force re-render key
-  const mermaidContainerRef = useRef<HTMLDivElement>(null);
-  const [isInitialized, setIsInitialized] = useState(false);
   const [isMounted, setIsMounted] = useState(false);
-  // const {dark} = useMainAppStore();
 
   const isMermaid = language.toLowerCase() === 'mermaid';
-
-  // Create a stable hash of the mermaid content to prevent unnecessary re-renders
-  const mermaidHash = useMemo(() => {
-    if (!isMermaid) return null;
-    return btoa(value).replace(/[^a-zA-Z0-9]/g, '').substring(0, 10);
-  }, [isMermaid, value]);
 
   const handleCopy = async () => {
     try {
@@ -207,10 +169,6 @@ const CodeBlock: React.FC<CodeBlockProps> = ({
     try {
       // Apply responsive styling to the SVG
       const styledSvg = svg
-        .replace(/width="[^"]*"/g, '')
-        .replace(/height="[^"]*"/g, '')
-        .replace('<svg', '<svg style="width: 100%; height: auto; min-height: 200px; max-height: 600px; border-radius: 8px; display: block; margin: 0 auto;"');
-
       setRenderedSvg(styledSvg);
     } catch (error) {
       console.warn('SVG styling error:', error);
@@ -250,12 +208,10 @@ const CodeBlock: React.FC<CodeBlockProps> = ({
               {copied ? (
                 <>
                   <Check className="h-3.5 w-3.5" />
-                  <span>Copied!</span>
                 </>
               ) : (
                 <>
                   <Copy className="h-3.5 w-3.5" />
-                  <span>Copy</span>
                 </>
               )}
             </button>
@@ -263,7 +219,7 @@ const CodeBlock: React.FC<CodeBlockProps> = ({
         </div>
 
         {/* Show error message */}
-        <div className="px-4 py-2 bg-red-50 border-t border-red-200 text-red-700 text-sm">
+        <div className="px-4 py-2 bg-red-50 text-red-700 text-sm">
           <p className="font-medium break-words">{mermaidError}</p>
           <p className="text-xs mt-1 text-red-600">Please check your diagram syntax and try again</p>
         </div>
@@ -282,30 +238,55 @@ const CodeBlock: React.FC<CodeBlockProps> = ({
   if (isMermaid && isMounted) {
     return (
       <div className="my-6 w-full">
-        <div className="bg-white rounded-lg border border-gray-200 p-4 shadow-sm">
-          <div className="flex justify-center items-center min-h-[200px] w-full">
-            {isLoading && (
-              <div className="flex flex-col items-center space-y-2">
-                <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-500"></div>
-                <div className="text-gray-500 text-sm">Rendering diagram...</div>
-              </div>
-            )}
-            {renderedSvg && !isLoading && (
-              <div
-                key={svgKey}
-                className="w-full flex justify-center mermaid-svg-container"
-                dangerouslySetInnerHTML={{ __html: renderedSvg }}
-                style={{
-                  maxWidth: '800px'
-                }}
-              />
-            )}
-            {!isLoading && !renderedSvg && !mermaidError && (
-              <div className="text-gray-400 text-sm">Initializing diagram...</div>
-            )}
+        <div className="bg-white rounded-lg overflow-hidden">
+          {/* Header with copy button */}
+          <div className="flex items-center justify-end px-3 py-2 bg-white ">
+            <button
+              onClick={handleCopy}
+              className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-medium transition-colors
+                ${copied ? "bg-green-50 text-green-700" : "text-gray-600 hover:bg-gray-50"}
+              `}
+              aria-label={copied ? "Copied to clipboard" : "Copy to clipboard"}
+            >
+              {copied ? (
+                <>
+                  <Check className="h-3.5 w-3.5" />
+                </>
+              ) : (
+                <>
+                  <Copy className="h-3.5 w-3.5" />
+                </>
+              )}
+            </button>
           </div>
+
+          {/* Diagram content */}
+          <div className="p-4">
+            <div className="flex justify-center items-center min-h-[200px] w-full">
+              {isLoading && (
+                <div className="flex flex-col items-center space-y-2">
+                  <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-500"></div>
+                  <div className="text-gray-500 text-sm">Rendering diagram...</div>
+                </div>
+              )}
+              {renderedSvg && !isLoading && (
+                <div
+                  key={svgKey}
+                  className="w-full flex justify-center mermaid-svg-container"
+                  dangerouslySetInnerHTML={{ __html: renderedSvg }}
+                  style={{
+                    maxWidth: '800px',
+                  }}
+                />
+              )}
+              {!isLoading && !renderedSvg && !mermaidError && (
+                <div className="text-gray-400 text-sm">Initializing diagram...</div>
+              )}
+            </div>
+          </div>
+
           {/* Hidden component that does the actual rendering */}
-          <div style={{ display: 'none' }}>
+          <div>
             <MermaidDiagram
               content={value}
               onError={handleMermaidError}
@@ -334,7 +315,7 @@ const CodeBlock: React.FC<CodeBlockProps> = ({
   // For non-Mermaid code blocks, render a minimal, light theme block
   return (
     <div className="group relative my-4 rounded-lg w-full border border-gray-200 bg-white overflow-hidden">
-      <div className="flex items-center justify-between px-3 py-2 border-b border-gray-100 bg-white">
+      <div className="flex items-center justify-between px-3 py-2 bg-white">
         <div className="flex items-center gap-2 text-sm text-gray-700">
           {languageInfo.icon}
           <span className="font-medium">{languageInfo.label}</span>
@@ -344,20 +325,18 @@ const CodeBlock: React.FC<CodeBlockProps> = ({
         </div>
         <button
           onClick={handleCopy}
-          className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-medium border transition-colors
-            ${copied ? "bg-green-50 text-green-700 border-green-200" : "text-gray-600 border-gray-200 hover:bg-gray-50"}
+          className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-medium transition-colors
+            ${copied ? "bg-green-50 text-green-700" : "text-gray-600 hover:bg-gray-50"}
           `}
           aria-label={copied ? "Copied to clipboard" : "Copy to clipboard"}
         >
           {copied ? (
             <>
               <Check className="h-3.5 w-3.5" />
-              <span>Copied</span>
             </>
           ) : (
             <>
               <Copy className="h-3.5 w-3.5" />
-              <span>Copy</span>
             </>
           )}
         </button>
@@ -381,7 +360,7 @@ const CodeBlock: React.FC<CodeBlockProps> = ({
             background: "transparent",
             borderRadius: 0,
             padding: "0.875rem 1rem",
-            fontSize: "0.9rem",
+            fontSize: "13.5px",
             width: "100%",
           }}
           codeTagProps={{
