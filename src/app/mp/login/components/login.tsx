@@ -2,16 +2,16 @@
 // Imports
 // ----------------------------
 "use client";
-import { useRouter } from "next/navigation";
-import { Formik, Form, Field } from "formik";
-import { Eye, EyeOff, Mail, Lock, ChevronLeft, AlertCircle, X } from "lucide-react";
-import { useState } from "react";
-import { useMutation } from "@tanstack/react-query";
+import {useRouter} from "next/navigation";
+import {Formik, Form, Field} from "formik";
+import {Eye, EyeOff, Mail, Lock, ChevronLeft, AlertCircle, X} from "lucide-react";
+import {useState} from "react";
+import {useMutation} from "@tanstack/react-query";
 import stateStore from "@/store/zuStore";
-import { loginUser } from "@/services/auth";
-import type { LoginRequest } from "@/services/auth/interfaces";
-// import GoogleAuth from "../../components/global/GoogleAuth";
-import { useToast } from "../../components/Toast";
+import {loginUser} from "@/services/auth";
+import type {LoginRequest} from "@/services/auth/interfaces";
+import GoogleAuth from "../../components/global/GoogleAuth";
+import {useToast} from "../../components/Toast";
 import Link from "next/link";
 import Image from "next/image";
 import Cookies from "js-cookie";
@@ -25,7 +25,7 @@ const Login = () => {
   const [showPassword, setShowPassword] = useState(false);
   const setReglo = stateStore((state) => state.setReglo);
   const router = useRouter();
-  const { showToast } = useToast();
+  const {showToast} = useToast();
 
   // ----------------------------
   // React Query mutation for login
@@ -36,9 +36,9 @@ const Login = () => {
       if (response.status === 200 && response.data) {
         // Handle successful login - store token and update state
         if (response.data.token) {
-          const { setUser, setUserName } = stateStore.getState();
+          const {setUser, setUserName} = stateStore.getState();
           // Store token in cookies
-          Cookies.set('serviceToken', response.data.token);
+          Cookies.set("serviceToken", response.data.token);
 
           // Update user state
           if (response.data.user) {
@@ -47,7 +47,7 @@ const Login = () => {
           }
 
           // Emit login success event for other components to listen
-          window.dispatchEvent(new CustomEvent('login-success'));
+          window.dispatchEvent(new CustomEvent("login-success"));
         }
 
         showToast({
@@ -60,7 +60,7 @@ const Login = () => {
       }
     },
     onError: (error: any) => {
-      console.error('Login error:', error);
+      console.error("Login error:", error);
       showToast({
         message: error.message || "An unexpected error occurred",
         status: "error",
@@ -83,7 +83,7 @@ const Login = () => {
       });
     } else if (response.status === 403) {
       // Email not verified - store email for OTP verification
-      const { setEmail } = stateStore.getState();
+      const {setEmail} = stateStore.getState();
       setEmail(email);
 
       showToast({
@@ -118,8 +118,12 @@ const Login = () => {
       </div>
       <div className="login-form w-full max-w-[500px] lg:max-w-[600px] xl:max-w-[700px] mx-auto md:pr-4 lg:mx-5 xl:mx-auto">
         <div className="details my-4">
-          <Link href={"/"} className="my-2 text-[#1D68FF] text-sm md:text-base flex items-center hover:underline">
-            <ChevronLeft className="size-5 md:size-6" />&nbsp;Go to Home
+          <Link
+            href={"/"}
+            className="my-2 text-[#1D68FF] text-sm md:text-base flex items-center hover:underline"
+          >
+            <ChevronLeft className="size-5 md:size-6" />
+            &nbsp;Go to Home
           </Link>
           <h1 className="md:text-3xl text-2xl font-medium text-[#1D68FF] my-2">Welcome back!</h1>
           <p className="text-sm text-dark-custom-dark-blue dark:text-[#1D68FF]/80">
@@ -128,7 +132,7 @@ const Login = () => {
         </div>
 
         <Formik
-          initialValues={{ email: "", password: "", rememberMe: false }}
+          initialValues={{email: "", password: "", rememberMe: false}}
           onSubmit={async (values) => {
             try {
               const response = await loginMutation.mutateAsync({
@@ -142,12 +146,12 @@ const Login = () => {
               }
             } catch (error) {
               // Error handling is done in the mutation's onError callback
-              console.error('Form submission error:', error);
+              console.error("Form submission error:", error);
             }
           }}
         >
           {() => (
-            <Form className="space-y-4 reglo-form lg:my-10">
+            <Form className="space-y-4 reglo-form lg:my-5">
               {/* Error Message */}
               {loginMutation.isError && (
                 <div className="mb-4 p-4 bg-red-50 border border-red-200 rounded-lg flex items-start gap-3 shadow-sm">
@@ -216,8 +220,9 @@ const Login = () => {
               <button
                 type="submit"
                 disabled={loginMutation.isPending}
-                className={`w-full bg-blue-600 text-white py-2 rounded-md transition duration-300 ${loginMutation.isPending && "bg-gray-500 cursor-not-allowed"
-                  }`}
+                className={`w-full bg-blue-600 text-white py-2 rounded-md transition duration-300 ${
+                  loginMutation.isPending && "bg-gray-500 cursor-not-allowed"
+                }`}
               >
                 {loginMutation.isPending ? "Logging in..." : "Login"}
               </button>
@@ -225,7 +230,7 @@ const Login = () => {
           )}
         </Formik>
 
-        {/* <GoogleAuth title={"Sign in"} /> */}
+        {/* <GoogleAuth title={"Log in"} /> */}
 
         <p className="text-center text-sm mt-4 text-dark-custom-dark-blue lg:mt-5 xl:-ml-20">
           Don&apos;t have an account?{" "}

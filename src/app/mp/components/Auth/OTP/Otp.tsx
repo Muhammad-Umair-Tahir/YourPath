@@ -2,11 +2,11 @@
 // ----------------------------
 // Imports
 // ----------------------------
-import React, { useRef, useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
-import { Formik, Form, ErrorMessage } from "formik"; // Removed Field as we use custom inputs
-import { resendOTP, validateOTP } from "../../../mpHandler/regloHandler";
-import { useToast } from "../../Toast";
+import React, {useRef, useEffect, useState} from "react";
+import {useRouter} from "next/navigation";
+import {Formik, Form, ErrorMessage} from "formik"; // Removed Field as we use custom inputs
+import {resendOTP, validateOTP} from "../../../mpHandler/regloHandler";
+import {useToast} from "../../Toast";
 import stateStore from "@/store/zuStore";
 import Link from "next/link";
 import * as Yup from "yup";
@@ -21,13 +21,13 @@ const otpSchema = Yup.object().shape({
 // OTP component starts here
 // ----------------------------
 const Otp = () => {
-  const { email } = stateStore();
+  const {email} = stateStore();
   const setReglo = stateStore((state) => state.setReglo);
   const [timer, setTimer] = useState<number>(0);
   const [resend, setResend] = useState<boolean>(false);
   const inputRefs = useRef<(HTMLInputElement | null)[]>([]); // Refs for multiple inputs
   const router = useRouter(); // Corrected: useRouter import used as router
-  const { showToast } = useToast();
+  const {showToast} = useToast();
 
   const OTP_LENGTH = 6; // Define OTP length constant
 
@@ -94,9 +94,7 @@ const Otp = () => {
     // Check if email is null/undefined/empty
     return (
       <div className="min-h-screen flex flex-col items-center justify-center text-center px-4">
-        <h1 className="text-dark-custom-dark-blue text-3xl pb-5">
-          Please Register First
-        </h1>
+        <h1 className="text-dark-custom-dark-blue text-3xl pb-5">Please Register First</h1>
         <Link className="text-dark-logo-primary hover:underline text-lg" href={"/mp/login"}>
           Go to Register/Login
         </Link>
@@ -112,7 +110,7 @@ const Otp = () => {
     setValues: React.Dispatch<React.SetStateAction<string[]>>, // Setter for local state
     setFieldValue: (field: string, value: any, shouldValidate?: boolean) => void, // Formik's setter
   ) => {
-    const { value } = e.target;
+    const {value} = e.target;
     const newValues = [...values];
 
     // Allow only one digit per input
@@ -208,9 +206,9 @@ const Otp = () => {
           An OTP has been sent to <span className="font-medium">{email}</span>.
         </p>
         <Formik
-          initialValues={{ otp: "" }} // Formik holds the combined OTP string
+          initialValues={{otp: ""}} // Formik holds the combined OTP string
           validationSchema={otpSchema}
-          onSubmit={async (values, { setSubmitting: formikSetSubmitting }) => {
+          onSubmit={async (values, {setSubmitting: formikSetSubmitting}) => {
             formikSetSubmitting(true);
 
             const dataToSend = {
@@ -250,7 +248,7 @@ const Otp = () => {
           }}
         >
           {/* Get Formik helpers */}
-          {({ setFieldValue, isSubmitting, errors, touched }) => {
+          {({setFieldValue, isSubmitting, errors, touched}) => {
             // Local state to manage the value of each individual input box
             const [inputValues, setInputValues] = useState<string[]>(Array(OTP_LENGTH).fill(""));
 
@@ -307,6 +305,11 @@ const Otp = () => {
                   >
                     Resend Code {resend && timer > 0 ? `(${timer}s)` : ""}
                   </button>
+                </div>
+                <div className="flex justify-between items-center mb-4 sm:mb-6">
+                  <p className={`text-sm text-gray-500`}>
+                    Please check your spam, if you don&apos;t receive our email.
+                  </p>
                 </div>
 
                 <button
