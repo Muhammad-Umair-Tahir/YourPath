@@ -50,8 +50,8 @@ export default function Footer() {
               <div className="space-y-4 lg:mx-auto">
                 <h3 className="text-xl font-medium">Contact Us</h3>
                 <p className="text-md text-white font-light">Issues? Email us at:</p>
-                <a href="mailto:info2mypath@gmail.com" className="text-md text-white underline">
-                  info2mypath@gmail.com
+                <a href="mailto:info2mypath@gmail.com" className="text-md text-white">
+                  support@mypath.one
                 </a>
               </div>
             </div>
