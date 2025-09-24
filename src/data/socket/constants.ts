@@ -13,4 +13,7 @@ export const events = {
   SUBMIT_QUIZ: "submit_quiz",
   STOP_GENERATION: "stop_generation",
   ERROR: "error",
+  // Visualization pipeline events
+  VISUALIZATION_STATUS_UPDATE: "visualization_status_update",
+  VIDEO_ARTIFACT_GENERATED: "video_artifact_generated",
 };

@@ -12,6 +12,9 @@ import ChatAlert from "../../components/global/ChatAlert";
 import quizStore from "../../store/quizStore";
 import {useToast} from "../../components/Toast";
 import {events} from "@/data/socket/constants";
+// Video visualization components
+import VideoStatusIndicator from "./VideoStatusIndicator";
+import VideoPlayerComponent from "./VideoPlayerComponent";
 
 const ChatbotMessages = memo(() => {
   const {setQuiz, setShowQuiz, setQuizId} = quizStore();
@@ -283,6 +286,88 @@ const ChatbotMessages = memo(() => {
     [sessionID, setMessages],
   );
 
+  /**
+   * Handles real-time visualization status updates
+   * Updates or creates status indicator messages for ongoing video generation
+   */
+  const handleVisualizationStatusUpdate = useCallback(
+    (data: any) => {
+      const { job_id, status, chat_id } = data;
+      
+      // Only process if this update is for the current chat
+      if (chat_id !== sessionID) return;
+
+      console.log("Visualization status update:", { job_id, status, chat_id });
+
+      setMessages((prev: any[]) => {
+        // Remove any existing thinking indicators
+        const filteredPrev = prev.filter((msg: any) => msg.type !== "thinking");
+        
+        // Find existing status indicator for this job
+        const existingIndex = filteredPrev.findIndex(
+          (msg: any) => msg.job_id === job_id && msg.type === "video_status"
+        );
+
+        const statusMessage = {
+          role: "PathAI",
+          agentName: agentName,
+          conversation_id: sessionID,
+          category: "video",
+          type: "video_status",
+          job_id: job_id,
+          video_status: status,
+          content: `Video generation in progress...`, // This won't be displayed, just for completeness
+        };
+
+        if (existingIndex !== -1) {
+          // Update existing status indicator
+          const updated = [...filteredPrev];
+          updated[existingIndex] = { ...updated[existingIndex], video_status: status };
+          return updated;
+        } else {
+          // Add new status indicator
+          return [...filteredPrev, statusMessage];
+        }
+      });
+    },
+    [sessionID, setMessages, agentName],
+  );
+
+  /**
+   * Handles final video artifact delivery
+   * Replaces status indicator with final video player component
+   */
+  const handleVideoArtifactGenerated = useCallback(
+    (data: any) => {
+      const { role, message, job_id } = data;
+      
+      console.log("Video artifact generated:", { role, message, job_id });
+
+      setMessages((prev: any[]) => {
+        // Remove thinking indicators and status indicators for this job
+        const filteredPrev = prev.filter((msg: any) => 
+          msg.type !== "thinking" && 
+          !(msg.job_id === job_id && msg.type === "video_status")
+        );
+
+        // Create final video message
+        const videoMessage = {
+          role: role || "PathAI",
+          agentName: agentName,
+          conversation_id: sessionID,
+          category: "video",
+          type: "video_artifact",
+          content: message || "Your video is ready!",
+          job_id: job_id,
+          video_status: "COMPLETE",
+        };
+
+        return [...filteredPrev, videoMessage];
+      });
+    },
+    [sessionID, setMessages, agentName],
+  );
+
   useEffect(() => {
     const handleReconnect = () => {
       socket.emit("join_room", {user_id: token, chat_id: sessionID});
@@ -295,6 +380,9 @@ const ChatbotMessages = memo(() => {
     socket.on(events.THINKING_END, handleThinkingEnd);
     socket.on(events.GENERATION_COMPLETE, handleGenerationComplete);
     socket.on(events.ERROR, handleServerError);
+    // Video visualization pipeline events
+    socket.on(events.VISUALIZATION_STATUS_UPDATE, handleVisualizationStatusUpdate);
+    socket.on(events.VIDEO_ARTIFACT_GENERATED, handleVideoArtifactGenerated);
 
     return () => {
       socket.off(events.RECONNECT, handleReconnect);
@@ -304,6 +392,9 @@ const ChatbotMessages = memo(() => {
       socket.off(events.THINKING_END, handleThinkingEnd);
       socket.off(events.GENERATION_COMPLETE, handleGenerationComplete);
       socket.off(events.ERROR, handleServerError);
+      // Clean up video visualization pipeline events
+      socket.off(events.VISUALIZATION_STATUS_UPDATE, handleVisualizationStatusUpdate);
+      socket.off(events.VIDEO_ARTIFACT_GENERATED, handleVideoArtifactGenerated);
     };
   }, [
     sessionID,
@@ -314,6 +405,8 @@ const ChatbotMessages = memo(() => {
     handleThinkingEnd,
     handleGenerationComplete,
     handleServerError,
+    handleVisualizationStatusUpdate,
+    handleVideoArtifactGenerated,
   ]);
 
   if (mode === "quiz") return null;
@@ -479,6 +572,65 @@ const ChatbotMessages = memo(() => {
                                   Start Quiz
                                 </button>
                               </div>
+                            </div>
+                            <div className="flex items-center mt-3 space-x-2 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+                              <div className="flex items-center space-x-1 p-1">
+                                <div className="p-1 rounded-full transition-colors">
+                                  <CopyButton selection={message.content} />
+                                </div>
+                                <div className="p-1 hover:bg-gray-50 rounded-full transition-colors">
+                                  <ThumbsUp />
+                                </div>
+                                <div className="p-1 hover:bg-gray-50 rounded-full transition-colors">
+                                  <ThumbsDown />
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </>
+                    ) : message.type === "video_status" ? (
+                      // Video generation status indicator
+                      <>
+                        <div className="flex-shrink-0">
+                          <div className="relative"></div>
+                        </div>
+                        <div className="flex-1 w-full">
+                          <div className="group w-full">
+                            <div className="py-1.5">
+                              <VideoStatusIndicator
+                                jobId={message.job_id || "unknown"}
+                                status={message.video_status || "SCRIPTING"}
+                                topic={message.topic}
+                              />
+                            </div>
+                          </div>
+                        </div>
+                      </>
+                    ) : message.type === "video_artifact" ? (
+                      // Final video player component
+                      <>
+                        <div className="flex-shrink-0">
+                          <div className="relative"></div>
+                        </div>
+                        <div className="flex-1 w-full">
+                          <div className="group w-full">
+                            {message.content && (
+                              <div className="py-1.5">
+                                <div className="prose prose-sm max-w-none">
+                                  <CustomMarkdown
+                                    key={message.role !== "user" ? message.content : index}
+                                    content={fixStreamingMarkdown(message.content)}
+                                  />
+                                </div>
+                              </div>
+                            )}
+                            <div className="mt-4 w-full">
+                              <VideoPlayerComponent
+                                jobId={message.job_id || "unknown"}
+                                topic={message.topic || "Video"}
+                                message={typeof message.content === "string" ? message.content : undefined}
+                              />
                             </div>
                             <div className="flex items-center mt-3 space-x-2 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
                               <div className="flex items-center space-x-1 p-1">

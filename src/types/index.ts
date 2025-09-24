@@ -154,6 +154,11 @@ type ChatbotMessageType = {
   title?: string;
   score?: string;
   attachments?: Array<{name: string; type: string; size: number; url: string}>;
+  // Video/Visualization pipeline properties
+  job_id?: string; // Unique identifier for video generation job
+  video_status?: "SCRIPTING" | "CODING" | "RENDERING" | "DEBUGGING" | "FAILED" | "COMPLETE";
+  video_url?: string; // Temporary signed URL for video playback
+  topic?: string; // Topic of the generated video (e.g., "Linked Lists")
 };
 
 type StateQuizType = {
