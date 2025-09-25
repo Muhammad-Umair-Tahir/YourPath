@@ -102,6 +102,32 @@ function transformConversationData(
       } as any);
     }
 
+    // 4) Video artifact restoration from history (if present)
+    const videoEvent: any = turnEvents.find(
+      (e: any) =>
+        e?.type === "visualization_result" ||
+        e?.type === "video_artifact_generated" ||
+        e?.type === "video_artifact",
+    );
+
+    if (videoEvent && videoEvent.result?.status === "COMPLETE") {
+      // Extract video information from the event
+      const jobId = videoEvent.result.job_id || videoEvent.job_id || "unknown-job-id";
+      const topic = videoEvent.result.topic || videoEvent.topic || "Video";
+      const message = videoEvent.message || `Hey! I've finished creating your video animation about '${topic}'. You can view it now.`;
+
+      messages.push({
+        conversation_id: sessionID,
+        category: "video",
+        role: "PathAI",
+        type: "video_artifact",
+        content: message,
+        job_id: jobId,
+        topic: topic,
+        video_status: "COMPLETE",
+      } as any);
+    }
+
     return messages;
   });
 }
