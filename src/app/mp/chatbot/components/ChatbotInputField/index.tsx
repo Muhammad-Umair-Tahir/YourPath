@@ -1,6 +1,6 @@
 "use client";
 import {Tooltip} from "@mui/material";
-import {Paperclip, Send, FileText, File as FileIcon, Loader2} from "lucide-react";
+import {Paperclip, Send, FileText, File as FileIcon, Loader2, Plus} from "lucide-react";
 import React, {
   memo,
   useCallback,
@@ -24,6 +24,8 @@ import {
   ALLOWED_MIME_TYPES,
   MAX_FILE_COUNT,
   MAX_INDIVIDUAL_FILE_SIZE,
+  attachmentOptions,
+  toolOptions,
 } from "./constants";
 import {AttachmentWithStatus} from "./types";
 import {useAttachments, useAutoResizeTextarea} from "./hooks";
@@ -56,13 +58,15 @@ const ChatbotInputField = memo(
     // Refs
     const textareaRef = useRef<HTMLTextAreaElement | null>(null);
     const fileInputRef = useRef<HTMLInputElement | null>(null);
-
+    const dropdownRef = useRef<HTMLDivElement>(null);
     // Local state
     const [attachmentsWithStatus, setAttachmentsWithStatus] = useState<AttachmentWithStatus[]>([]);
     const [atDropdown, setAtDropdown] = useState(false);
     const [attachmentDropdown, setAttachmentDropdown] = useState(false);
+    const [toolsDropdown, setToolsDropdown] = useState(false);
     const [selectedIndex, setSelectedIndex] = useState<number>(0);
     const [attachmentSelectedIndex, setAttachmentSelectedIndex] = useState<number>(0);
+    const [toolsSelectedIndex, setToolsSelectedIndex] = useState<number>(0);
     const [pendingMessage, setPendingMessage] = useState<string | null>(null);
     const [pendingToastId, setPendingToastId] = useState<string | null>(null);
 
@@ -108,7 +112,19 @@ const ChatbotInputField = memo(
     }, [thinking, isQuizMode]);
 
     useAutoResizeTextarea(textareaRef, inputMessage);
+    // Handle tools outside click
+    useEffect(() => {
+      function handleClickOutside(event: MouseEvent) {
+        if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+          setToolsDropdown(false);
+        }
+      }
 
+      document.addEventListener("mousedown", handleClickOutside);
+      return () => {
+        document.removeEventListener("mousedown", handleClickOutside);
+      };
+    }, []);
     // Expose focus method through ref
     useImperativeHandle(
       ref,
@@ -572,6 +588,7 @@ const ChatbotInputField = memo(
     const handleAttachmentClick = useCallback(() => {
       if (isQuizMode) return;
       setAttachmentDropdown(!attachmentDropdown);
+      setToolsDropdown(false);
       setAttachmentSelectedIndex(0);
     }, [isQuizMode, attachmentDropdown]);
 
@@ -583,8 +600,15 @@ const ChatbotInputField = memo(
     const removeAttachment = useCallback((index: number) => {
       setAttachmentsWithStatus((prev) => prev.filter((_, i) => i !== index));
     }, []);
+    // Tools handler
 
     // File utility functions
+    const handleToolsClick = useCallback(() => {
+      if (isQuizMode) return;
+      setToolsDropdown(!toolsDropdown);
+      setAttachmentDropdown(false);
+      setToolsSelectedIndex(0);
+    }, [isQuizMode, toolsDropdown]);
     const getFileIcon = useCallback((file: File) => {
       const fileType = file.type.toLowerCase();
       const fileName = file.name.toLowerCase();
@@ -634,11 +658,6 @@ const ChatbotInputField = memo(
       return [{pattern: new RegExp(`^${escaped}`, "g"), className: "text-blue-500 font-semibold"}];
     }, [inputMessage]);
 
-    // Dropdown options
-    const attachmentOptions: DropdownOption[] = [
-      {title: "Upload a file", desc: "JPG, PNG, PDF", icon: <Paperclip className="w-4 h-4" />},
-    ];
-
     return (
       <div
         className={`sticky bottom-0 z-40 w-full mx-auto md:px-4 pb-2 lg:pb-6 pt-2 bg-white ${isQuizMode ? "z-50" : ""}`}
@@ -673,8 +692,27 @@ const ChatbotInputField = memo(
 
           <div className="flex justify-between items-center">
             <div className="left flex">
-              <div className="relative">
-                <Tooltip title={null} placement="top">
+              <div ref={dropdownRef} className="relative flex">
+                <Tooltip title={"Attach tools"} placement="top">
+                  <button
+                    disabled={isInputDisabled}
+                    onClick={handleToolsClick}
+                    className={`chatIconButton group bg-blue-50 ${attachmentsWithStatus.length > 0 || attachmentDropdown ? " hover:bg-blue-100" : "hover:bg-logo-primary/10"} ${isQuizMode ? "opacity-50 cursor-not-allowed" : ""}`}
+                    aria-label="Attach tools"
+                  >
+                    <Plus
+                      className={`chatIcon group-hover:text-logo-primary ${attachmentsWithStatus.length > 0 || attachmentDropdown ? "text-logo-primary" : "text-neutral-400"}`}
+                    />
+                  </button>
+                </Tooltip>
+                <GenericDropdown
+                  options={toolOptions}
+                  selectedIndex={toolsSelectedIndex}
+                  onOptionSelect={handleAttachmentOption}
+                  position="top"
+                  isVisible={toolsDropdown && !isQuizMode}
+                />
+                <Tooltip title={"Upload a file"} placement="top">
                   <button
                     disabled={isInputDisabled}
                     onClick={handleAttachmentClick}
@@ -682,7 +720,7 @@ const ChatbotInputField = memo(
                     aria-label="Upload a file"
                   >
                     <Paperclip
-                      className={`chatIcon hover:text-logo-primary ${attachmentsWithStatus.length > 0 || attachmentDropdown ? "text-logo-primary" : "text-neutral-400"}`}
+                      className={`chatIcon group-hover:text-logo-primary ${attachmentsWithStatus.length > 0 || attachmentDropdown ? "text-logo-primary" : "text-neutral-400"}`}
                     />
                   </button>
                 </Tooltip>

@@ -6,7 +6,6 @@ export interface DropdownOption {
   icon?: React.ReactNode;
   onClick?: () => void;
 }
-
 export interface GenericDropdownProps {
   options: DropdownOption[];
   selectedIndex: number;
@@ -47,24 +46,19 @@ const GenericDropdown: React.FC<GenericDropdownProps> = ({
       className={`dropdown-container absolute z-50 ${positionClasses[position]} ${className} transition-all duration-200 ease-out ${animationClasses[position]}`}
     >
       {/* Dropdown Content */}
-      <div className="bg-white border border-gray-200 rounded-lg shadow-lg p-1 min-w-48 transform transition-all duration-200 ease-out">
+      <div className="bg-white border border-gray-200 rounded-lg shadow-lg p-1 min-w-60 transform transition-all duration-200 ease-out">
         {options.map((option, index) => (
           <button
             key={index}
             onClick={() => onOptionSelect(option, index)}
-            className={`w-full px-4 py-2 text-left hover:bg-gray-100 flex items-center transition-all duration-150 ease-in-out transform hover:scale-[1.02] ${selectedIndex === index ? "bg-gray-50" : ""
-              }`}
+            className={`w-full px-4 py-2 text-left hover:bg-gray-100 flex items-center transition-all duration-150 ease-in-out transform hover:scale-[1.02] ${
+              selectedIndex === index ? "bg-gray-50" : ""
+            }`}
           >
-            {option.icon && (
-              <span className="mr-3 text-gray-500">{option.icon}</span>
-            )}
+            {option.icon && <span className="mr-3 text-gray-500">{option.icon}</span>}
             <div className="flex-1">
-              <div className="text-sm font-medium text-gray-900">
-                {option.title}
-              </div>
-              {option.desc && (
-                <div className="text-xs text-gray-500">{option.desc}</div>
-              )}
+              <div className="text-sm font-medium text-gray-900">{option.title}</div>
+              {option.desc && <div className="text-xs text-gray-500">{option.desc}</div>}
             </div>
           </button>
         ))}
@@ -73,4 +67,4 @@ const GenericDropdown: React.FC<GenericDropdownProps> = ({
   );
 };
 
-export default GenericDropdown; 
+export default GenericDropdown;
