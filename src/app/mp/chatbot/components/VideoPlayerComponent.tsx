@@ -1,15 +1,15 @@
 /**
  * VideoPlayerComponent
- * 
+ *
  * Handles video playback with secure URL fetching.
  * Fetches temporary signed URLs from the backend when user clicks play.
  * Includes error handling for expired URLs and loading states.
  */
 
 "use client";
-import React, { useState, useCallback, useRef } from "react";
-import { Play, Loader2, AlertCircle, RefreshCw } from "lucide-react";
-import { useToast } from "../../components/Toast";
+import React, {useState, useCallback, useRef} from "react";
+import {Play, Loader2, AlertCircle, RefreshCw} from "lucide-react";
+import {useToast} from "../../components/Toast";
 
 interface VideoPlayerComponentProps {
   jobId: string;
@@ -27,7 +27,7 @@ export const VideoPlayerComponent: React.FC<VideoPlayerComponentProps> = ({
   const [error, setError] = useState<string | null>(null);
   const [hasPlayed, setHasPlayed] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
-  const { showToast } = useToast();
+  const {showToast} = useToast();
 
   /**
    * Fetches secure video URL from the backend
@@ -75,7 +75,7 @@ export const VideoPlayerComponent: React.FC<VideoPlayerComponentProps> = ({
     if (url) {
       setVideoUrl(url);
       setHasPlayed(true);
-      
+
       // Auto-play the video once URL is set
       setTimeout(() => {
         if (videoRef.current) {
@@ -117,8 +117,10 @@ export const VideoPlayerComponent: React.FC<VideoPlayerComponentProps> = ({
           /* Initial Play Button State */
           <div className="bg-gradient-to-br from-blue-50 to-indigo-100 p-8 text-center">
             <div className="mb-4">
-              <div className="w-16 h-16 bg-blue-500 rounded-full flex items-center justify-center mx-auto mb-3 hover:bg-blue-600 transition-colors cursor-pointer group"
-                   onClick={handlePlay}>
+              <div
+                className="w-16 h-16 bg-blue-500 rounded-full flex items-center justify-center mx-auto mb-3 hover:bg-blue-600 transition-colors cursor-pointer group"
+                onClick={handlePlay}
+              >
                 <Play className="w-6 h-6 text-white ml-1 group-hover:scale-110 transition-transform" />
               </div>
               <p className="text-sm text-gray-600">{topic}</p>
@@ -156,10 +158,10 @@ export const VideoPlayerComponent: React.FC<VideoPlayerComponentProps> = ({
               preload="metadata"
             >
               <p className="text-sm text-gray-600 p-4">
-                Your browser doesn't support video playback.
+                Your browser doesn&apos;t support video playback.
               </p>
             </video>
-            
+
             {/* Refresh URL Button (for expired links) */}
             <button
               onClick={handlePlay}
