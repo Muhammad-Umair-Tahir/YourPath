@@ -194,7 +194,7 @@ export const meaningFetcher = async (word: string): Promise<MeaningFetchType> =>
     const resp = await axios.post(
       "/api/visualize",
       {
-        text: word,
+        word: word,
       },
       {
         headers: {

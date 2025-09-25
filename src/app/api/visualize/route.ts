@@ -42,7 +42,7 @@ export async function POST(request: NextRequest) {
   const token = cookie.get("serviceToken")?.value;
   const data = await request.json();
   try {
-    const res = await fetch(`${apiUrl}/get_meaning`, {
+    const res = await fetch(`${apiUrl}/api/v1/get_meaning`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",

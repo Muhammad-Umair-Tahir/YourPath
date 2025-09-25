@@ -33,7 +33,7 @@ async function getToken() {
 // ------------------------
 // GET endpoint for fetching video stream URL
 // ------------------------
-export async function GET(request: NextRequest, {params}: {params: {job_id: string}}) {
+export async function GET(request: NextRequest) {
   try {
     // Get authentication token
     const token = await getToken();
@@ -43,7 +43,7 @@ export async function GET(request: NextRequest, {params}: {params: {job_id: stri
     }
 
     // Extract job_id from URL parameters
-    const {job_id} = await params;
+    const job_id = await request.nextUrl.pathname.split("/")[3];
 
     if (!job_id) {
       return NextResponse.json({message: "Job ID is required", status: 400}, {status: 400});
