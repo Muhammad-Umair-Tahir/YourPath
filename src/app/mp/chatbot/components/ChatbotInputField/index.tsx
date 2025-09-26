@@ -693,7 +693,7 @@ const ChatbotInputField = memo(
           <div className="flex justify-between items-center">
             <div className="left flex">
               <div ref={dropdownRef} className="relative flex">
-                <Tooltip title={"Attach tools"} placement="top">
+                {/* <Tooltip title={"Attach tools"} placement="top">
                   <button
                     disabled={isInputDisabled}
                     onClick={handleToolsClick}
@@ -711,7 +711,7 @@ const ChatbotInputField = memo(
                   onOptionSelect={handleAttachmentOption}
                   position="top"
                   isVisible={toolsDropdown && !isQuizMode}
-                />
+                /> */}
                 <Tooltip title={"Upload a file"} placement="top">
                   <button
                     disabled={isInputDisabled}
