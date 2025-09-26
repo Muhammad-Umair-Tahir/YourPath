@@ -104,7 +104,7 @@ const TdComponent = memo(({ children }: any) => (
 TdComponent.displayName = 'TdComponent';
 
 const EmComponent = memo(({ children }: any) => (
-  <em className="font-semibold text-base sm:text-[17px]">{children}</em>
+  <em className="font-semibold text-base sm:text-[18px] sm:line">{children}</em>
 ));
 EmComponent.displayName = 'EmComponent';
 

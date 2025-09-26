@@ -15,6 +15,7 @@ import {events} from "@/data/socket/constants";
 // Video visualization components
 import VideoStatusIndicator from "./VideoStatusIndicator";
 import VideoPlayerComponent from "./VideoPlayerComponent";
+import {Streamdown} from "streamdown";
 
 const ChatbotMessages = memo(() => {
   const {setQuiz, setShowQuiz, setQuizId} = quizStore();
@@ -292,20 +293,20 @@ const ChatbotMessages = memo(() => {
    */
   const handleVisualizationStatusUpdate = useCallback(
     (data: any) => {
-      const { job_id, status, chat_id } = data;
-      
+      const {job_id, status, chat_id} = data;
+
       // Only process if this update is for the current chat
       if (chat_id !== sessionID) return;
 
-      console.log("Visualization status update:", { job_id, status, chat_id });
+      console.log("Visualization status update:", {job_id, status, chat_id});
 
       setMessages((prev: any[]) => {
         // Remove any existing thinking indicators
         const filteredPrev = prev.filter((msg: any) => msg.type !== "thinking");
-        
+
         // Find existing status indicator for this job
         const existingIndex = filteredPrev.findIndex(
-          (msg: any) => msg.job_id === job_id && msg.type === "video_status"
+          (msg: any) => msg.job_id === job_id && msg.type === "video_status",
         );
 
         const statusMessage = {
@@ -322,7 +323,7 @@ const ChatbotMessages = memo(() => {
         if (existingIndex !== -1) {
           // Update existing status indicator
           const updated = [...filteredPrev];
-          updated[existingIndex] = { ...updated[existingIndex], video_status: status };
+          updated[existingIndex] = {...updated[existingIndex], video_status: status};
           return updated;
         } else {
           // Add new status indicator
@@ -339,15 +340,15 @@ const ChatbotMessages = memo(() => {
    */
   const handleVideoArtifactGenerated = useCallback(
     (data: any) => {
-      const { role, message, job_id } = data;
-      
-      console.log("Video artifact generated:", { role, message, job_id });
+      const {role, message, job_id} = data;
+
+      console.log("Video artifact generated:", {role, message, job_id});
 
       setMessages((prev: any[]) => {
         // Remove thinking indicators and status indicators for this job
-        const filteredPrev = prev.filter((msg: any) => 
-          msg.type !== "thinking" && 
-          !(msg.job_id === job_id && msg.type === "video_status")
+        const filteredPrev = prev.filter(
+          (msg: any) =>
+            msg.type !== "thinking" && !(msg.job_id === job_id && msg.type === "video_status"),
         );
 
         // Create final video message
@@ -629,7 +630,9 @@ const ChatbotMessages = memo(() => {
                               <VideoPlayerComponent
                                 jobId={message.job_id || "unknown"}
                                 topic={message.topic || "Video"}
-                                message={typeof message.content === "string" ? message.content : undefined}
+                                message={
+                                  typeof message.content === "string" ? message.content : undefined
+                                }
                               />
                             </div>
                             <div className="flex items-center mt-3 space-x-2 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
@@ -658,10 +661,12 @@ const ChatbotMessages = memo(() => {
                             {message.content && (
                               <div className="py-1.5">
                                 <div className="prose prose-sm max-w-none">
-                                  <CustomMarkdown
+                                  {/* add message stream here */}
+                                  <Streamdown children={message.content} />
+                                  {/* <CustomMarkdown
                                     key={message.role !== "user" ? message.content : index}
                                     content={fixStreamingMarkdown(message.content)}
-                                  />
+                                  /> */}
                                 </div>
                               </div>
                             )}
@@ -704,10 +709,10 @@ const ChatbotMessages = memo(() => {
 
       {isButtonVisible && (
         <button
-          className="fixed bottom-36 left-1/2 -translate-x-1/2 w-fit right-8 p-2 bg-blue-500 rounded-full shadow-lg hover:bg-gray-50 transition-colors"
+          className="fixed bottom-40 left-3/4 -translate-x-1/2 w-fit right-8 p-2 bg-dark-logo-primary rounded-full shadow-lg  transition-colors"
           onClick={scrollToBottom}
         >
-          <ChevronDown className="w-5 h-5 text-gray-600" />
+          <ChevronDown className="w-5 h-5 text-white" />
         </button>
       )}
 
