@@ -4,7 +4,7 @@ const nextConfig = {
     return [
       {
         source: "/api/visualize/:path*",
-        destination: `${process.env.PRODUCTION_CHATBOT_API_URL}/:path*`,
+        destination: `${process.env.PRODUCTION_CHATBOT_API_URL || "https://ohhqvsa2ncla6wgoiywgch7mkq.srv.us"}/:path*`,
       },
     ];
   },

@@ -3,11 +3,12 @@
 import {useCallback, useEffect, useMemo, useState} from "react";
 import Image from "next/image";
 import {Menu, Plus, Search, PanelLeft, History as HistoryIcon} from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
 import ProfileDropdown from "../../components/Profile/ProfileDropdown";
 import stateStore from "@/store/zuStore";
 import {useChatbotStore} from "../../store/chatbotStore";
 import ChatHistoryModal from "../../components/Modal/ChatHistoryModal";
-import {usePathname, useRouter} from "next/navigation";
+import {usePathname, useRouter, useSearchParams} from "next/navigation";
 import Cookies from "js-cookie";
 import {getChats, type ChatListItem, handleNewChat} from "@/services/llmChat";
 import {useQuery} from "@tanstack/react-query";
@@ -27,6 +28,8 @@ const AppSidebar = ({onNewChat, onSearch, className}: AppSidebarProps) => {
     pathname === "/mp/settings";
   const {user, userName, isCollapsed, setIsCollapsed} = stateStore();
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const activeChatParam = searchParams?.get("chat");
   const setSessionID = useChatbotStore((s) => s.setSessionID);
   const setNewChat = useChatbotStore((s) => s.setNewChat);
   const setMessages = useChatbotStore((s) => s.setMessages);
@@ -167,11 +170,11 @@ const AppSidebar = ({onNewChat, onSearch, className}: AppSidebarProps) => {
 
   const userDisplayName = useMemo(() => userName || "User", [userName]);
 
-  // Shared button styles
+  // Shared button styles (Material-like)
   const baseBtn =
-    "flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors hover:bg-text-blue/10";
+    "flex items-center gap-3 rounded-md px-3 py-2 text-sm transition-all duration-150 hover:bg-slate-50";
   const iconBtn =
-    "flex items-center justify-center rounded-lg p-2 transition-colors hover:bg-text-blue/10";
+    "flex items-center justify-center rounded-full p-2 transition-all duration-150 hover:scale-105";
 
   const toggleCollapsed = useCallback(
     () => setIsCollapsed(!isCollapsed),
@@ -225,137 +228,213 @@ const AppSidebar = ({onNewChat, onSearch, className}: AppSidebarProps) => {
       </div>
 
       {/* Desktop/Tablet Sidebar */}
-      <aside
+      <motion.aside
         onMouseEnter={() => isCollapsed && setIsHovering(true)}
         onMouseLeave={() => setIsHovering(false)}
+        initial={false}
+        animate={{ width: isCollapsed ? 80 : 288 }}
+        transition={{ type: "spring", stiffness: 300, damping: 30 }}
+        style={{ width: isCollapsed ? 80 : 288 }}
         className={[
-          "hidden lg:flex lg:flex-col bg-logo-primary/30 border-r border-text-blue/20 transition-[width] duration-200 ease-in-out lg:sticky lg:top-0 lg:h-screen overflow-visible z-[80]",
-          isCollapsed ? "w-16" : "w-64",
+          "hidden lg:flex lg:flex-col bg-white shadow-md lg:sticky lg:top-6 lg:h-[calc(100vh-48px)] overflow-hidden z-[80] rounded-lg m-3",
           className || "",
         ].join(" ")}
       >
         {/* Header / Logo */}
-        <div className="h-14 flex items-center border-b border-gray-100">
-          {isCollapsed ? CollapsedLogo : ExpandedLogo}
+        <div className="h-14 flex items-center border-b border-gray-100/60 px-3">
+          <AnimatePresence mode="wait">
+            {isCollapsed ? (
+              <motion.div
+                key="collapsed-logo"
+                initial={{ opacity: 0, x: -8 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -8 }}
+                transition={{ duration: 0.18 }}
+                className="w-full"
+              >
+                {CollapsedLogo}
+              </motion.div>
+            ) : (
+              <motion.div
+                key="expanded-logo"
+                initial={{ opacity: 0, x: 8 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: 8 }}
+                transition={{ duration: 0.18 }}
+                className="w-full"
+              >
+                {ExpandedLogo}
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
 
         {/* Actions and chat list (sidebar body)*/}
         <div className="flex-1 px-2 py-3 space-y-1 overflow-hidden">
-          {isCollapsed ? (
-            <div className="flex flex-col items-center gap-1">
-              <button
-                className={iconBtn}
-                aria-label="New chat"
-                onClick={handleNewChatClick}
-                title="New chat"
+          <AnimatePresence initial={false} mode="wait">
+            {isCollapsed ? (
+              <motion.div
+                key="collapsed-actions"
+                initial={{ opacity: 0, y: -6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.18 }}
+                className="flex flex-col items-center gap-3 py-4"
               >
-                <Plus className="h-5 w-5 text-text-blue" />
-              </button>
-              <button className={iconBtn} aria-label="Search" onClick={handleSearch} title="Search">
-                <Search className="h-5 w-5 text-text-blue" />
-              </button>
-            </div>
-          ) : (
-            <div className="flex flex-col gap-1">
-              <button className={baseBtn} onClick={handleNewChatClick}>
-                <Plus className="h-5 w-5 text-text-blue" />
-                <span className="text-gray-800">New chat</span>
-              </button>
-              <button className={baseBtn} onClick={handleSearch}>
-                <Search className="h-5 w-5 text-text-blue" />
-                <span className="text-gray-800">Search chats</span>
-              </button>
-              {/* Collapsible History with timeline */}
-              <div className="">
                 <button
-                  className={`${baseBtn} w-full`}
-                  onClick={() => setHistoryOpen((o) => !o)}
-                  aria-expanded={historyOpen}
+                  className={iconBtn}
+                  aria-label="New chat"
+                  onClick={handleNewChatClick}
+                  title="New chat"
                 >
-                  <HistoryIcon className="h-5 w-5 text-text-blue" />
-                  <span className="text-gray-800">History</span>
+                  <div className="w-11 h-11 bg-indigo-600 rounded-full flex items-center justify-center shadow-sm">
+                    <Plus className="h-5 w-5 text-white" />
+                  </div>
                 </button>
+                <button className={iconBtn} aria-label="Search" onClick={handleSearch} title="Search">
+                  <div className="w-11 h-11 bg-white rounded-full flex items-center justify-center shadow-sm ring-1 ring-slate-100">
+                    <Search className="h-5 w-5 text-slate-700" />
+                  </div>
+                </button>
+                <button
+                  className={iconBtn}
+                  aria-label="History"
+                  onClick={() => setShowChatHistory(true)}
+                  title="History"
+                >
+                  <div className="w-11 h-11 bg-white rounded-full flex items-center justify-center shadow-sm ring-1 ring-slate-100">
+                    <HistoryIcon className="h-5 w-5 text-slate-700" />
+                  </div>
+                </button>
+              </motion.div>
+            ) : (
+              <motion.div
+                key="expanded-actions"
+                initial={{ opacity: 0, y: -6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.18 }}
+                className="flex flex-col gap-2"
+              >
+                <button className={baseBtn} onClick={handleNewChatClick}>
+                  <div className="p-2 bg-indigo-600 rounded-md">
+                    <Plus className="h-4 w-4 text-white" />
+                  </div>
+                  <span className="text-slate-900">New chat</span>
+                </button>
+                <button className={baseBtn} onClick={handleSearch}>
+                  <div className="p-2 bg-slate-50 rounded-md">
+                    <Search className="h-4 w-4 text-slate-600" />
+                  </div>
+                  <span className="text-slate-900">Search chats</span>
+                </button>
+              </motion.div>
+            )}
+          </AnimatePresence>
 
-                {historyOpen && (
-                  <div className="relative">
-                    {/* vertical thread line under the history icon, centered beneath it */}
-                    <span
-                      aria-hidden
-                      className="absolute left-[22px] top-0 bottom-1 w-px bg-gray-200"
-                    />
+          {/* Collapsible History with timeline (hidden when sidebar is collapsed) */}
+          {!isCollapsed && (
+            <div>
+              <button
+                className={`${baseBtn} w-full`}
+                onClick={() => setHistoryOpen((o) => !o)}
+                aria-expanded={historyOpen}
+              >
+                <HistoryIcon className="h-5 w-5 text-text-blue" />
+                <span className="text-gray-800">History</span>
+              </button>
 
-                    <div
-                      className="pl-6 overflow-y-auto pr-1"
-                      style={{maxHeight: "calc(100vh - 260px)"}}
-                    >
-                      {(!mounted || loadingChats) && (
-                        <div className="text-xs text-gray-500 px-3 py-2">Loading chats...</div>
-                      )}
-                      {mounted && !loadingChats && chatError && (
-                        <div className="text-xs text-red-500 px-3 py-2">{chatError}</div>
-                      )}
-                      {mounted && !loadingChats && !chatError && chats.length === 0 && (
-                        <div className="text-xs text-gray-400 px-3 py-2">No chats yet</div>
-                      )}
+              {historyOpen && (
+                <div className="relative">
+                  <span aria-hidden className="absolute left-[22px] top-0 bottom-1 w-px bg-gray-200" />
 
-                      {mounted && !loadingChats && (
-                        <div className="space-y-3">
-                          {groupedChats.map(([group, items]) => (
-                            <div key={group}>
-                              <div className="text-[11px] uppercase tracking-wide text-gray-400 px-2">
-                                {group}
-                              </div>
-                              <ul className="mt-1 space-y-1">
-                                {items.map((c) => (
-                                  <li
-                                    key={c.chat_id}
-                                    className="animate-in fade-in slide-in-from-left-1 duration-200"
-                                  >
+                  <div className="pl-6 overflow-y-auto pr-1" style={{ maxHeight: "calc(100vh - 260px)" }}>
+                    {(!mounted || loadingChats) && (
+                      <div className="text-xs text-gray-500 px-3 py-2">Loading chats...</div>
+                    )}
+
+                    {mounted && !loadingChats && chatError && (
+                      <div className="text-xs text-red-500 px-3 py-2">{chatError}</div>
+                    )}
+
+                    {mounted && !loadingChats && !chatError && chats.length === 0 && (
+                      <div className="text-xs text-gray-400 px-3 py-2">No chats yet</div>
+                    )}
+
+                    {mounted && !loadingChats && (
+                      <div className="space-y-3">
+                        {groupedChats.map(([group, items]) => (
+                          <div key={group}>
+                            <div className="text-[11px] uppercase tracking-wide text-gray-400 px-2">{group}</div>
+                            <ul className="mt-1 space-y-2">
+                              {items.map((c) => {
+                                const isActive = activeChatParam === c.chat_id;
+                                return (
+                                  <li key={c.chat_id} className="animate-in fade-in slide-in-from-left-1 duration-200">
                                     <button
-                                      className="w-full text-left px-3 py-2 rounded-xl hover:bg-gray-100 text-sm text-gray-800"
-                                      onClick={() =>
-                                        router.push(
-                                          `/mp/chatbot?chat=${encodeURIComponent(c.chat_id)}`,
-                                        )
-                                      }
+                                      className={`w-full flex items-center gap-3 text-left px-3 py-2 rounded-md transition-colors ${isActive ? 'bg-indigo-50 ring-1 ring-indigo-100' : 'hover:bg-slate-50'}`}
+                                      onClick={() => router.push(`/mp/chatbot?chat=${encodeURIComponent(c.chat_id)}`)}
                                     >
-                                      <span className="truncate block">{c.title || c.chat_id}</span>
+                                      <div className={`flex-shrink-0 w-10 h-10 rounded-full flex items-center justify-center font-medium ${isActive ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-700'}`}>
+                                        {c.title ? c.title.charAt(0).toUpperCase() : 'C'}
+                                      </div>
+                                      <div className="min-w-0">
+                                        <div className="flex items-center gap-2">
+                                          <span className={`truncate text-sm ${isActive ? 'text-indigo-800' : 'text-slate-800'}`}>{c.title || c.chat_id}</span>
+                                          <span className="text-[11px] text-slate-500 ml-auto">{c.last_updated ? new Date(c.last_updated).toLocaleDateString() : ''}</span>
+                                        </div>
+                                      </div>
                                     </button>
                                   </li>
-                                ))}
-                              </ul>
-                            </div>
-                          ))}
-                        </div>
-                      )}
-                    </div>
+                                );
+                              })}
+                            </ul>
+                          </div>
+                        ))}
+                      </div>
+                    )}
                   </div>
-                )}
-              </div>
+                </div>
+              )}
             </div>
           )}
         </div>
 
         {/* Footer / Profile */}
-        <div
-          onClick={() => setOpen(!open)}
-          className="mt-auto border-t cursor-pointer border-gray-100 p-3"
-        >
-          {isCollapsed ? (
-            <div className="flex items-center justify-center">
-              <ProfileDropdown placement="top-right" open={open} setOpen={setOpen} />
-            </div>
-          ) : (
-            <div className="flex items-center gap-3">
-              <ProfileDropdown placement="top-right" open={open} setOpen={setOpen} />
-              <div className="min-w-0">
-                <p className="truncate text-sm font-medium text-gray-800">{userDisplayName}</p>
-                {user?.email && <p className="truncate text-xs text-gray-500">{user.email}</p>}
-              </div>
-            </div>
-          )}
+        <div className="mt-auto border-t border-gray-100 p-3">
+          <AnimatePresence initial={false} mode="wait">
+            {isCollapsed ? (
+              <motion.div
+                key="footer-collapsed"
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: 8 }}
+                transition={{ duration: 0.18 }}
+                onClick={() => setOpen(!open)}
+                className="flex items-center justify-center cursor-pointer"
+              >
+                <ProfileDropdown placement="top-right" open={open} setOpen={setOpen} />
+              </motion.div>
+            ) : (
+              <motion.div
+                key="footer-expanded"
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: 8 }}
+                transition={{ duration: 0.18 }}
+                onClick={() => setOpen(!open)}
+                className="flex items-center gap-3 cursor-pointer"
+              >
+                <ProfileDropdown placement="top-right" open={open} setOpen={setOpen} />
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-medium text-gray-800">{userDisplayName}</p>
+                  {user?.email && <p className="truncate text-xs text-gray-500">{user.email}</p>}
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
-      </aside>
+      </motion.aside>
 
       {/* Mobile Drawer */}
       <div
@@ -441,25 +520,31 @@ const AppSidebar = ({onNewChat, onSearch, className}: AppSidebarProps) => {
                             <div className="text-[11px] uppercase tracking-wide text-gray-400 px-2">
                               {group}
                             </div>
-                            <ul className="mt-1 space-y-1">
-                              {items.map((c) => (
-                                <li
-                                  key={c.chat_id}
-                                  className="animate-in fade-in slide-in-from-left-1 duration-200"
-                                >
-                                  <button
-                                    className="w-full text-left px-3 py-2 rounded-xl hover:bg-gray-100 text-sm text-gray-800"
-                                    onClick={() => {
-                                      router.push(
-                                        `/mp/chatbot?chat=${encodeURIComponent(c.chat_id)}`,
-                                      );
-                                      setMobileOpen(false);
-                                    }}
-                                  >
-                                    <span className="truncate block">{c.title || c.chat_id}</span>
-                                  </button>
-                                </li>
-                              ))}
+                            <ul className="mt-1 space-y-2">
+                              {items.map((c) => {
+                                const isActive = activeChatParam === c.chat_id;
+                                return (
+                                  <li key={c.chat_id} className="animate-in fade-in slide-in-from-left-1 duration-200">
+                                    <button
+                                      className={`w-full flex items-center gap-3 text-left px-3 py-2 rounded-md transition-colors ${isActive ? 'bg-indigo-50 ring-1 ring-indigo-100' : 'hover:bg-slate-50'}`}
+                                      onClick={() => {
+                                        router.push(`/mp/chatbot?chat=${encodeURIComponent(c.chat_id)}`);
+                                        setMobileOpen(false);
+                                      }}
+                                    >
+                                      <div className={`flex-shrink-0 w-10 h-10 rounded-full flex items-center justify-center font-medium ${isActive ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-700'}`}>
+                                        {c.title ? c.title.charAt(0).toUpperCase() : 'C'}
+                                      </div>
+                                      <div className="min-w-0">
+                                        <div className="flex items-center gap-2">
+                                          <span className={`truncate text-sm ${isActive ? 'text-indigo-800' : 'text-slate-800'}`}>{c.title || c.chat_id}</span>
+                                          <span className="text-[11px] text-slate-500 ml-auto">{c.last_updated ? new Date(c.last_updated).toLocaleDateString() : ''}</span>
+                                        </div>
+                                      </div>
+                                    </button>
+                                  </li>
+                                );
+                              })}
                             </ul>
                           </div>
                         ))}

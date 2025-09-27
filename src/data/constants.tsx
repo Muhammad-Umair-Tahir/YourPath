@@ -21,19 +21,7 @@ export const NavItems = [
   {
     label: "Features",
     href: "/features",
-  },
-  {
-    label: "Pricing",
-    href: "/pricing",
-  },
-  // {
-  //   label: "Blogs",
-  //   href: "/redirect",
-  // },
-  {
-    label: "Meet Our Team",
-    href: "/team",
-  },
+  }
 ];
 
 export const HomeHeroContent = {
