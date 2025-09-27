@@ -139,6 +139,12 @@ type QuizType = {
   correct_answer: number;
   explanation: string;
 };
+
+type FlashcardType = {
+  front: string;
+  back: string;
+};
+
 // Define the Message interface for chatbot and user messages
 type ChatbotMessageType = {
   conversation_id: string | undefined;
@@ -172,6 +178,15 @@ type StateQuizType = {
   setQuiz: (quiz: Array<QuizType>) => void; // Updated to accept an argument
   setQuizId: (quizId: string) => void;
   setTotalScore: (score: number) => void;
+};
+
+type StateFlashcardType = {
+  flashcardTitle: string;
+  showFlashcard: boolean;
+  flashcards: Array<FlashcardType>;
+  setShowFlashcard: (bool: boolean) => void;
+  setFlashcards: (flashcards: Array<FlashcardType>) => void;
+  setFlashcardTitle: (title: string) => void;
 };
 
 type ChatbotChatType = {
@@ -243,4 +258,6 @@ export type {
   QuizType,
   MainAppStoreType,
   ThemeType,
+  FlashcardType,
+  StateFlashcardType,
 };
