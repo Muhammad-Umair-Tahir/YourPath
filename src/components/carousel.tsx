@@ -71,7 +71,7 @@ const Carousel = () => {
 
   return (
     <div
-      className="relative overflow-hidden h-full md:px-5 px-3"
+      className="relative overflow-hidden h-full md:px-5 px-3 bg-gradient-to-br from-amber-50 via-orange-50 to-yellow-50"
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
@@ -81,7 +81,7 @@ const Carousel = () => {
             {/* Text Section */}
             <div className="md:space-y-10 space-y-5 mt-10 md:p-4 p-2 md:py-16">
               <div className="space-y-5">
-                <h1 className="md:text-6xl text-4xl font-medium text-white relative overflow-hidden md:text-wrap h-fit pb-2 ">
+                <h1 className="md:text-6xl text-4xl font-medium text-slate-800 relative overflow-hidden md:text-wrap h-fit pb-2 ">
                   Struggling with
                   <AnimatePresence mode="wait">
                     <motion.span
@@ -90,17 +90,17 @@ const Carousel = () => {
                       animate={{y: 0, opacity: 1}}
                       exit={{y: 50, opacity: 0}}
                       transition={{duration: 0.5}}
-                      className="inline-block ml-3"
+                      className="inline-block ml-3 text-amber-700"
                     >
                       {currentSlide.key}?
                     </motion.span>
                   </AnimatePresence>
                   <br />
                 </h1>
-                <span className="md:text-6xl text-4xl font-medium text-white">
+                <span className="md:text-6xl text-4xl font-medium text-slate-800">
                   Koi nahi, we got you!
                 </span>
-                <p className="text-white text-xl font-light">
+                <p className="text-slate-700 text-xl font-light">
                   Experience personalized AI tutoring with interactive lessons, real-time quizzes,
                   and dynamic visualizations to boost your understanding.
                 </p>

@@ -14,6 +14,7 @@ import Loader from "../../components/Loaders/Loader";
 import WordMeaningPopover from "./Popover";
 import {ALLOWED_FILE_TYPES, ALLOWED_MIME_TYPES} from "@/data/constants";
 import InlineQuiz from "../../components/Quiz/InlineQuiz";
+import {BookOpen, GraduationCap, Lightbulb, PenTool} from "lucide-react";
 import dropFolder from "@/assets/images/dropFolder.svg";
 import Image from "next/image";
 
@@ -328,7 +329,18 @@ const ChatBotChat = () => {
   ]);
 
   return (
-    <div className="mx-auto w-full px-3 md:pr-4 md:px-4 pt-10">
+    <div className="relative min-h-screen bg-gradient-to-br from-amber-50 via-orange-50 to-yellow-50">
+      {/* Floating Educational Elements - Interactive */}
+      <div className="fixed inset-0 opacity-10 pointer-events-none">
+        <BookOpen className="absolute top-20 left-10 w-16 h-16 text-amber-600 animate-pulse" />
+        <GraduationCap className="absolute top-40 right-20 w-12 h-12 text-slate-500 animate-bounce animate-delay-[1000ms]" />
+        <Lightbulb className="absolute bottom-32 left-20 w-10 h-10 text-amber-500 animate-pulse animate-delay-[2000ms]" />
+        <PenTool className="absolute bottom-20 right-10 w-14 h-14 text-slate-600 animate-bounce animate-delay-[500ms]" />
+        <BookOpen className="absolute top-1/2 left-1/4 w-8 h-8 text-orange-400 animate-pulse animate-delay-[3000ms]" />
+        <GraduationCap className="absolute bottom-1/3 right-1/3 w-10 h-10 text-stone-500 animate-bounce animate-delay-[1500ms]" />
+      </div>
+      
+      <div className="relative mx-auto w-full px-3 md:pr-4 md:px-4 pt-10">
       {/* Drag and Drop Overlay */}
       {isDragging && (
         <div
@@ -372,6 +384,7 @@ const ChatBotChat = () => {
           {socketConnected && <ChatbotInputField ref={chatInputRef} />}
         </>
       )}
+      </div>
     </div>
   );
 };

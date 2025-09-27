@@ -94,10 +94,10 @@ const Register = () => {
                   <GraduationCap className="w-8 h-8 text-white drop-shadow-sm" />
                 </div>
               </div>
-              <h1 className="text-3xl font-bold bg-gradient-to-r from-slate-800 via-amber-800 to-slate-800 bg-clip-text text-transparent animate-in fade-in slide-in-from-top-2 duration-1000 font-[cursive]">
+              <h1 className="text-3xl font-bold bg-gradient-to-r from-slate-800 via-amber-800 to-slate-800 bg-clip-text text-transparent animate-in fade-in slide-in-from-top-2 duration-1000">
                 Create your account
               </h1>
-              <p className="text-slate-600 animate-in fade-in slide-in-from-bottom-2 duration-1000 delay-200 font-[cursive]">
+              <p className="text-slate-600 animate-in fade-in slide-in-from-bottom-2 duration-1000 delay-200">
                 Join YourPath and start learning today
               </p>
             </div>
@@ -156,7 +156,7 @@ const Register = () => {
                       type="text"
                       name="name"
                       placeholder="Full name"
-                      className="w-full pl-10 pr-4 border-0 bg-transparent text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-0 text-base font-[cursive] leading-6 py-2"
+                      className="w-full pl-10 pr-4 border-0 bg-transparent text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-0 text-base leading-6 py-2"
                     />
                     <ErrorMessage name="name" component="div" className="text-red-500 text-sm mt-1" />
                   </div>
@@ -167,14 +167,14 @@ const Register = () => {
                       type="email"
                       name="email"
                       placeholder="student@innovista.edu"
-                      className="w-full pl-10 pr-4 border-0 bg-transparent text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-0 text-base font-[cursive] leading-6 py-2"
+                      className="w-full pl-10 pr-4 border-0 bg-transparent text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-0 text-base leading-6 py-2"
                     />
                     <ErrorMessage name="email" component="div" className="text-red-500 text-sm mt-1" />
                   </div>
 
                   <div className="relative group mt-4">
                     <User2Icon className="absolute left-3 top-3 w-5 h-5 text-slate-500 transition-colors duration-200 z-10" />
-                    <Field as="select" name="gender" className="w-full pl-10 pr-8 border-0 bg-transparent text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-0 text-base font-[cursive] leading-6 py-2 appearance-none">
+                    <Field as="select" name="gender" className="w-full pl-10 pr-8 border-0 bg-transparent text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-0 text-base leading-6 py-2 appearance-none">
                       <option value="" disabled>
                         Select a Gender
                       </option>
@@ -190,7 +190,7 @@ const Register = () => {
                       type={showPassword ? "text" : "password"}
                       name="password"
                       placeholder="••••"
-                      className="w-full pl-10 pr-12 border-0 bg-transparent text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-0 text-base font-[cursive] leading-6 py-2"
+                      className="w-full pl-10 pr-12 border-0 bg-transparent text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-0 text-base leading-6 py-2"
                     />
                     <button
                       type="button"
@@ -208,7 +208,7 @@ const Register = () => {
                       type={showPassword ? "text" : "password"}
                       name="cpassword"
                       placeholder="••••"
-                      className="w-full pl-10 pr-12 border-0 bg-transparent text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-0 text-base font-[cursive] leading-6 py-2"
+                      className="w-full pl-10 pr-12 border-0 bg-transparent text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-0 text-base leading-6 py-2"
                     />
                     <ErrorMessage name="cpassword" component="div" className="text-red-500 text-sm mt-1" />
                   </div>
@@ -236,7 +236,7 @@ const Register = () => {
                   <button
                     type="submit"
                     disabled={!persmission || loading}
-                    className="w-full bg-gradient-to-r from-amber-500 to-orange-500 text-white py-3 rounded-lg font-medium hover:from-amber-600 hover:to-orange-600 focus:ring-2 focus:ring-amber-400 focus:ring-offset-2 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed shadow-md mt-auto font-[cursive]"
+                    className="w-full bg-gradient-to-r from-amber-500 to-orange-500 text-white py-3 rounded-lg font-medium hover:from-amber-600 hover:to-orange-600 focus:ring-2 focus:ring-amber-400 focus:ring-offset-2 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed shadow-md mt-auto"
                   >
                     {loading ? "Registering..." : "Create Account"}
                   </button>
