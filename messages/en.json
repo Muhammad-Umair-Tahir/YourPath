@@ -1,0 +1,124 @@
+{
+  "common": {
+    "welcome": "Welcome",
+    "loading": "Loading...",
+    "error": "An error occurred. Please try again.",
+    "submit": "Submit",
+    "cancel": "Cancel",
+    "back": "Back",
+    "next": "Next",
+    "save": "Save",
+    "edit": "Edit",
+    "delete": "Delete",
+    "confirm": "Confirm",
+    "search": "Search",
+    "copy": "Copy",
+    "uselessResponse": "Useless Response :(",
+    "goodResponse": "Good Response :)",
+    "uploadAFile": "Upload a file",
+    "selectLanguage": "Select Language"
+  },
+  "mp/chat": {
+    "sidebar": {
+      "newChat": "New chat",
+      "history": "History",
+      "searchChats": "Search chats",
+      "loadingChats": "Loading chats...",
+      "noChatsYet": "No chats yet",
+      "expandSidebar": "Expand sidebar",
+      "collapseSidebar": "Collapse sidebar",
+      "openSidebar": "Open sidebar"
+    },
+    "newChat": {
+      "welcomeText": "Welcome to YourPath",
+      "welcomeSubText": "Connect with our AI-powered chatbot to get personalized guidance and support."
+    },
+    "chatbotInput": {
+      "placeholder": "Ask anything",
+      "disabledQuiz": "Chat is disabled in quiz mode",
+      "errors": {
+        "maxFiles": "Maximum {count} files allowed",
+        "maxFilesUpload": "You cannot upload more than {count} files at a time",
+        "canAddMore": "You can add {count} more file(s). Maximum is {max}.",
+        "unsupportedFile": "Unsupported file \"{name}\". Only PDF, PNG, JPEG/JPG allowed.",
+        "fileSizeExceeded": "File \"{name}\" exceeds 50MB limit",
+        "onlyAllowedTypes": "Only PDF, PNG and JPEG files are allowed",
+        "fileSizeLimit": "Each file must be 50 MB or less",
+        "imageSizeExceeded": "Image exceeds 50MB limit"
+      },
+      "messages": {
+        "messageCancelled": "Message cancelled",
+        "waitingForUploads": "Waiting for attachments to upload before sending...",
+        "cancel": "Cancel"
+      },
+      "tooltips": {
+        "sendMessage": "Send message",
+        "sendMessageQueued": "Message queued - waiting for uploads",
+        "sendMessageWillWait": "Send message (will wait for uploads to complete)",
+        "attachTools": "Attach tools",
+        "tokenLimit": "Token limit reached: {remaining}/{allowed}"
+      }
+    },
+    "searchChats": {
+      "placeholder": "Search conversations",
+      "newChat": "New chat"
+    },
+    "chatHistory": {
+      "title": "Chat History",
+      "placeholder": "Search conversations...",
+      "newChat": "New chat",
+      "loading": "Loading chats...",
+      "noChatsFound": "No conversations found",
+      "noChatsAvailable": "No chats available",
+      "noChatsFoundMessage": "We couldn't find any conversations matching \"{query}\"",
+      "noChatsAvailableMessage": "You don't have any previous chats yet",
+      "clearSearch": "Clear search",
+      "confirmDeletion": "Confirm Deletion",
+      "deleteConfirmMessage": "Are you sure you want to delete your chats?",
+      "delete": "Delete",
+      "today": "Today",
+      "yesterday": "Yesterday",
+      "daysAgo": "{days} days ago"
+    }
+  },
+  "mp/profile": {
+    "sidebar": {
+      "myProfile": "My Profile",
+      "title": "Your Profile",
+      "subtitle": "Manage your account",
+      "preferences": "Preferences"
+    },
+    "profile": {
+        "fullName": "Full name",
+        "email": "Email",
+        "password": "Password",
+        "accountCreated": "Account created on"
+    },
+    "preferences": {
+        "language": "Language",
+        "theme": "Theme",
+        "notifications": "Notifications",
+        "privacy": "Privacy",
+        "title": "Settings",
+        "subtitle": "Manage your account settings and preferences",
+        "light": "Light",
+        "dark": "Dark",
+        "system": "System",
+        "customizeYourProfile": "Customize your profile",
+        "changes": "Changes",
+        "profileUpdateSuccess": "Profile updated successfully!",
+        "degree": {
+            "title": "Degree",
+            "subtitle": "Your degree or field of study"
+        },
+        "bio": {
+            "title": "Bio",
+            "subtitle": "Tell us about yourself"
+        },
+        "institution": {
+            "title": "Institution",
+            "subtitle": "Your educational institution"
+        }
+    }
+  }
+}

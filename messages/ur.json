@@ -1,0 +1,122 @@
+{
+  "common": {
+    "welcome": "خوش آمدید",
+    "loading": "لوڈ ہو رہا ہے...",
+    "error": "ایک خرابی پیش آگئی ہے۔ دوبارہ کوشش کریں۔",
+    "submit": "جمع کریں",
+    "cancel": "منسوخ کریں",
+    "back": "واپس",
+    "next": "اگلا",
+    "save": "محفوظ کریں",
+    "edit": "ترمیم کریں",
+    "delete": "حذف کریں",
+    "confirm": "تصدیق کریں",
+    "search": "تلاش کریں",
+    "copy": "کاپی کریں",
+    "uselessResponse": "بے کار جواب :(",
+    "goodResponse": "اچھا جواب :)",
+    "uploadAFile": "فائل اپ لوڈ کریں",
+    "selectLanguage": "زبان منتخب کریں"
+  },
+  "mp/chat": {
+    "sidebar": {
+      "newChat": "نئی گفتگو",
+      "history": "تاریخ",
+      "searchChats": "گفتگو تلاش کریں",
+      "loadingChats": "گفتگو لوڈ ہو رہی ہیں...",
+      "noChatsYet": "ابھی تک کوئی گفتگو نہیں",
+      "expandSidebar": "سائیڈ بار کھولیں",
+      "collapseSidebar": "سائیڈ بار بند کریں",
+      "openSidebar": "سائیڈ بار کھولیں"
+    },
+    "newChat": {
+      "welcomeText": "یور پاتھ میں خوش آمدید",
+      "welcomeSubText": "ہماری اے آئی چیٹ بوٹ سے جڑیں اور ذاتی رہنمائی اور مدد حاصل کریں۔"
+    },
+    "chatbotInput": {
+      "placeholder": "کچھ بھی پوچھیں",
+      "disabledQuiz": "کویز موڈ میں چیٹ غیر فعال ہے",
+      "errors": {
+        "maxFiles": "زیادہ سے زیادہ {count} فائلز کی اجازت ہے",
+        "maxFilesUpload": "آپ ایک وقت میں {count} سے زیادہ فائلز اپ لوڈ نہیں کر سکتے",
+        "canAddMore": "آپ مزید {count} فائل(ز) شامل کر سکتے ہیں۔ زیادہ سے زیادہ {max} ہیں۔",
+        "unsupportedFile": "فائل \"{name}\" سپورٹڈ نہیں۔ صرف PDF, PNG, JPEG/JPG کی اجازت ہے۔",
+        "fileSizeExceeded": "فائل \"{name}\" 50MB کی حد سے زیادہ ہے",
+        "onlyAllowedTypes": "صرف PDF, PNG اور JPEG فائلز کی اجازت ہے",
+        "fileSizeLimit": "ہر فائل 50MB یا اس سے کم ہونی چاہیے",
+        "imageSizeExceeded": "تصویر 50MB کی حد سے زیادہ ہے"
+      },
+      "messages": {
+        "messageCancelled": "پیغام منسوخ کر دیا گیا",
+        "waitingForUploads": "بھیجنے سے پہلے منسلکات اپ لوڈ ہونے کا انتظار کیا جا رہا ہے...",
+        "cancel": "منسوخ کریں"
+      },
+      "tooltips": {
+        "sendMessage": "پیغام بھیجیں",
+        "sendMessageQueued": "پیغام قطار میں ہے - اپ لوڈز کا انتظار",
+        "sendMessageWillWait": "پیغام بھیجیں (اپ لوڈ مکمل ہونے کا انتظار کرے گا)",
+        "attachTools": "ٹولز منسلک کریں",
+        "tokenLimit": "ٹوکَن حد پوری ہوگئی: {remaining}/{allowed}"
+      }
+    },
+    "searchChats": {
+      "placeholder": "گفتگو تلاش کریں",
+      "newChat": "نئی گفتگو"
+    },
+    "chatHistory": {
+      "title": "گفتگو کی تاریخ",
+      "placeholder": "گفتگو تلاش کریں...",
+      "newChat": "نئی گفتگو",
+      "loading": "گفتگو لوڈ ہو رہی ہیں...",
+      "noChatsFound": "کوئی گفتگو نہیں ملی",
+      "noChatsAvailable": "کوئی گفتگو دستیاب نہیں",
+      "noChatsFoundMessage": "ہمیں \"{query}\" سے ملتی جلتی کوئی گفتگو نہیں ملی",
+      "noChatsAvailableMessage": "آپ کے پاس ابھی تک کوئی پرانی گفتگو نہیں ہے",
+      "clearSearch": "تلاش صاف کریں",
+      "confirmDeletion": "حذف کی تصدیق",
+      "deleteConfirmMessage": "کیا آپ واقعی اپنی گفتگو حذف کرنا چاہتے ہیں؟",
+      "delete": "حذف کریں",
+      "today": "آج",
+      "yesterday": "کل",
+      "daysAgo": "{days} دن پہلے"
+    }
+  },
+  "mp/profile": {
+    "sidebar": {
+      "myProfile": "میرا پروفائل",
+      "title": "آپ کا پروفائل",
+      "subtitle": "اپنے اکاؤنٹ کا انتظام کریں",
+      "preferences": "ترجیحات"
+    },
+    "profile": {
+      "fullName": "پورا نام",
+      "email": "ای میل",
+      "password": "پاس ورڈ",
+      "accountCreated": "اکاؤنٹ بنایا گیا"
+    },
+    "preferences": {
+      "language": "زبان",
+      "theme": "تھیم",
+      "notifications": "اطلاعات",
+      "privacy": "رازداری",
+      "title": "ترتیبات",
+      "subtitle": "اپنے اکاؤنٹ کی ترتیبات اور ترجیحات کا انتظام کریں",
+      "light": "ہلکا",
+      "dark": "گہرا",
+      "system": "سسٹم",
+      "customizeYourProfile": "اپنے پروفائل کو حسبِ ضرورت بنائیں",
+      "degree": {
+        "title": "ڈگری",
+        "subtitle": "آپ کی ڈگری یا مطالعہ کا شعبہ"
+      },
+      "bio": {
+        "title": "تعارف",
+        "subtitle": "اپنے بارے میں بتائیں"
+      },
+      "institution": {
+        "title": "ادارہ",
+        "subtitle": "آپ کا تعلیمی ادارہ"
+      }
+    }
+  }
+}

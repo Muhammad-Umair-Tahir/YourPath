@@ -2,6 +2,8 @@
 
 import ProfileInfoItem from "./ProfileInfoItem";
 import { format } from 'date-fns';
+import { useTranslations } from 'next-intl';
+import stateStore from "@/store/zuStore";
 
 interface ProfileInfoCardProps {
   userName: string;
@@ -19,33 +21,43 @@ const ProfileInfoCard = ({
   onEditName,
   onEditEmail,
   onEditPassword
-}: ProfileInfoCardProps) => (
-  <div className="bg-[#eaf0ff] border border-text-blue/20 p-6 rounded-xl shadow-sm space-y-6">
-    <ProfileInfoItem
-      label="Full Name"
-      value={userName || "Full Name"}
-      onEdit={onEditName}
-      showEdit={!!onEditName}
-    />
-    <ProfileInfoItem
-      label="Email"
-      value={email || "Enter Email"}
-      onEdit={onEditEmail}
-      showEdit={!!onEditEmail}
-    />
-    <ProfileInfoItem
-      label="Password"
-      value={"*******"}
-      valueColor="font-medium text-[#4c6fff]"
-      onEdit={onEditPassword}
-      showEdit={!!onEditPassword}
-    />
-    <ProfileInfoItem
-      label="Account created"
-      value={format(new Date(createdAt ?? new Date()), "MMM d, yyyy")}
-      valueColor="font-medium text-[#4c6fff]"
-    />
-  </div>
-);
+}: ProfileInfoCardProps) => {
+  const { locale } = stateStore();
+  const t = useTranslations('mp/profile.profile');
+  const isRTL = locale === 'ur' || locale === 'pa';
+
+  return (
+    <div className={`bg-[#eaf0ff] border border-text-blue/20 p-6 w-full rounded-xl shadow-sm space-y-6 ${isRTL ? 'text-right' : 'text-left'}`} dir={isRTL ? 'rtl' : 'ltr'}>
+      <ProfileInfoItem
+        label={t('fullName')}
+        value={userName || t('fullName')}
+        onEdit={onEditName}
+        showEdit={!!onEditName}
+        isRTL={isRTL}
+      />
+      <ProfileInfoItem
+        label={t('email')}
+        value={email || t('email')}
+        onEdit={onEditEmail}
+        showEdit={!!onEditEmail}
+        isRTL={isRTL}
+      />
+      <ProfileInfoItem
+        label={t('password')}
+        value={"*******"}
+        valueColor="font-medium text-[#4c6fff]"
+        onEdit={onEditPassword}
+        showEdit={!!onEditPassword}
+        isRTL={isRTL}
+      />
+      <ProfileInfoItem
+        label={t('accountCreated')}
+        value={format(new Date(createdAt ?? new Date()), "MMM d, yyyy")}
+        valueColor="font-medium text-[#4c6fff]"
+        isRTL={isRTL}
+      />
+    </div>
+  );
+};
 
 export default ProfileInfoCard; 

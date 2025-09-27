@@ -7,6 +7,8 @@ import {randomSessionIdGenerator} from "@/util/helpers";
 import {socket} from "@/lib/socketClient";
 import {THINKING_MESSAGE} from "./ChatbotInputField/constants";
 import {createMessage} from "./ChatbotInputField/utils";
+import { useTranslations } from "next-intl";
+import {useQueryClient} from "@tanstack/react-query";
 
 const NewChat = () => {
   const {
@@ -20,12 +22,15 @@ const NewChat = () => {
     setRemainingWords,
     allowedWords,
   } = useChatbotStore();
+  const t = useTranslations('mp/chat.newChat');
+  const queryClient = useQueryClient();
 
   const sendSample = async (text: string) => {
     try {
       // Ensure a session
       let currentSessionId = sessionID;
-      if (!currentSessionId || newChat) {
+      const wasNewChat = !currentSessionId || newChat;
+      if (wasNewChat) {
         currentSessionId = randomSessionIdGenerator();
         setSessionID(currentSessionId);
         setNewChat(false);
@@ -60,8 +65,41 @@ const NewChat = () => {
         ...prev.filter((m: any) => m.type !== "thinking"),
         thinkingMessage,
       ]);
-      // Send
+
+      // Send message
       await socket.emit("user_message", userMessage);
+
+      // If this was a brand-new chat, immediately update the sidebar
+      if (wasNewChat && currentSessionId) {
+        // Proactively refresh chat list quickly for immediacy
+        queryClient.invalidateQueries({
+          predicate: (q) => Array.isArray(q.queryKey) && q.queryKey[0] === "llm-chats",
+        });
+
+        // Optimistically add it to sidebar for immediate UI feedback
+        const optimisticItem = {
+          chat_id: currentSessionId,
+          title: text?.trim().slice(0, 40) || "New Chat",
+          last_updated: new Date().toISOString(),
+        };
+
+        const trySet = (key: any[]) => {
+          queryClient.setQueryData<any[]>(key, (prev) => {
+            if (!prev) return [optimisticItem];
+            const exists = prev.some((c: any) => c?.chat_id === optimisticItem.chat_id);
+            if (exists) return prev;
+            return [optimisticItem, ...prev];
+          });
+        };
+        trySet(["llm-chats", true]);
+        trySet(["llm-chats", false]);
+
+        // Fast refetch to reconcile cache ASAP
+        queryClient.refetchQueries({
+          predicate: (q) => Array.isArray(q.queryKey) && q.queryKey[0] === "llm-chats",
+          type: "active",
+        });
+      }
     } catch (e) {
       console.error("Error sending sample message:", e);
     }
@@ -71,8 +109,8 @@ const NewChat = () => {
     <div className=" mx-auto my-auto text-center w-full grid items-center justify-center text-dark-custom-dark-blue">
       <div className="intro">
         <div className="heading">
-          <h1 className="text-3xl">Welcome to YourPath</h1>
-          <p>Connect with our AI-powered chatbot to get personalized guidance and support.</p>
+          <h1 className="text-3xl">{t("welcomeText")}</h1>
+          <p>{t("welcomeSubText")}</p>
         </div>
         <div className="agents">
           <ul className="grid grid-cols-2 sm:flex items-center justify-center m-4 gap-4">

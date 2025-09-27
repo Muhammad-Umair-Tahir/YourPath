@@ -1,0 +1,122 @@
+{
+  "common": {
+    "welcome": "جی آیاں نوں",
+    "loading": "لوڈ ہورہا اے...",
+    "error": "کجھ غلط ہوگیا۔ دوبارہ کوشش کرو۔",
+    "submit": "جمع کرو",
+    "cancel": "منسوخ کرو",
+    "back": "پچھے",
+    "next": "اگلا",
+    "save": "محفوظ کرو",
+    "edit": "ترمیم کرو",
+    "delete": "مٹا دو",
+    "confirm": "تصدیق کرو",
+    "search": "لبھو",
+    "copy": "نقل کرو",
+    "uselessResponse": "فضول جواب :(",
+    "goodResponse": "چنگا جواب :)",
+    "uploadAFile": "فائل اپلوڈ کرو",
+    "selectLanguage": "زبان چُنو"
+  },
+  "mp/chat": {
+    "sidebar": {
+      "newChat": "نویں گل بات",
+      "history": "تاریخ",
+      "searchChats": "گل باتاں لبھو",
+      "loadingChats": "گل باتاں لوڈ ہوریاں نیں...",
+      "noChatsYet": "ہن تک کجھ گل باتاں نئیں",
+      "expandSidebar": "سائیڈبار وڈا کرو",
+      "collapseSidebar": "سائیڈبار گھٹا لو",
+      "openSidebar": "سائیڈبار کھولو"
+    },
+    "newChat": {
+      "welcomeText": "جی آیاں نوں YourPath تے",
+      "welcomeSubText": "ساڈے AI چیٹ بوٹ نال جڑو تے ذاتی رہنمائی حاصل کرو۔"
+    },
+    "chatbotInput": {
+      "placeholder": "کجھ وی پُچھو",
+      "disabledQuiz": "کویز موڈ وچ چیٹ بند اے",
+      "errors": {
+        "maxFiles": "زیادہ توں زیادہ {count} فائلز دی اجازت اے",
+        "maxFilesUpload": "تُسی اک وقت وچ {count} فائلز توں ودھ اپلوڈ نئیں کرسکدے",
+        "canAddMore": "تُسی ہور {count} فائل(ز) شامل کرسکدے او۔ زیادہ توں زیادہ {max} اے۔",
+        "unsupportedFile": "فائل \"{name}\" سپورٹڈ نئیں۔ صرف PDF, PNG, JPEG/JPG دی اجازت اے۔",
+        "fileSizeExceeded": "فائل \"{name}\" 50MB توں ودھ اے",
+        "onlyAllowedTypes": "صرف PDF، PNG تے JPEG فائلز دی اجازت اے",
+        "fileSizeLimit": "ہر فائل زیادہ توں زیادہ 50MB ہونی چاہیدی اے",
+        "imageSizeExceeded": "تصویر 50MB دی حد توں ودھ گئی اے"
+      },
+      "messages": {
+        "messageCancelled": "پیغام منسوخ ہو گیا",
+        "waitingForUploads": "اٹیچمنٹس اپلوڈ ہون دی انتظار وچ...",
+        "cancel": "منسوخ کرو"
+      },
+      "tooltips": {
+        "sendMessage": "پیغام بھیجو",
+        "sendMessageQueued": "پیغام قطار وچ اے - اپلوڈ دی انتظار وچ",
+        "sendMessageWillWait": "پیغام بھیجو (اپلوڈ مکمل ہون تک انتظار کرے گا)",
+        "attachTools": "ٹولز جوڑو",
+        "tokenLimit": "ٹوکن حد پوری ہوگئی: {remaining}/{allowed}"
+      }
+    },
+    "searchChats": {
+      "placeholder": "گل باتاں لبھو",
+      "newChat": "نویں گل بات"
+    },
+    "chatHistory": {
+      "title": "گل باتاں دی تاریخ",
+      "placeholder": "گل باتاں وچ تلاش کرو...",
+      "newChat": "نویں گل بات",
+      "loading": "گل باتاں لوڈ ہوریاں نیں...",
+      "noChatsFound": "کوئی گل بات نئیں ملی",
+      "noChatsAvailable": "گل باتاں دستیاب نئیں",
+      "noChatsFoundMessage": "اسی \"{query}\" دے نال ملدی کجھ گل بات نئیں لبھی",
+      "noChatsAvailableMessage": "تُہاڈے کول ہن تک کوئی پرانی گل بات نئیں",
+      "clearSearch": "تلاش صاف کرو",
+      "confirmDeletion": "مٹاؤن دی تصدیق",
+      "deleteConfirmMessage": "کی تُسی یقین نال اپنی گل باتاں مٹانا چاہندے او؟",
+      "delete": "مٹا دو",
+      "today": "اج",
+      "yesterday": "کَل",
+      "daysAgo": "{days} دن پہلاں"
+    }
+  },
+  "mp/profile": {
+    "sidebar": {
+      "myProfile": "میرا پروفائل",
+      "title": "تُہاڈا پروفائل",
+      "subtitle": "اپنا اکاؤنٹ سنبھالو",
+      "preferences": "ترجیحات"
+    },
+    "profile": {
+        "fullName": "پورا ناں",
+        "email": "ای میل",
+        "password": "پاس ورڈ",
+        "accountCreated": "اکاؤنٹ بنایا گیا"
+    },
+    "preferences": {
+        "language": "زبان",
+        "theme": "تھیم",
+        "notifications": "اطلاعات",
+        "privacy": "رازداری",
+        "title": "سیٹنگز",
+        "subtitle": "اپنے اکاؤنٹ دیاں ترتیباں تے ترجیحات سنبھالو",
+        "light": "ہلکا",
+        "dark": "گہرا",
+        "system": "سسٹم",
+        "customizeYourProfile": "اپنا پروفائل اپنی مرضی مطابق بناؤ",
+        "degree": {
+            "title": "ڈگری",
+            "subtitle": "تُہاڈی ڈگری یا پڑھائی دا شعبہ"
+        },
+        "bio": {
+            "title": "بایو",
+            "subtitle": "اپنے بارے وچ دسو"
+        },
+        "institution": {
+            "title": "ادارہ",
+            "subtitle": "تُہاڈا تعلیمی ادارہ"
+        }
+    }
+  }
+}

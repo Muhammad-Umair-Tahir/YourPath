@@ -20,6 +20,11 @@ import {Streamdown} from "streamdown";
 const ChatbotMessages = memo(() => {
   const {setQuiz, setShowQuiz, setQuizId} = quizStore();
   const token = Cookies.get("serviceToken");
+  
+  // RTL support
+  const locale = Cookies.get("locale") || "en";
+  const isRTL = locale === "ur" || locale === "pa";
+  
   const agentName = useChatbotStore(useCallback((state) => state.agentName, []));
   const messages = useChatbotStore(useCallback((state) => state.messages, []));
   const sessionID = useChatbotStore(useCallback((state) => state.sessionID, []));
@@ -441,6 +446,7 @@ const ChatbotMessages = memo(() => {
       <div
         className="flex-1 py-8 lg:px-8 xl:px-4 space-y-6 mx-auto w-full md:w-[39rem] lg:w-[55rem] scroll-container"
         ref={scrollContainerRef}
+        dir={isRTL ? 'rtl' : 'ltr'}
       >
         {messages.map((message: any, index: number) => {
           if (!message || typeof message.content === "undefined") return null;
@@ -506,7 +512,7 @@ const ChatbotMessages = memo(() => {
                     </div>
                     {message.content?.trim() ? (
                       <div className="grid items-center group gap-2 justify-end">
-                        <div className="whitespace-pre-wrap py-2 px-4 lg:p-4 rounded-2xl rounded-br-sm bg-logo-primary border border-text-blue/20">
+                        <div className={`whitespace-pre-wrap py-2 px-4 lg:p-4 rounded-2xl rounded-br-sm bg-logo-primary border border-text-blue/20 ${isRTL ? 'text-right' : 'text-left'}`} dir={isRTL ? 'rtl' : 'ltr'}>
                           <HighlightedMessage
                             content={message.content}
                             attachments={message.attachments}
@@ -526,7 +532,7 @@ const ChatbotMessages = memo(() => {
                           <div className="relative"></div>
                         </div>
                         <div className="pt-2">
-                          <div className="text-md animate-pulse text-shimmer-gray flex items-center">
+                          <div className={`text-md animate-pulse text-shimmer-gray flex items-center ${isRTL ? 'text-right' : 'text-left'}`} dir={isRTL ? 'rtl' : 'ltr'}>
                             <span
                               key={thinkingMessageIndex}
                               className="animate-in fade-in duration-500"
@@ -545,7 +551,7 @@ const ChatbotMessages = memo(() => {
                           <div className="group w-full">
                             {message.content && (
                               <div className="py-1.5">
-                                <div className="prose prose-sm max-w-none">
+                                <div className={`prose prose-sm max-w-none ${isRTL ? 'text-right' : 'text-left'}`} dir={isRTL ? 'rtl' : 'ltr'}>
                                   <CustomMarkdown
                                     key={message.role !== "user" ? message.content : index}
                                     content={fixStreamingMarkdown(message.content)}
@@ -618,7 +624,7 @@ const ChatbotMessages = memo(() => {
                           <div className="group w-full">
                             {message.content && (
                               <div className="py-1.5">
-                                <div className="prose prose-sm max-w-none">
+                                <div className={`prose prose-sm max-w-none ${isRTL ? 'text-right' : 'text-left'}`} dir={isRTL ? 'rtl' : 'ltr'}>
                                   <CustomMarkdown
                                     key={message.role !== "user" ? message.content : index}
                                     content={fixStreamingMarkdown(message.content)}
@@ -660,7 +666,7 @@ const ChatbotMessages = memo(() => {
                           <div className="group">
                             {message.content && (
                               <div className="py-1.5">
-                                <div className="prose prose-sm max-w-none">
+                                <div className={`prose prose-sm max-w-none ${isRTL ? 'text-right' : 'text-left'}`} dir={isRTL ? 'rtl' : 'ltr'}>
                                   {/* add message stream here */}
                                   <Streamdown children={message.content} />
                                   {/* <CustomMarkdown

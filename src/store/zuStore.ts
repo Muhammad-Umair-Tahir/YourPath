@@ -1,6 +1,7 @@
 import { ChatHistoryType, MessageType, StateType, ThemeType } from "@/types";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+import Cookies from "js-cookie";
 
 const stateStore = create<StateType>()(
   persist(
@@ -22,6 +23,7 @@ const stateStore = create<StateType>()(
       friendProfile: false,
       chats: [], // Initialize chats as an empty array
       theme: "light",
+      locale: Cookies.get("locale") || "en",
       setChats: (chats) => set({ chats }),
       setUser: (user) => set(() => ({ user: user })),
       setUserName: (name: string) => set(() => ({ userName: name })),
@@ -41,6 +43,10 @@ const stateStore = create<StateType>()(
       setFriendProfile: (profile) => set(() => ({ friendProfile: profile })),
       setTheme: (theme: ThemeType) => set(() => ({ theme: theme })),
       setIsCollapsed: (collapsed: boolean) => set(() => ({ isCollapsed: collapsed })),
+      setLocale(locale: string) {
+        Cookies.set("locale", locale, { expires: 365 }); // Store in cookie for 1 year
+        set(() => ({ locale }));
+      }
     }),
     {
       name: "user-storage",

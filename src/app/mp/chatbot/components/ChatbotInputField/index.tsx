@@ -34,6 +34,8 @@ import AttachmentPreview from "./AttachmentPreview";
 import {createMessage, countWords, parseAtCommand, uploadToCloudinary} from "./utils";
 import {useToast} from "../../../components/Toast";
 import {useQueryClient} from "@tanstack/react-query";
+import { useTranslations } from "next-intl";
+import Cookies from "js-cookie";
 
 const ChatbotInputField = memo(
   forwardRef<{focus: () => void}>((props, ref) => {
@@ -54,6 +56,12 @@ const ChatbotInputField = memo(
       setThinking,
     } = useChatbotStore();
     const queryClient = useQueryClient();
+    const chatbotInput = useTranslations('mp/chat');
+    const common = useTranslations('common');
+    
+    // RTL support
+    const locale = Cookies.get("locale") || "en";
+    const isRTL = locale === "ur" || locale === "pa"; // RTL languages
 
     // Refs
     const textareaRef = useRef<HTMLTextAreaElement | null>(null);
@@ -168,7 +176,7 @@ const ChatbotInputField = memo(
       }
       setPendingMessage(null);
       showToast({
-        message: "Message cancelled",
+        message: chatbotInput('chatbotInput.messages.messageCancelled'),
         status: "info",
         duration: 3000,
       });
@@ -298,11 +306,11 @@ const ChatbotInputField = memo(
       if (isUploading) {
         setPendingMessage(trimmedMessage);
         const toastId = showToast({
-          message: "Waiting for attachments to upload before sending...",
+          message: chatbotInput('chatbotInput.messages.waitingForUploads'),
           status: "loading",
           duration: 0, // Don't auto-hide
           button: {
-            title: "Cancel",
+            title: chatbotInput('chatbotInput.messages.cancel'),
             onClick: cancelPendingMessage,
           },
         });
@@ -429,7 +437,7 @@ const ChatbotInputField = memo(
         if (isQuizMode || thinking || !canAddMoreFiles) {
           if (!canAddMoreFiles) {
             showToast({
-              message: `Maximum ${MAX_FILE_COUNT} files allowed`,
+              message: chatbotInput('chatbotInput.errors.maxFiles', { count: MAX_FILE_COUNT }),
               status: "error",
               duration: 4000,
             });
@@ -451,7 +459,7 @@ const ChatbotInputField = memo(
 
         if (imageBlob.size > MAX_INDIVIDUAL_FILE_SIZE) {
           showToast({
-            message: "Image exceeds 50MB limit",
+            message: chatbotInput('chatbotInput.errors.imageSizeExceeded'),
             status: "error",
             duration: 4000,
           });
@@ -484,7 +492,7 @@ const ChatbotInputField = memo(
 
         if (files.length > 10) {
           showToast({
-            message: "You cannot upload more than 7 files at a time",
+            message: chatbotInput('chatbotInput.errors.maxFilesUpload', { count: 7 }),
             status: "error",
             duration: 4000,
           });
@@ -494,7 +502,7 @@ const ChatbotInputField = memo(
         const availableSlots = MAX_FILE_COUNT - attachmentsWithStatus.length;
         if (files.length > availableSlots) {
           showToast({
-            message: `You can add ${availableSlots} more file(s). Maximum is 7.`,
+            message: chatbotInput('chatbotInput.errors.canAddMore', { count: availableSlots, max: 7 }),
             status: "error",
             duration: 4000,
           });
@@ -507,7 +515,7 @@ const ChatbotInputField = memo(
             ALLOWED_FILE_TYPES.some((ext) => file.name.toLowerCase().endsWith(ext));
           if (!typeOk) {
             showToast({
-              message: `Unsupported file "${file.name}". Only PDF, PNG, JPEG/JPG allowed.`,
+              message: chatbotInput('chatbotInput.errors.unsupportedFile', { name: file.name }),
               status: "error",
               duration: 4000,
             });
@@ -515,7 +523,7 @@ const ChatbotInputField = memo(
           }
           if (file.size > MAX_INDIVIDUAL_FILE_SIZE) {
             showToast({
-              message: `File "${file.name}" exceeds 50MB limit`,
+              message: chatbotInput('chatbotInput.errors.fileSizeExceeded', { name: file.name }),
               status: "error",
               duration: 4000,
             });
@@ -538,7 +546,7 @@ const ChatbotInputField = memo(
         const incoming = Array.from(files);
         if (incoming.length > 10) {
           showToast({
-            message: "You cannot upload more than 7 files at a time",
+            message: chatbotInput('chatbotInput.errors.maxFilesUpload', { count: 7 }),
             status: "error",
             duration: 4000,
           });
@@ -548,7 +556,7 @@ const ChatbotInputField = memo(
         const availableSlots = MAX_FILE_COUNT - attachmentsWithStatus.length;
         if (incoming.length > availableSlots) {
           showToast({
-            message: `You can add ${availableSlots} more file(s). Maximum is 7.`,
+            message: chatbotInput('chatbotInput.errors.canAddMore', { count: availableSlots, max: 7 }),
             status: "error",
             duration: 4000,
           });
@@ -561,7 +569,7 @@ const ChatbotInputField = memo(
             ALLOWED_FILE_TYPES.some((ext) => file.name.toLowerCase().endsWith(ext));
           if (!typeOk) {
             showToast({
-              message: "Only PDF, PNG and JPEG files are allowed",
+              message: chatbotInput('chatbotInput.errors.onlyAllowedTypes'),
               status: "error",
               duration: 4000,
             });
@@ -569,7 +577,7 @@ const ChatbotInputField = memo(
           }
           if (file.size > MAX_INDIVIDUAL_FILE_SIZE) {
             showToast({
-              message: "Each file must be 50 MB or less",
+              message: chatbotInput('chatbotInput.errors.fileSizeLimit'),
               status: "error",
               duration: 4000,
             });
@@ -660,9 +668,9 @@ const ChatbotInputField = memo(
 
     return (
       <div
-        className={`sticky bottom-0 z-40 w-full mx-auto md:px-4 pb-2 lg:pb-6 pt-2 bg-white ${isQuizMode ? "z-50" : ""}`}
+        className={`sticky bottom-0 z-40 w-full mx-auto md:px-4 pb-2 lg:pb-6 pt-2 bg-gradient-to-br from-amber-50 via-orange-50 to-yellow-50 ${isQuizMode ? "z-50" : ""}`}
       >
-        <div className="flex flex-col mx-auto w-full max-w-3xl relative border rounded-xl shadow-sm shadow-neutral-100 border-text-blue/40 bg-white p-1 overflow-visible">
+        <div className="flex flex-col mx-auto w-full max-w-3xl relative border rounded-xl shadow-sm shadow-neutral-100 border-amber-200/60 bg-white/80 backdrop-blur-sm p-1 overflow-visible" dir={isRTL ? 'rtl' : 'ltr'}>
           {attachmentsWithStatus.length > 0 && (
             <AttachmentPreview
               attachments={attachmentsWithStatus}
@@ -679,18 +687,18 @@ const ChatbotInputField = memo(
             onChange={handleInputMessage}
             onKeyDown={handleKeyPress}
             disabled={isInputDisabled}
-            className="bg-white w-full placeholder:text-text-blue/50 px-3 pt-2 outline-none resize-none max-h-[200px] rounded-xl"
-            placeholder={isQuizMode ? "Chat is disabled in quiz mode" : "Message PathAI"}
+            className={`bg-transparent w-full placeholder:text-amber-700/50 px-3 pt-2 outline-none resize-none max-h-[200px] rounded-xl ${isRTL ? 'text-right' : 'text-left'}`}
+            placeholder={isQuizMode ? `${chatbotInput('disabledQuiz')}` : `${chatbotInput('chatbotInput.placeholder')}`}
             highlightPatterns={getHighlightPatterns}
           />
 
           {isWordLimitExceeded && (
-            <div className="text-sm text-red-500 absolute bottom-2 right-14 sm:right-20">
-              Token limit reached: {remainingWords}/{allowedWords}
+            <div className={`text-sm text-red-500 absolute bottom-2 ${isRTL ? 'left-14 sm:left-20' : 'right-14 sm:right-20'}`}>
+              {chatbotInput('chatbotInput.tooltips.tokenLimit', { remaining: remainingWords, allowed: allowedWords })}
             </div>
           )}
 
-          <div className="flex justify-between items-center">
+          <div className={`flex justify-between items-center ${isRTL ? 'flex-row-reverse' : ''}`}>
             <div className="left flex">
               <div ref={dropdownRef} className="relative flex">
                 {/* <Tooltip title={"Attach tools"} placement="top">
@@ -712,15 +720,15 @@ const ChatbotInputField = memo(
                   position="top"
                   isVisible={toolsDropdown && !isQuizMode}
                 /> */}
-                <Tooltip title={"Upload a file"} placement="top">
+                <Tooltip title={common('uploadAFile')} placement="top">
                   <button
                     disabled={isInputDisabled}
                     onClick={handleAttachmentClick}
-                    className={`chatIconButton group ${attachmentsWithStatus.length > 0 || attachmentDropdown ? "bg-logo-primary/50 hover:bg-logo-primary" : "hover:bg-logo-primary/10"} ${isQuizMode ? "opacity-50 cursor-not-allowed" : ""}`}
-                    aria-label="Upload a file"
+                    className={`chatIconButton group ${attachmentsWithStatus.length > 0 || attachmentDropdown ? "bg-amber-500/50 hover:bg-amber-500" : "hover:bg-amber-500/10"} ${isQuizMode ? "opacity-50 cursor-not-allowed" : ""}`}
+                    aria-label={`${common('uploadAFile')}`}
                   >
                     <Paperclip
-                      className={`chatIcon group-hover:text-text-blue ${attachmentsWithStatus.length > 0 || attachmentDropdown ? "text-text-blue" : "text-neutral-400"}`}
+                      className={`chatIcon group-hover:text-amber-800 ${attachmentsWithStatus.length > 0 || attachmentDropdown ? "text-amber-800" : "text-neutral-400"}`}
                     />
                   </button>
                 </Tooltip>
@@ -737,21 +745,21 @@ const ChatbotInputField = memo(
               <Tooltip
                 title={
                   pendingMessage
-                    ? "Message queued - waiting for uploads"
+                    ? chatbotInput('chatbotInput.tooltips.sendMessageQueued')
                     : isUploading
-                      ? "Send message (will wait for uploads to complete)"
-                      : "Send message"
+                      ? chatbotInput('chatbotInput.tooltips.sendMessageWillWait')
+                      : chatbotInput('chatbotInput.tooltips.sendMessage')
                 }
                 placement="top"
               >
                 <button
                   disabled={isInputDisabled}
                   onClick={handleSendMessage}
-                  className={`chatIconButton group ${canSendMessage ? "hover:text-text-blue hover:bg-text-blue/10" : "opacity-50 text-neutral-700 cursor-not-allowed"}`}
+                  className={`chatIconButton group ${canSendMessage ? "hover:text-amber-800 hover:bg-amber-500/10" : "opacity-50 text-neutral-700 cursor-not-allowed"}`}
                   aria-label="Send Message"
                 >
                   {pendingMessage ? (
-                    <Loader2 className="chatIcon text-blue-600 animate-spin" />
+                    <Loader2 className="chatIcon text-amber-600 animate-spin" />
                   ) : (
                     <Send className="chatIcon" />
                   )}

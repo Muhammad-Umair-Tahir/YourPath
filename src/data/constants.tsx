@@ -21,26 +21,14 @@ export const NavItems = [
   {
     label: "Features",
     href: "/features",
-  },
-  {
-    label: "Pricing",
-    href: "/pricing",
-  },
-  // {
-  //   label: "Blogs",
-  //   href: "/redirect",
-  // },
-  {
-    label: "Meet Our Team",
-    href: "/team",
-  },
+  }
 ];
 
 export const HomeHeroContent = {
   title1: "Your Personalized",
   title2: "Learning Companion",
   description:
-    "MyPath is your personalized education companion, guiding students from Grade 9 to PhD with AI-powered tools. Whether you need learning support, mental wellness resources, accommodation details, or career-building features, MyPath is here to help you succeed at every step of your journey. Together, we pave the way to a brighter future.",
+    "YourPath is your personalized education companion, guiding students from Grade 9 to PhD with AI-powered tools. Whether you need learning support, mental wellness resources, accommodation details, or career-building features, YourPath is here to help you succeed at every step of your journey. Together, we pave the way to a brighter future.",
   Button1: "Book a Demo",
   Button2: "Join Waitlist",
 };
@@ -159,7 +147,7 @@ export const AboutContent = {
   featureTitle: "About Us",
   mainHeading: "Your AI Tutor for Math, Physics & Coding.",
   subHeading:
-    "MyPath helps you learn tough subjects with easy explanations, smart videos, and your own AI tutor, so you can study better, faster, and with confidence.",
+    "YourPath helps you learn tough subjects with easy explanations, smart videos, and your own AI tutor, so you can study better, faster, and with confidence.",
 };
 
 export const benchmarkContent = {
@@ -204,7 +192,7 @@ export const benchmarkContent = {
 
 export const quickLinks = [
   {
-    title: "Try MyPath",
+    title: "Try YourPath",
     href: "/mp",
   },
   {
@@ -282,8 +270,8 @@ export const slider = [
   {
     key: "Maths",
     title: "What's the best way to teach someone about momentum?",
-    description: "Give them a push 🫸! Similarly, let MyPath give your studies a little push.",
-    buttonText: "Try MyPath!",
+    description: "Give them a push 🫸! Similarly, let YourPath give your studies a little push.",
+    buttonText: "Try YourPath!",
     images: [
       "/assets/images/hero/physics/PI.svg",
       "/assets/images/hero/physics/ALPHA.svg",
@@ -295,7 +283,7 @@ export const slider = [
     key: "Physics",
     title: "π π ka hisaab loun ga",
     description: "Hisaab seekhny ky baad😉",
-    buttonText: "Try MyPath!",
+    buttonText: "Try YourPath!",
     images: [
       "/assets/images/hero/physics/PI.svg",
       "/assets/images/hero/physics/ALPHA.svg",
@@ -306,8 +294,8 @@ export const slider = [
   {
     key: "CompSci",
     title: "HTML, CSS seekh kr khud ko Web Developer samajhnay walon!",
-    description: "MyPath pr ao, aur actual mein Web Development seekho!",
-    buttonText: "Try MyPath!",
+    description: "YourPath pr ao, aur actual mein Web Development seekho!",
+    buttonText: "Try YourPath!",
     images: [
       "/assets/images/hero/physics/PI.svg",
       "/assets/images/hero/physics/ALPHA.svg",

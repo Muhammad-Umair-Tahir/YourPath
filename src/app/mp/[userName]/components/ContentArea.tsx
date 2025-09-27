@@ -4,6 +4,7 @@
 import {useState} from "react";
 import stateStore from "@/store/zuStore";
 import Cookies from "js-cookie";
+import {useTranslations} from 'next-intl';
 
 // Component imports
 import ProfileHeader from "../../components/global/Profile/ProfileHeader";
@@ -15,7 +16,9 @@ const ProfileSettings = () => {
   const [successMessage, setSuccessMessage] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
 
-  const {user, userName} = stateStore();
+  const {user, userName, locale} = stateStore();
+  const t = useTranslations('mp/profile');
+  const isRTL = locale === 'ur' || locale === 'pa';
 
   // Event Handlers
   const handleLogout = () => {
@@ -42,7 +45,7 @@ const ProfileSettings = () => {
   };
 
   return (
-    <>
+    <div className={`w-full space-y-6 p-4 ${isRTL ? 'text-right' : 'text-left'}`} dir={isRTL ? 'rtl' : 'ltr'}>
       {/* Profile Header */}
       <ProfileHeader
         userName={userName || ""}
@@ -62,8 +65,11 @@ const ProfileSettings = () => {
       />
 
       {/* Messages */}
-      <MessageDisplay successMessage={successMessage} errorMessage={errorMessage} />
-    </>
+      <MessageDisplay 
+        successMessage={successMessage} 
+        errorMessage={errorMessage} 
+      />
+    </div>
   );
 };
 
