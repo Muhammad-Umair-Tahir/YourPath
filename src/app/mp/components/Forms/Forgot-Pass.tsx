@@ -77,7 +77,7 @@ const ForgotPassword = () => {
                 </div>
               </div>
               <h2 className="text-2xl font-bold bg-clip-text text-slate-800 font-[cursive]">Forgot Password</h2>
-              <p className="text-slate-600 text-sm font-[cursive]">Enter your email and we'll send a reset link</p>
+              <p className="text-slate-600 text-sm font-[cursive]">Enter your email and we&apos;ll send a reset link</p>
             </div>
 
             {!isSubmitted ? (
@@ -90,10 +90,10 @@ const ForgotPassword = () => {
                   <CheckCircle className="h-8 w-8 text-emerald-600" />
                 </div>
                 <h3 className="text-xl font-semibold text-slate-800 mb-2">Check your email</h3>
-                <p className="text-slate-600 mb-4">We've sent a password reset link to <span className="font-medium text-slate-800">{submittedEmail}</span></p>
+                <p className="text-slate-600 mb-4">We&apos;ve sent a password reset link to <span className="font-medium text-slate-800">{submittedEmail}</span></p>
                 <div className="space-y-3">
                   <button onClick={() => setIsSubmitted(false)} className="w-full bg-gradient-to-r from-amber-500 to-orange-500 text-white py-3 rounded-lg font-medium transition-all">Back to reset password</button>
-                  <p className="text-sm text-slate-600">Didn't receive the email? <button onClick={handleResend} disabled={resend} className={`${resend ? 'text-gray-400' : 'text-amber-600'} hover:underline`}>Try again {resend && `(${timer}s)`}</button></p>
+                  <p className="text-sm text-slate-600">Didn&apos;t receive the email? <button onClick={handleResend} disabled={resend} className={`${resend ? 'text-gray-400' : 'text-amber-600'} hover:underline`}>Try again {resend && `(${timer}s)`}</button></p>
                 </div>
               </div>
             )}
