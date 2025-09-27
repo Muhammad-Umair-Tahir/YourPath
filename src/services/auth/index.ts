@@ -17,7 +17,7 @@ import Cookies from 'js-cookie';
  */
 export const registerUser = async (userData: RegisterRequest): Promise<APIResponse<AuthResponse>> => {
   try {
-    const response: AxiosResponse<AuthResponse> = await api.POST('/v1/auth/register', userData);
+    const response: AxiosResponse<AuthResponse> = await api.POST('/api/v1/auth/register', userData);
 
     return {
       message: response.data.message,
@@ -40,7 +40,7 @@ export const registerUser = async (userData: RegisterRequest): Promise<APIRespon
  */
 export const loginUser = async (credentials: LoginRequest): Promise<APIResponse<AuthResponse>> => {
   try {
-    const response: AxiosResponse<AuthResponse> = await api.POST('/v1/auth/login', credentials);
+    const response: AxiosResponse<AuthResponse> = await api.POST('/api/v1/auth/login', credentials);
 
     return {
       message: response.data.message,

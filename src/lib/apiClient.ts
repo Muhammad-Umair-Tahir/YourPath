@@ -4,8 +4,8 @@ import Cookies from "js-cookie";
 // Environment-based URLs
 const GOLANG_API_URL =
   process.env.NODE_ENV === "development"
-    ? process.env.NEXT_PUBLIC_GOLANG_API_URL || "https://campuscompanionserver.fly.dev"
-    : process.env.NEXT_PUBLIC_GOLANG_API_URL || "https://campuscompanionserver.fly.dev";
+    ? process.env.NEXT_PUBLIC_GOLANG_API_URL || "https://ymv7aqlhlfdtgbeieqmu3q4sbe.srv.us"
+    : process.env.NEXT_PUBLIC_GOLANG_API_URL || "https://ymv7aqlhlfdtgbeieqmu3q4sbe.srv.us";
 
 const LLM_API_URL =
   process.env.PRODUCTION_CHATBOT_API_URL || "https://ohhqvsa2ncla6wgoiywgch7mkq.srv.us";
