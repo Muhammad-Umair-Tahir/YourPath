@@ -3,7 +3,7 @@ import HomeHero from "@/components/ui/HomeHero";
 // import MeetOurTeam from "../components/MeetOurTeam";
 import About from "../components/About";
 import Features from "@/components/ui/Features";
-import FounderMessage from "@/components/FounderMessage";
+// import FounderMessage from "@/components/FounderMessage";
 import Benchmark from "@/components/benchmark";
 import ElevenLabs from "@/components/Sponsors/ElevenLabs";
 

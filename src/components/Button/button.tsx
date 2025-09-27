@@ -6,7 +6,7 @@ const Button = ({title, place}: {title: string; place: string}) => {
       {place === "Navbar" ? (
         <button
           onClick={handleClick}
-          className="group relative overflow-hidden rounded-full border border-dark-logo-primary bg-transparent px-4 py-2 font-poppins font-semibold text-dark-logo-primary transition-colors hover:text-white"
+          className="group relative overflow-hidden rounded-full border border-dark-logo-primary bg-transparent px-4 py-2 font-semibold text-dark-logo-primary transition-colors hover:text-white"
         >
           {/* Blue border animation overlay */}
           <span className="absolute inset-0 -z-10 h-full w-0  transition-all duration-300 ease-out group-hover:w-full"
@@ -20,7 +20,7 @@ const Button = ({title, place}: {title: string; place: string}) => {
         <button
           onClick={handleClick}
           className="group flex items-center justify-center gap-2 md:w-fit w-full overflow-hidden rounded-full border border-dark-logo-primary 
-      bg-white px-6 py-3 font-poppins text-xl font-semibold text-dark-logo-primary transition-colors"
+      bg-white px-6 py-3 text-xl font-semibold text-dark-logo-primary transition-colors"
         >
           {title}
         </button>

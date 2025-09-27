@@ -71,7 +71,7 @@ const NewChat = () => {
     <div className=" mx-auto my-auto text-center w-full grid items-center justify-center text-dark-custom-dark-blue">
       <div className="intro">
         <div className="heading">
-          <h1 className="text-3xl">Welcome to PathAI</h1>
+          <h1 className="text-3xl">Welcome to YourPath</h1>
           <p>Connect with our AI-powered chatbot to get personalized guidance and support.</p>
         </div>
         <div className="agents">

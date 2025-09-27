@@ -336,9 +336,9 @@ const InlineQuiz = ({ sessionId }: { sessionId: string | undefined }) => {
               </svg>
             </button>
           </div>
-          <div className="w-full bg-gray-200 rounded-full h-1">
+          <div className="w-full bg-logo-primary rounded-full h-1">
             <div
-              className="bg-blue-500 h-1 rounded-full transition-all duration-300"
+              className="bg-text-blue h-1 rounded-full transition-all duration-300"
               style={{ width: `${((quizCurrentQuestion + 1) / quiz.length) * 100}%` }}
             ></div>
           </div>
@@ -357,12 +357,12 @@ const InlineQuiz = ({ sessionId }: { sessionId: string | undefined }) => {
                 key={index}
                 onClick={() => handleAnswerSelection(index)}
                 className={`w-full text-left px-4 py-4 rounded-lg border-2 transition-all duration-200 ${selectedAnswer === index
-                  ? "bg-blue-50 border-blue-500 text-blue-900"
+                  ? "bg-logo-primary/30 border-text-blue/50 text-text-blue/90"
                   : "bg-white border-gray-200 hover:border-gray-300 hover:bg-gray-50 text-gray-800"
                   } flex items-center space-x-3`}
               >
                 <div
-                  className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${selectedAnswer === index ? "border-blue-500 bg-blue-500" : "border-gray-300"
+                  className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${selectedAnswer === index ? "border-text-blue bg-text-blue" : "border-gray-300"
                     }`}
                 >
                   {selectedAnswer === index && (
@@ -378,7 +378,7 @@ const InlineQuiz = ({ sessionId }: { sessionId: string | undefined }) => {
           <div className="flex mt-6 justify-center">
             <button
               onClick={handleNextQuestion}
-              className={`px-6 py-2 bg-logo-primary text-white rounded-md hover:bg-logo-primary-gradient transition-colors duration-200 flex items-center space-x-2 ${selectedAnswer === null ? "invisible cursor-not-allowed" : ""}`}
+              className={`px-6 py-2 bg-text-blue text-white rounded-md hover:bg-text-blue transition-colors duration-200 flex items-center space-x-2 ${selectedAnswer === null ? "invisible cursor-not-allowed" : ""}`}
             >
               <span>{quizCurrentQuestion < quiz.length - 1 ? "Next" : "Finish"}</span>
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">

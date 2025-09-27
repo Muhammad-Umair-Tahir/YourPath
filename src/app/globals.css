@@ -73,7 +73,7 @@
   }
 
   body {
-    @apply font-poppins;
+    /* @apply font-poppins; */
   }
 
   .formik-form input,
@@ -94,7 +94,7 @@
   }
 
   .carousel-heading {
-    @apply text-white text-3xl font-semibold font-poppins;
+    @apply text-white text-3xl font-semibold;
   }
 
   .carousel-desc {

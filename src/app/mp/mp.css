@@ -53,7 +53,7 @@
   }
 
   .reglo-input-field {
-    @apply w-full px-3 py-2 border border-text-blue/40 text-dark-custom-blue placeholder:text-slate-600 bg-text-blue/5 rounded-md pl-10 outline-none;
+    @apply w-full px-3 py-2 border border-text-blue/40 text-black placeholder:text-text-blue/70 bg-logo-primary/50 rounded-md pl-10 outline-none;
   }
 
   .profile-input-field {

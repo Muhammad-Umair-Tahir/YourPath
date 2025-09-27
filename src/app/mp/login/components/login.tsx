@@ -1,7 +1,5 @@
-// ----------------------------
-// Imports
-// ----------------------------
 "use client";
+
 import {useRouter} from "next/navigation";
 import {Formik, Form, Field} from "formik";
 import {Eye, EyeOff, Mail, Lock, ChevronLeft, AlertCircle, X} from "lucide-react";
@@ -10,18 +8,14 @@ import {useMutation} from "@tanstack/react-query";
 import stateStore from "@/store/zuStore";
 import {loginUser} from "@/services/auth";
 import type {LoginRequest} from "@/services/auth/interfaces";
-import GoogleAuth from "../../components/global/GoogleAuth";
 import {useToast} from "../../components/Toast";
 import Link from "next/link";
 import Image from "next/image";
 import Cookies from "js-cookie";
-// ----------------------------
+
 // Login code starts here
-// ----------------------------
 const Login = () => {
-  // ----------------------------
   // Setting vars
-  // ----------------------------
   const [showPassword, setShowPassword] = useState(false);
   const setReglo = stateStore((state) => state.setReglo);
   const router = useRouter();
@@ -103,30 +97,18 @@ const Login = () => {
     }
   };
   return (
-    <div className="flex gap-10 lg:gap-2 md:mx-2 mx-4 lg:mx-0 h-screen items-center justify-between bg-white text-black">
-      <div className="img hidden lg:flex">
-        <div className="box w-[51vw] h-screen flex items-center justify-center">
-          <div className="relative w-[70%] h-[70%]">
-            <Image
-              src={"/assets/images/auth/login.png"}
-              alt="login"
-              fill
-              className="object-contain"
-            />
-          </div>
-        </div>
-      </div>
-      <div className="login-form w-full max-w-[500px] lg:max-w-[600px] xl:max-w-[700px] mx-auto md:pr-4 lg:mx-5 xl:mx-auto">
+    <div className="flex h-screen items-center justify-between bg-white text-black">
+      <div className="login-form w-fit mx-auto">
         <div className="details my-4">
           <Link
             href={"/"}
-            className="my-2 text-[#1D68FF] text-sm md:text-base flex items-center hover:underline"
+            className="my-2 text-text-blue text-sm md:text-base flex items-center hover:underline"
           >
             <ChevronLeft className="size-5 md:size-6" />
-            &nbsp;Go to Home
+            &nbsp;Back to Home
           </Link>
-          <h1 className="md:text-3xl text-2xl font-medium text-[#1D68FF] my-2">Welcome back!</h1>
-          <p className="text-sm text-dark-custom-dark-blue dark:text-[#1D68FF]/80">
+          <h1 className="md:text-3xl text-2xl font-medium text-text-blue my-2">Welcome back!</h1>
+          <p className="text-sm text-dark-custom-dark-blue dark:text-text-blue/80">
             Glad to have you back. Please login to continue your learning path!
           </p>
         </div>
@@ -179,7 +161,7 @@ const Login = () => {
                   className="reglo-input-field"
                   required
                 />
-                <Mail className="absolute left-3 top-2.5 h-5 w-5 text-dark-custom-blue dark:text-[#1D68FF]" />
+                <Mail className="absolute left-3 top-2.5 h-5 w-5 text-text-blue dark:text-text-blue" />
               </div>
 
               <div className="relative">
@@ -190,7 +172,7 @@ const Login = () => {
                   className="reglo-input-field"
                   required
                 />
-                <Lock className="absolute left-3 top-2.5 h-5 w-5 text-dark-custom-blue dark:text-[#1D68FF]" />
+                <Lock className="absolute left-3 top-2.5 h-5 w-5 text-text-blu dark:text-text-blue" />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
@@ -204,14 +186,10 @@ const Login = () => {
                 </button>
               </div>
 
-              <div className="flex items-center justify-end">
-                {/* <label className="flex items-center">
-                  <Field type="checkbox" name="rememberMe" className="mr-2" />
-                  <span className="text-sm text-gray-600">Keep me sign in</span>
-                </label> */}
+              <div className="flex items-center justify-start">
                 <Link
                   href="/mp/login/forgot_password"
-                  className="text-sm text-[#1D68FF] hover:underline"
+                  className="text-sm text-text-blue hover:underline"
                 >
                   Forgot Password?
                 </Link>
@@ -220,7 +198,7 @@ const Login = () => {
               <button
                 type="submit"
                 disabled={loginMutation.isPending}
-                className={`w-full bg-blue-600 text-white py-2 rounded-md transition duration-300 ${
+                className={`w-full bg-text-blue text-white py-2 rounded-md transition duration-300 ${
                   loginMutation.isPending && "bg-gray-500 cursor-not-allowed"
                 }`}
               >
@@ -232,11 +210,11 @@ const Login = () => {
 
         {/* <GoogleAuth title={"Log in"} /> */}
 
-        <p className="text-center text-sm mt-4 text-dark-custom-dark-blue lg:mt-5 xl:-ml-20">
+        <p className="text-center text-sm mt-4 text-dark-custom-dark-blue lg:mt-5">
           Don&apos;t have an account?{" "}
           <button
             onClick={setReglo}
-            className="text-dark-custom-dark-blue dark:text-[#1D68FF] font-medium hover:underline"
+            className="text-text-blue dark:text-text-blue font-medium hover:underline"
           >
             Register
           </button>

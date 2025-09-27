@@ -9,27 +9,27 @@ const config: Config = {
   theme: {
     extend: {
       fontFamily: {
-        poppins: "var(--font-poppins)",
+        // poppins: "var(--font-poppins)",
       },
       colors: {
         "light-white": "#E6EFFF",
         "golden-white": "#d3ffff",
         "light-black": "#010101",
-        "text-blue": "#3366ff",
+        "text-blue": "#bc8afeff",
         "light-blue": "rgba(51, 102, 255, 0.08)",
         "back-white": "#F8F7F6",
-        "logo-primary-gradient": "#1E4AA1",
-        "logo-primary": "#1D68FF",
+        "logo-primary-gradient": "#ddc6fbff",
+        "logo-primary": "#EFE3FF",
         light: {
           "light-white": "#E6EFFF",
           "golden-white": "#d3ffff",
           "light-black": "#010101",
-          "text-blue": "rgb(51, 102, 255)",
+          "text-blue": "#bc8afeff",
           "light-blue": "rgba(51, 102, 255, 0.08)",
         },
         dark: {
-          "logo-primary": "#1D68FF",
-          "logo-primary-gradient": "#1E4AA1",
+          "logo-primary": "#EFE3FF",
+          "logo-primary-gradient": "#ddc6fbff",
           "primary-text": "#EAF3FF",
           "secondary-text": "#83AADF",
           "custom-dark-blue": "#050E1B",

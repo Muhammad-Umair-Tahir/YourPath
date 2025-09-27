@@ -33,11 +33,11 @@ const AgentButton = ({
   const variants = {
     primary: `
       bg-transparent 
-      text-blue-600
-      border border-blue-500
-      hover:bg-logo-primary/10 
-      active:bg-gradient-to-r active:from-blue-600 active:to-blue-700
-      ${active ? "bg-gradient-to-r from-blue-500 to-blue-600 text-white border-transparent" : ""}
+      text-text-blue
+      border border-text-blue
+      hover:bg-text-blue 
+      active:bg-text-blue
+      ${active ? "bg-text-blue text-white border-transparent" : ""}
     `,
     secondary: "bg-gray-100 hover:bg-gray-200-600 text-gray-800 border border-gray-200",
     outline:

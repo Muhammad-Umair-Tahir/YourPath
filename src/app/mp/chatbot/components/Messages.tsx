@@ -506,7 +506,7 @@ const ChatbotMessages = memo(() => {
                     </div>
                     {message.content?.trim() ? (
                       <div className="grid items-center group gap-2 justify-end">
-                        <div className="whitespace-pre-wrap py-2 px-4 lg:p-4 rounded-2xl rounded-br-sm bg-[#E6EFFF] border border-text-blue/20 font-poppins">
+                        <div className="whitespace-pre-wrap py-2 px-4 lg:p-4 rounded-2xl rounded-br-sm bg-logo-primary border border-text-blue/20">
                           <HighlightedMessage
                             content={message.content}
                             attachments={message.attachments}
@@ -553,13 +553,13 @@ const ChatbotMessages = memo(() => {
                                 </div>
                               </div>
                             )}
-                            <div className="mt-4 w-full p-4 bg-blue-50 rounded-lg border border-blue-200">
+                            <div className="mt-4 w-full p-4 bg-logo-primary/20 rounded-lg border border-text-blue/20">
                               <div className="flex items-center justify-between">
                                 <div>
-                                  <h4 className="font-medium text-blue-900">
+                                  <h4 className="font-medium text-text-blue">
                                     Quiz: {message.topic}
                                   </h4>
-                                  <p className="text-sm text-blue-700">
+                                  <p className="text-sm text-text-blue/80">
                                     {message.quiz_data?.questions?.length || 0} questions
                                   </p>
                                 </div>
@@ -568,7 +568,7 @@ const ChatbotMessages = memo(() => {
                                     setShowQuiz();
                                     setMode("quiz");
                                   }}
-                                  className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors"
+                                  className="px-4 py-2 bg-text-blue text-white rounded-md hover:bg-text-blue transition-colors"
                                 >
                                   Start Quiz
                                 </button>
@@ -579,10 +579,10 @@ const ChatbotMessages = memo(() => {
                                 <div className="p-1 rounded-full transition-colors">
                                   <CopyButton selection={message.content} />
                                 </div>
-                                <div className="p-1 hover:bg-gray-50 rounded-full transition-colors">
+                                <div className="p-1 hover:bg-gray-50 text-text-blue/30 rounded-full transition-colors">
                                   <ThumbsUp />
                                 </div>
-                                <div className="p-1 hover:bg-gray-50 rounded-full transition-colors">
+                                <div className="p-1 hover:bg-gray-50 text-text-blue/30 rounded-full transition-colors">
                                   <ThumbsDown />
                                 </div>
                               </div>
@@ -640,10 +640,10 @@ const ChatbotMessages = memo(() => {
                                 <div className="p-1 rounded-full transition-colors">
                                   <CopyButton selection={message.content} />
                                 </div>
-                                <div className="p-1 hover:bg-gray-50 rounded-full transition-colors">
+                                <div className="p-1 hover:bg-gray-50 text-text-blue/30 rounded-full transition-colors">
                                   <ThumbsUp />
                                 </div>
-                                <div className="p-1 hover:bg-gray-50 rounded-full transition-colors">
+                                <div className="p-1 hover:bg-gray-50 text-text-blue/30 rounded-full transition-colors">
                                   <ThumbsDown />
                                 </div>
                               </div>
@@ -709,7 +709,7 @@ const ChatbotMessages = memo(() => {
 
       {isButtonVisible && (
         <button
-          className="fixed bottom-40 left-3/4 -translate-x-1/2 w-fit right-8 p-2 bg-dark-logo-primary rounded-full shadow-lg  transition-colors"
+          className="fixed bottom-40 border border-text-blue/30 mx-auto w-fit self-center -translate-x-1/2 p-2 bg-dark-logo-primary rounded-full shadow-lg  transition-colors"
           onClick={scrollToBottom}
         >
           <ChevronDown className="w-5 h-5 text-white" />

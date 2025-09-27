@@ -169,9 +169,9 @@ const AppSidebar = ({onNewChat, onSearch, className}: AppSidebarProps) => {
 
   // Shared button styles
   const baseBtn =
-    "flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors hover:bg-gray-100";
+    "flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors hover:bg-text-blue/10";
   const iconBtn =
-    "flex items-center justify-center rounded-lg p-2 transition-colors hover:bg-gray-100";
+    "flex items-center justify-center rounded-lg p-2 transition-colors hover:bg-text-blue/10";
 
   const toggleCollapsed = useCallback(
     () => setIsCollapsed(!isCollapsed),
@@ -189,14 +189,14 @@ const AppSidebar = ({onNewChat, onSearch, className}: AppSidebarProps) => {
       {isHovering ? (
         <PanelLeft className="h-5 w-5 text-gray-500" />
       ) : (
-        <Image src="/Logo/logo.svg" alt="MyPath" width={40} height={40} />
+        <p className="text-text-blue font-medium text-2xl">yp</p>
       )}
     </button>
   );
 
   const ExpandedLogo = (
     <div className="flex h-12 w-full items-center px-3 justify-between">
-      <Image src="/Logo/logo.svg" alt="MyPath" width={40} height={40} />
+      <p className="text-text-blue font-medium text-2xl">yp</p>
       {/* Collapse button sits adjacent to logo when expanded */}
       <button
         onClick={toggleCollapsed}
@@ -229,7 +229,7 @@ const AppSidebar = ({onNewChat, onSearch, className}: AppSidebarProps) => {
         onMouseEnter={() => isCollapsed && setIsHovering(true)}
         onMouseLeave={() => setIsHovering(false)}
         className={[
-          "hidden lg:flex lg:flex-col bg-back-white border-r border-neutral-300 transition-[width] duration-200 ease-in-out lg:sticky lg:top-0 lg:h-screen overflow-visible z-[80]",
+          "hidden lg:flex lg:flex-col bg-logo-primary/30 border-r border-text-blue/20 transition-[width] duration-200 ease-in-out lg:sticky lg:top-0 lg:h-screen overflow-visible z-[80]",
           isCollapsed ? "w-16" : "w-64",
           className || "",
         ].join(" ")}
@@ -249,20 +249,20 @@ const AppSidebar = ({onNewChat, onSearch, className}: AppSidebarProps) => {
                 onClick={handleNewChatClick}
                 title="New chat"
               >
-                <Plus className="h-5 w-5 text-gray-700" />
+                <Plus className="h-5 w-5 text-text-blue" />
               </button>
               <button className={iconBtn} aria-label="Search" onClick={handleSearch} title="Search">
-                <Search className="h-5 w-5 text-gray-700" />
+                <Search className="h-5 w-5 text-text-blue" />
               </button>
             </div>
           ) : (
             <div className="flex flex-col gap-1">
               <button className={baseBtn} onClick={handleNewChatClick}>
-                <Plus className="h-5 w-5 text-gray-700" />
+                <Plus className="h-5 w-5 text-text-blue" />
                 <span className="text-gray-800">New chat</span>
               </button>
               <button className={baseBtn} onClick={handleSearch}>
-                <Search className="h-5 w-5 text-gray-700" />
+                <Search className="h-5 w-5 text-text-blue" />
                 <span className="text-gray-800">Search chats</span>
               </button>
               {/* Collapsible History with timeline */}
@@ -272,7 +272,7 @@ const AppSidebar = ({onNewChat, onSearch, className}: AppSidebarProps) => {
                   onClick={() => setHistoryOpen((o) => !o)}
                   aria-expanded={historyOpen}
                 >
-                  <HistoryIcon className="h-5 w-5 text-gray-700" />
+                  <HistoryIcon className="h-5 w-5 text-text-blue" />
                   <span className="text-gray-800">History</span>
                 </button>
 

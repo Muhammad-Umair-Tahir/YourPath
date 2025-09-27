@@ -3,15 +3,15 @@
 // ----------------------
 import "./mp.css";
 import "katex/dist/katex.min.css";
-import { Poppins } from "next/font/google";
+// import { Poppins } from "next/font/google";
 import AppSidebar from "./components/global/AppSidebar";
 import { ToastProvider } from "./components/Toast";
 import { QueryProvider } from "@/lib/queryClient";
-const poppins = Poppins({
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700"], // Choose weights
-  variable: "--font-poppins",
-});
+// const poppins = Poppins({
+//   subsets: ["latin"],
+//   weight: ["300", "400", "500", "600", "700"], // Choose weights
+//   variable: "--font-poppins",
+// });
 
 // ----------------------
 // MP code starts here

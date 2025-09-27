@@ -1,5 +1,5 @@
-import {Outfit} from "next/font/google";
-const outfit = Outfit({subsets: ["latin"]});
+// import {Outfit} from "next/font/google";
+// const outfit = Outfit({subsets: ["latin"]});
 import type {Metadata} from "next";
 import "./globals.css";
 import Navbar from "@/components/Navbar";
@@ -52,7 +52,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body suppressHydrationWarning={true} className={`${outfit.className} bg-white`}>
+      <body suppressHydrationWarning={true} className={`bg-white`}>
         <Analytics />
         <Navbar />
         <div className="">{children}</div>
