@@ -28,57 +28,57 @@ export const VideoStatusIndicator: React.FC<VideoStatusIndicatorProps> = ({
         return {
           text: "PathAI is writing the script...",
           icon: FileText,
-          color: "text-blue-500",
-          bgColor: "bg-blue-50",
-          spinnerColor: "text-blue-500",
+          color: "text-amber-700",
+          bgColor: "bg-amber-50",
+          spinnerColor: "text-amber-700",
         };
       case "CODING":
         return {
           text: "PathAI is writing the code...",
           icon: Code,
-          color: "text-purple-500",
-          bgColor: "bg-purple-50",
-          spinnerColor: "text-purple-500",
+          color: "text-amber-700",
+          bgColor: "bg-amber-50",
+          spinnerColor: "text-amber-700",
         };
       case "RENDERING":
         return {
           text: "PathAI is rendering the video...",
           icon: Video,
-          color: "text-green-500",
-          bgColor: "bg-green-50",
-          spinnerColor: "text-green-500",
+          color: "text-amber-700",
+          bgColor: "bg-amber-50",
+          spinnerColor: "text-amber-700",
         };
       case "DEBUGGING":
         return {
           text: "PathAI is debugging an issue...",
           icon: Bug,
-          color: "text-orange-500",
-          bgColor: "bg-orange-50",
-          spinnerColor: "text-orange-500",
+          color: "text-amber-700",
+          bgColor: "bg-amber-50",
+          spinnerColor: "text-amber-700",
         };
       case "FAILED":
         return {
           text: "Video generation failed",
           icon: XCircle,
-          color: "text-red-500",
-          bgColor: "bg-red-50",
+          color: "text-amber-700",
+          bgColor: "bg-amber-50",
           spinnerColor: null, // No spinner for failed state
         };
       case "COMPLETE":
         return {
           text: "Video generation complete!",
           icon: CheckCircle,
-          color: "text-green-600",
-          bgColor: "bg-green-50",
+          color: "text-amber-700",
+          bgColor: "bg-amber-50",
           spinnerColor: null, // No spinner for complete state
         };
       default:
         return {
           text: "Processing...",
           icon: Loader2,
-          color: "text-gray-500",
-          bgColor: "bg-gray-50",
-          spinnerColor: "text-gray-500",
+          color: "text-amber-700",
+          bgColor: "bg-amber-50",
+          spinnerColor: "text-amber-700",
         };
     }
   }, [status]);
@@ -87,7 +87,7 @@ export const VideoStatusIndicator: React.FC<VideoStatusIndicatorProps> = ({
 
   return (
     <div
-      className={`inline-flex items-center gap-2 px-3 py-2 rounded-lg ${bgColor} border border-gray-200`}
+      className={`inline-flex items-center gap-2 px-3 py-2 rounded-lg ${bgColor} border border-amber-200`}
       data-job-id={jobId} // For easy identification in DOM
     >
       {/* Status Icon with conditional spinner */}
@@ -106,7 +106,7 @@ export const VideoStatusIndicator: React.FC<VideoStatusIndicatorProps> = ({
 
       {/* Topic Badge (if provided) */}
       {topic && status !== "FAILED" && (
-        <span className="text-xs bg-gray-100 text-gray-600 px-2 py-1 rounded-full ml-2">
+        <span className="text-xs bg-amber-100 text-amber-700 px-2 py-1 rounded-full ml-2">
           {topic}
         </span>
       )}

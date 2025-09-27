@@ -242,12 +242,12 @@ const InlineQuiz = ({ sessionId }: { sessionId: string | undefined }) => {
     setSelectedAnswer(index);
   };
 
-  if (showResult) {
+    if (showResult) {
     return (
       <div className="w-full max-w-xl md:max-w-2xl lg:max-w-3xl mx-auto my-auto p-4 pb-32 flex items-center justify-center">
-        <div className="bg-text-blue/5 rounded-xl shadow-sm border border-text-blue/20 p-6 w-full">
+        <div className="bg-amber-50 rounded-xl shadow-sm border border-amber-200 p-6 w-full">
           <div className="text-center">
-            <div className="w-16 h-16 bg-logo-primary rounded-full flex items-center justify-center mx-auto mb-4">
+            <div className="w-16 h-16 bg-amber-600 rounded-full flex items-center justify-center mx-auto mb-4">
               <svg
                 className="w-8 h-8 text-white"
                 fill="none"
@@ -262,16 +262,16 @@ const InlineQuiz = ({ sessionId }: { sessionId: string | undefined }) => {
                 ></path>
               </svg>
             </div>
-            <h2 className="text-2xl font-medium text-gray-800 mb-2">Quiz Completed!</h2>
-            <p className="text-gray-600 mb-4">
-              You scored <span className="font-semibold text-blue-600">{score}</span> out of{" "}
+            <h2 className="text-2xl font-medium text-amber-800 mb-2">Quiz Completed!</h2>
+            <p className="text-amber-700 mb-4">
+              You scored <span className="font-semibold text-amber-700">{score}</span> out of{" "}
               <span className="font-semibold">{quiz.length}</span>
             </p>
             {isSubmitting && (
-              <div className="text-blue-500 mb-4">
+              <div className="text-amber-600 mb-4">
                 <div className="inline-flex items-center">
                   <svg
-                    className="animate-spin -ml-1 mr-3 h-5 w-5 text-blue-500"
+                    className="animate-spin -ml-1 mr-3 h-5 w-5 text-amber-600"
                     xmlns="http://www.w3.org/2000/svg"
                     fill="none"
                     viewBox="0 0 24 24"
@@ -295,7 +295,7 @@ const InlineQuiz = ({ sessionId }: { sessionId: string | undefined }) => {
               </div>
             )}
             {analysisMessage && (
-              <div className="p-3 bg-blue-50 text-blue-700 rounded-lg text-sm">
+              <div className="p-3 bg-amber-50 text-amber-700 rounded-lg text-sm">
                 {analysisMessage}
               </div>
             )}
@@ -315,7 +315,7 @@ const InlineQuiz = ({ sessionId }: { sessionId: string | undefined }) => {
         {/* Header with Progress */}
         <div className="mb-6">
           <div className="flex justify-between items-center mb-2">
-            <h2 className="text-lg font-semibold text-gray-800">
+            <h2 className="text-lg font-semibold text-amber-800">
               Question {quizCurrentQuestion + 1} of {quiz.length}
             </h2>
             <button
@@ -323,7 +323,7 @@ const InlineQuiz = ({ sessionId }: { sessionId: string | undefined }) => {
                 pendingActionRef.current = { type: "navigate", href: window.location.href };
                 setShowLeaveConfirm(true);
               }}
-              className="text-gray-400 hover:text-gray-600 transition-colors duration-200"
+              className="text-amber-600 hover:text-amber-800 transition-colors duration-200"
               title="Cancel Quiz"
             >
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -336,9 +336,9 @@ const InlineQuiz = ({ sessionId }: { sessionId: string | undefined }) => {
               </svg>
             </button>
           </div>
-          <div className="w-full bg-logo-primary rounded-full h-1">
+          <div className="w-full bg-amber-100 rounded-full h-1">
             <div
-              className="bg-text-blue h-1 rounded-full transition-all duration-300"
+              className="bg-amber-600 h-1 rounded-full transition-all duration-300"
               style={{ width: `${((quizCurrentQuestion + 1) / quiz.length) * 100}%` }}
             ></div>
           </div>
@@ -357,12 +357,12 @@ const InlineQuiz = ({ sessionId }: { sessionId: string | undefined }) => {
                 key={index}
                 onClick={() => handleAnswerSelection(index)}
                 className={`w-full text-left px-4 py-4 rounded-lg border-2 transition-all duration-200 ${selectedAnswer === index
-                  ? "bg-logo-primary/30 border-text-blue/50 text-text-blue/90"
-                  : "bg-white border-gray-200 hover:border-gray-300 hover:bg-gray-50 text-gray-800"
+                  ? "bg-amber-600/20 border-amber-600 text-amber-800"
+                  : "bg-white border-amber-200 hover:border-amber-300 hover:bg-amber-50 text-amber-800"
                   } flex items-center space-x-3`}
               >
                 <div
-                  className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${selectedAnswer === index ? "border-text-blue bg-text-blue" : "border-gray-300"
+                  className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${selectedAnswer === index ? "border-amber-600 bg-amber-600" : "border-amber-200"
                     }`}
                 >
                   {selectedAnswer === index && (
@@ -378,7 +378,7 @@ const InlineQuiz = ({ sessionId }: { sessionId: string | undefined }) => {
           <div className="flex mt-6 justify-center">
             <button
               onClick={handleNextQuestion}
-              className={`px-6 py-2 bg-text-blue text-white rounded-md hover:bg-text-blue transition-colors duration-200 flex items-center space-x-2 ${selectedAnswer === null ? "invisible cursor-not-allowed" : ""}`}
+              className={`px-6 py-2 bg-amber-600 text-white rounded-md hover:bg-amber-700 transition-colors duration-200 flex items-center space-x-2 ${selectedAnswer === null ? "invisible cursor-not-allowed" : ""}`}
             >
               <span>{quizCurrentQuestion < quiz.length - 1 ? "Next" : "Finish"}</span>
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">

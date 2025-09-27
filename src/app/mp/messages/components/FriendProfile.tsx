@@ -35,22 +35,22 @@ const FriendProfile = ({
       <div className="fixed inset-0 bg-black bg-opacity-50 z-50 flex justify-end">
         <div className="fixed inset-0 bg-transparent" onClick={onClose} aria-hidden="true" />
         <div
-          className="w-full sm:w-96 bg-white dark:bg-slate-900 h-full shadow-lg transform transition-transform duration-300 ease-in-out"
+          className="w-full sm:w-96 bg-white dark:bg-amber-900 h-full shadow-lg transform transition-transform duration-300 ease-in-out"
           aria-labelledby="friend-profile-title"
           role="dialog"
           aria-modal="true"
         >
           <div className="h-full flex flex-col">
-            <div className="flex justify-between items-center p-4 border-b dark:border-gray-700">
+            <div className="flex justify-between items-center p-4 border-b border-amber-100/60 dark:border-amber-800">
               <h2
                 id="friend-profile-title"
-                className="text-xl font-semibold text-gray-900 dark:text-white"
+                className="text-xl font-semibold text-amber-800 dark:text-amber-200"
               >
                 {selectedChat?.friendName}&apos;s Profile
               </h2>
               <button
                 onClick={onClose}
-                className="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
+                className="text-amber-600 hover:text-amber-800 dark:text-amber-300 dark:hover:text-amber-100"
                 aria-label="Close"
               >
                 <X size={24} />
@@ -68,13 +68,13 @@ const FriendProfile = ({
               </div>
             </div>
 
-            <div className="p-4 border-t dark:border-gray-700">
+            <div className="p-4 border-t border-amber-100/60 dark:border-amber-800">
               <button
                 onClick={onUnfriend}
-                className="w-full flex items-center justify-center px-4 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600 transition-colors duration-200"
+                className="w-full flex items-center justify-center px-4 py-2 bg-amber-500 text-white rounded-lg hover:bg-amber-600 transition-colors duration-200 shadow"
               >
                 <UserMinus size={20} className="mr-2" />
-                Unfriend
+                Remove friend
               </button>
             </div>
           </div>

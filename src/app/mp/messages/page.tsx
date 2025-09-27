@@ -20,7 +20,7 @@ export const metadata: Metadata = {
 export default function Messages() {
   return (
     <>
-      <div className="flex h-screen bg-white dark:bg-dark-custom-dark-blue">
+      <div className="flex h-screen bg-white text-amber-800 dark:bg-dark-custom-dark-blue">
         {/* 
       // ----------------------
       // Chat History Sidebar 

@@ -66,7 +66,7 @@ export const UserLoginHandler = async (values: any) => {
 export const validateOTP = async (values: {email: string; otp: string}) => {
   try {
     const res = await axios.post(
-      "https://campuscompanionserver.fly.dev/v1/auth/verify-email",
+      "https://ymv7aqlhlfdtgbeieqmu3q4sbe.srv.us/api/v1/auth/verify-email",
       values,
     );
     const data = res.data;
@@ -90,7 +90,7 @@ export const validateOTP = async (values: {email: string; otp: string}) => {
 // ----------------------
 export const resendOTP = async (email: string) => {
   try {
-    const res = await axios.post("https://campuscompanionserver.fly.dev/v1/auth/resend-otp", {
+    const res = await axios.post("https://ymv7aqlhlfdtgbeieqmu3q4sbe.srv.us/api/v1/auth/resend-otp", {
       email: email,
     });
     const data = res.data;

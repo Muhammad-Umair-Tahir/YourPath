@@ -110,36 +110,36 @@ export const VideoPlayerComponent: React.FC<VideoPlayerComponentProps> = ({
   }, []);
 
   return (
-    <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
+    <div className="bg-white rounded-lg border border-amber-200 overflow-hidden">
       {/* Video Container */}
       <div className="relative">
         {!hasPlayed && !isLoading && !error ? (
           /* Initial Play Button State */
-          <div className="bg-gradient-to-br from-blue-50 to-indigo-100 p-8 text-center">
+          <div className="bg-gradient-to-br from-amber-50 to-amber-100 p-8 text-center">
             <div className="mb-4">
               <div
-                className="w-16 h-16 bg-blue-500 rounded-full flex items-center justify-center mx-auto mb-3 hover:bg-blue-600 transition-colors cursor-pointer group"
+                className="w-16 h-16 bg-amber-600 rounded-full flex items-center justify-center mx-auto mb-3 hover:bg-amber-700 transition-colors cursor-pointer group"
                 onClick={handlePlay}
               >
                 <Play className="w-6 h-6 text-white ml-1 group-hover:scale-110 transition-transform" />
               </div>
-              <p className="text-sm text-gray-600">{topic}</p>
+              <p className="text-sm text-amber-800">{topic}</p>
             </div>
           </div>
         ) : isLoading ? (
           /* Loading State */
-          <div className="bg-gray-50 p-8 text-center">
-            <Loader2 className="w-8 h-8 text-blue-500 animate-spin mx-auto mb-3" />
-            <p className="text-sm text-gray-600">Loading video...</p>
+          <div className="bg-amber-50 p-8 text-center">
+            <Loader2 className="w-8 h-8 text-amber-600 animate-spin mx-auto mb-3" />
+            <p className="text-sm text-amber-700">Loading video...</p>
           </div>
         ) : error ? (
           /* Error State */
-          <div className="bg-red-50 p-8 text-center">
-            <AlertCircle className="w-8 h-8 text-red-500 mx-auto mb-3" />
-            <p className="text-sm text-red-700 mb-3">{error}</p>
+          <div className="bg-amber-50 p-8 text-center">
+            <AlertCircle className="w-8 h-8 text-amber-600 mx-auto mb-3" />
+            <p className="text-sm text-amber-800 mb-3">{error}</p>
             <button
               onClick={handleRetry}
-              className="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors inline-flex items-center gap-2"
+              className="bg-amber-600 hover:bg-amber-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors inline-flex items-center gap-2"
             >
               <RefreshCw className="w-4 h-4" />
               Retry
@@ -165,7 +165,7 @@ export const VideoPlayerComponent: React.FC<VideoPlayerComponentProps> = ({
             {/* Refresh URL Button (for expired links) */}
             <button
               onClick={handlePlay}
-              className="absolute top-2 right-2 bg-black bg-opacity-50 hover:bg-opacity-70 text-white p-2 rounded-lg text-xs transition-all"
+              className="absolute top-2 right-2 bg-amber-800 bg-opacity-50 hover:bg-opacity-70 text-white p-2 rounded-lg text-xs transition-all"
               title="Refresh video link"
             >
               <RefreshCw className="w-4 h-4" />
