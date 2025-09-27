@@ -1,0 +1,77 @@
+{
+  "common": {
+    "welcome": "جی آیاں نوں",
+    "loading": "لوڈ ہو رہیا اے...",
+    "error": "کج غلط ہو گیا اے۔ دوبارہ کوشش کرو۔",
+    "submit": "جمع کرو",
+    "cancel": "منسوخ کرو",
+    "back": "واپس",
+    "next": "اگلا",
+    "save": "محفوظ کرو",
+    "edit": "ترمیم کرو",
+    "delete": "حذف کرو",
+    "confirm": "تصدیق کرو",
+    "search": "تلاش کرو",
+    "copy": "کاپی کرو",
+    "uselessResponse": "فضول جواب :(",
+    "goodResponse": "چنگا جواب :)",
+    "uploadAFile": "فائل اپ لوڈ کرو",
+    "selectLanguage": "زبان چُنو"
+  },
+  "mp/chat": {
+    "sidebar": {
+      "newChat": "نویں گل بات",
+      "history": "تاریخ",
+      "searchChats": "گل بات تلاش کرو"
+    },
+    "newChat": {
+      "welcomeText": "یور پاتھ وچ جی آیاں نوں",
+      "welcomeSubText": "ساڈی اے آئی چیٹ بوٹ نال جُڑو تے ذاتی رہنمائی تے مدد حاصل کرو۔"
+    },
+    "chatbotInput": {
+      "placeholder": "کجھ وی پچھو"
+    },
+    "searchChats": {
+      "placeholder": "گل باتاں تلاش کرو",
+      "newChat": "نویں گل بات"
+    }
+  },
+  "mp/profile": {
+    "sidebar": {
+      "myProfile": "میرا پروفائل",
+      "title": "تہاڈا پروفائل",
+      "subtitle": "اپنے اکاؤنٹ دا انتظام کرو",
+      "preferences": "ترجیحات"
+    },
+    "profile": {
+      "fullName": "پورا ناں",
+      "email": "ای میل",
+      "password": "پاس ورڈ",
+      "accountCreated": "اکاؤنٹ بنیا سی"
+    },
+    "preferences": {
+      "language": "زبان",
+      "theme": "تھیم",
+      "notifications": "نوٹیفکیشنز",
+      "privacy": "رازداری",
+      "title": "ترتیباں",
+      "subtitle": "اپنے اکاؤنٹ دیاں ترتیباں تے ترجیحات دا انتظام کرو",
+      "light": "ہلکا",
+      "dark": "گہرا",
+      "system": "سسٹم",
+      "customizeYourProfile": "اپنا پروفائل مرضی مطابق بناؤ",
+      "degree": {
+        "title": "ڈگری",
+        "subtitle": "تہاڈی ڈگری جاں تعلیم دا میدان"
+      },
+      "bio": {
+        "title": "تعارف",
+        "subtitle": "اپنے بارے دسّو"
+      },
+      "institution": {
+        "title": "ادارہ",
+        "subtitle": "تہاڈا تعلیمی ادارہ"
+      }
+    }
+  }
+}

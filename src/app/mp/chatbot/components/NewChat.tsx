@@ -7,6 +7,7 @@ import {randomSessionIdGenerator} from "@/util/helpers";
 import {socket} from "@/lib/socketClient";
 import {THINKING_MESSAGE} from "./ChatbotInputField/constants";
 import {createMessage} from "./ChatbotInputField/utils";
+import { useTranslations } from "next-intl";
 
 const NewChat = () => {
   const {
@@ -20,6 +21,7 @@ const NewChat = () => {
     setRemainingWords,
     allowedWords,
   } = useChatbotStore();
+  const t = useTranslations('mp/chat.newChat');
 
   const sendSample = async (text: string) => {
     try {
@@ -71,8 +73,8 @@ const NewChat = () => {
     <div className=" mx-auto my-auto text-center w-full grid items-center justify-center text-dark-custom-dark-blue">
       <div className="intro">
         <div className="heading">
-          <h1 className="text-3xl">Welcome to YourPath</h1>
-          <p>Connect with our AI-powered chatbot to get personalized guidance and support.</p>
+          <h1 className="text-3xl">{t("welcomeText")}</h1>
+          <p>{t("welcomeSubText")}</p>
         </div>
         <div className="agents">
           <ul className="grid grid-cols-2 sm:flex items-center justify-center m-4 gap-4">

@@ -5,6 +5,7 @@ import "./globals.css";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import {Analytics} from "@vercel/analytics/react";
+import {NextIntlClientProvider} from 'next-intl';
 
 export const metadata: Metadata = {
   title: "Home | MyPath AI",
@@ -53,10 +54,12 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body suppressHydrationWarning={true} className={`bg-white`}>
-        <Analytics />
-        <Navbar />
-        <div className="">{children}</div>
-        <Footer />
+        <NextIntlClientProvider>
+          <Analytics />
+          <Navbar />
+          <div className="">{children}</div>
+          <Footer />
+        </NextIntlClientProvider>
       </body>
     </html>
   );

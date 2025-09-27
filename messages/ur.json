@@ -1,0 +1,77 @@
+{
+  "common": {
+    "welcome": "خوش آمدید",
+    "loading": "لوڈ ہو رہا ہے...",
+    "error": "ایک خرابی پیش آگئی ہے۔ دوبارہ کوشش کریں۔",
+    "submit": "جمع کریں",
+    "cancel": "منسوخ کریں",
+    "back": "واپس",
+    "next": "اگلا",
+    "save": "محفوظ کریں",
+    "edit": "ترمیم کریں",
+    "delete": "حذف کریں",
+    "confirm": "تصدیق کریں",
+    "search": "تلاش کریں",
+    "copy": "کاپی کریں",
+    "uselessResponse": "بے کار جواب :(",
+    "goodResponse": "اچھا جواب :)",
+    "uploadAFile": "فائل اپ لوڈ کریں",
+    "selectLanguage": "زبان منتخب کریں"
+  },
+  "mp/chat": {
+    "sidebar": {
+      "newChat": "نئی گفتگو",
+      "history": "تاریخ",
+      "searchChats": "گفتگو تلاش کریں"
+    },
+    "newChat": {
+      "welcomeText": "یور پاتھ میں خوش آمدید",
+      "welcomeSubText": "ہماری اے آئی سے چلنے والی چیٹ بوٹ سے جڑیں اور ذاتی رہنمائی اور مدد حاصل کریں۔"
+    },
+    "chatbotInput": {
+      "placeholder": "کچھ بھی پوچھیں"
+    },
+    "searchChats": {
+      "placeholder": "گفتگو تلاش کریں",
+      "newChat": "نئی گفتگو"
+    }
+  },
+  "mp/profile": {
+    "sidebar": {
+      "myProfile": "میرا پروفائل",
+      "title": "آپ کا پروفائل",
+      "subtitle": "اپنے اکاؤنٹ کا انتظام کریں",
+      "preferences": "ترجیحات"
+    },
+    "profile": {
+      "fullName": "پورا نام",
+      "email": "ای میل",
+      "password": "پاس ورڈ",
+      "accountCreated": "اکاؤنٹ بنایا گیا"
+    },
+    "preferences": {
+      "language": "زبان",
+      "theme": "تھیم",
+      "notifications": "اطلاعات",
+      "privacy": "رازداری",
+      "title": "ترتیبات",
+      "subtitle": "اپنے اکاؤنٹ کی ترتیبات اور ترجیحات کا انتظام کریں",
+      "light": "ہلکا",
+      "dark": "گہرا",
+      "system": "سسٹم",
+      "customizeYourProfile": "اپنے پروفائل کو حسبِ ضرورت بنائیں",
+      "degree": {
+        "title": "ڈگری",
+        "subtitle": "آپ کی ڈگری یا مطالعہ کا شعبہ"
+      },
+      "bio": {
+        "title": "حوالہ",
+        "subtitle": "اپنے بارے میں بتائیں"
+      },
+      "institution": {
+        "title": "ادارہ",
+        "subtitle": "آپ کا تعلیمی ادارہ"
+      }
+    }
+  }
+}

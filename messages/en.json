@@ -1,0 +1,78 @@
+{
+  "common": {
+    "welcome": "Welcome",
+    "loading": "Loading...",
+    "error": "An error occurred. Please try again.",
+    "submit": "Submit",
+    "cancel": "Cancel",
+    "back": "Back",
+    "next": "Next",
+    "save": "Save",
+    "edit": "Edit",
+    "delete": "Delete",
+    "confirm": "Confirm",
+    "search": "Search",
+    "copy": "Copy",
+    "uselessResponse": "Useless Response :(",
+    "goodResponse": "Good Response :)",
+    "uploadAFile": "Upload a file",
+    "selectLanguage": "Select Language"
+  },
+  "mp/chat": {
+    "sidebar": {
+      "newChat": "New chat",
+      "history": "History",
+      "searchChats": "Search chats"
+    },
+    "newChat": {
+      "welcomeText": "Welcome to YourPath",
+      "welcomeSubText": "Connect with our AI-powered chatbot to get personalized guidance and support."
+    },
+    "chatbotInput": {
+      "placeholder": "Ask anything",
+      "disabledQuiz": "Chat is disabled in quiz mode"
+    },
+    "searchChats": {
+      "placeholder": "Search conversations",
+      "newChat": "New chat"
+    }
+  },
+  "mp/profile": {
+    "sidebar": {
+      "myProfile": "My Profile",
+      "title": "Your Profile",
+      "subtitle": "Manage your account",
+      "preferences": "Preferences"
+    },
+    "profile": {
+        "fullName": "Full name",
+        "email": "Email",
+        "password": "Password",
+        "accountCreated": "Account created on"
+    },
+    "preferences": {
+        "language": "Language",
+        "theme": "Theme",
+        "notifications": "Notifications",
+        "privacy": "Privacy",
+        "title": "Settings",
+        "subtitle": "Manage your account settings and preferences",
+        "light": "Light",
+        "dark": "Dark",
+        "system": "System",
+        "customizeYourProfile": "Customize your profile",
+        "degree": {
+            "title": "Degree",
+            "subtitle": "Your degree or field of study"
+        },
+        "bio": {
+            "title": "Bio",
+            "subtitle": "Tell us about yourself"
+        },
+        "institution": {
+            "title": "Institution",
+            "subtitle": "Your educational institution"
+        }
+    }
+  }
+}

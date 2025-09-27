@@ -34,6 +34,7 @@ import AttachmentPreview from "./AttachmentPreview";
 import {createMessage, countWords, parseAtCommand, uploadToCloudinary} from "./utils";
 import {useToast} from "../../../components/Toast";
 import {useQueryClient} from "@tanstack/react-query";
+import { useTranslations } from "next-intl";
 
 const ChatbotInputField = memo(
   forwardRef<{focus: () => void}>((props, ref) => {
@@ -54,6 +55,8 @@ const ChatbotInputField = memo(
       setThinking,
     } = useChatbotStore();
     const queryClient = useQueryClient();
+    const chatbotInput = useTranslations('mp/chat');
+    const common = useTranslations('common');
 
     // Refs
     const textareaRef = useRef<HTMLTextAreaElement | null>(null);
@@ -680,7 +683,7 @@ const ChatbotInputField = memo(
             onKeyDown={handleKeyPress}
             disabled={isInputDisabled}
             className="bg-white w-full placeholder:text-text-blue/50 px-3 pt-2 outline-none resize-none max-h-[200px] rounded-xl"
-            placeholder={isQuizMode ? "Chat is disabled in quiz mode" : "Message PathAI"}
+            placeholder={isQuizMode ? `${chatbotInput('disabledQuiz')}` : `${chatbotInput('chatbotInput.placeholder')}`}
             highlightPatterns={getHighlightPatterns}
           />
 
@@ -712,12 +715,12 @@ const ChatbotInputField = memo(
                   position="top"
                   isVisible={toolsDropdown && !isQuizMode}
                 /> */}
-                <Tooltip title={"Upload a file"} placement="top">
+                <Tooltip title={common('uploadAFile')} placement="top">
                   <button
                     disabled={isInputDisabled}
                     onClick={handleAttachmentClick}
                     className={`chatIconButton group ${attachmentsWithStatus.length > 0 || attachmentDropdown ? "bg-logo-primary/50 hover:bg-logo-primary" : "hover:bg-logo-primary/10"} ${isQuizMode ? "opacity-50 cursor-not-allowed" : ""}`}
-                    aria-label="Upload a file"
+                    aria-label={`${common('uploadAFile')}`}
                   >
                     <Paperclip
                       className={`chatIcon group-hover:text-text-blue ${attachmentsWithStatus.length > 0 || attachmentDropdown ? "text-text-blue" : "text-neutral-400"}`}

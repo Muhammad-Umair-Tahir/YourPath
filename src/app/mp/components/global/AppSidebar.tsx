@@ -8,9 +8,10 @@ import stateStore from "@/store/zuStore";
 import {useChatbotStore} from "../../store/chatbotStore";
 import ChatHistoryModal from "../../components/Modal/ChatHistoryModal";
 import {usePathname, useRouter} from "next/navigation";
-import Cookies from "js-cookie";
 import {getChats, type ChatListItem, handleNewChat} from "@/services/llmChat";
 import {useQuery} from "@tanstack/react-query";
+import {useTranslations} from "next-intl";
+import Cookies from "js-cookie";
 
 type AppSidebarProps = {
   onNewChat?: () => void;
@@ -36,6 +37,9 @@ const AppSidebar = ({onNewChat, onSearch, className}: AppSidebarProps) => {
   const [open, setOpen] = useState(false);
   // Layout state
   const [isHovering, setIsHovering] = useState<boolean>(false);
+  const locale = Cookies.get("locale") || "en";
+
+  const t = useTranslations("mp/chat.sidebar");
 
   // Mobile drawer state
   const [mobileOpen, setMobileOpen] = useState<boolean>(false);
@@ -168,10 +172,8 @@ const AppSidebar = ({onNewChat, onSearch, className}: AppSidebarProps) => {
   const userDisplayName = useMemo(() => userName || "User", [userName]);
 
   // Shared button styles
-  const baseBtn =
-    "flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors hover:bg-text-blue/10";
-  const iconBtn =
-    "flex items-center justify-center rounded-lg p-2 transition-colors hover:bg-text-blue/10";
+  const baseBtn = `flex ${locale === "en" ? "flex-row" : "flex-row-reverse"}  items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors hover:bg-text-blue/10`;
+  const iconBtn = `flex ${locale === "en" ? "flex-row" : "flex-row-reverse"} items-center justify-center rounded-lg p-2 transition-colors hover:bg-text-blue/10`;
 
   const toggleCollapsed = useCallback(
     () => setIsCollapsed(!isCollapsed),
@@ -256,14 +258,14 @@ const AppSidebar = ({onNewChat, onSearch, className}: AppSidebarProps) => {
               </button>
             </div>
           ) : (
-            <div className="flex flex-col gap-1">
+            <div className={`flex flex-col gap-1`}>
               <button className={baseBtn} onClick={handleNewChatClick}>
                 <Plus className="h-5 w-5 text-text-blue" />
-                <span className="text-gray-800">New chat</span>
+                <span className="text-gray-800">{t("newChat")}</span>
               </button>
               <button className={baseBtn} onClick={handleSearch}>
                 <Search className="h-5 w-5 text-text-blue" />
-                <span className="text-gray-800">Search chats</span>
+                <span className="text-gray-800">{t("searchChats")}</span>
               </button>
               {/* Collapsible History with timeline */}
               <div className="">
@@ -273,7 +275,7 @@ const AppSidebar = ({onNewChat, onSearch, className}: AppSidebarProps) => {
                   aria-expanded={historyOpen}
                 >
                   <HistoryIcon className="h-5 w-5 text-text-blue" />
-                  <span className="text-gray-800">History</span>
+                  <span className="text-gray-800">{t("history")}</span>
                 </button>
 
                 {historyOpen && (
