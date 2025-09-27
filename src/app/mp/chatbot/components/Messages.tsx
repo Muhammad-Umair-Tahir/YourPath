@@ -2,8 +2,8 @@
 import Image from "next/image";
 import {useState, useRef, useEffect, memo, useCallback} from "react";
 import CustomMarkdown from "../../components/global/ReactMarkdown";
-import {CopyButton, ThumbsDown, ThumbsUp} from "../../components/CopyButton";
-import {ChevronDown, FileIcon, X, ExternalLink} from "lucide-react";
+import {CopyButton} from "../../components/CopyButton";
+import {ChevronDown, FileIcon, X, ExternalLink, Eye, EyeClosed} from "lucide-react";
 import {socket} from "@/lib/socketClient";
 import {useChatbotStore} from "../../store/chatbotStore";
 import Cookies from "js-cookie";
@@ -16,15 +16,163 @@ import {events} from "@/data/socket/constants";
 import VideoStatusIndicator from "./VideoStatusIndicator";
 import VideoPlayerComponent from "./VideoPlayerComponent";
 import {Streamdown} from "streamdown";
+import flashcardStore from "../../store/flashcardStore";
+
+// FlashcardStack Component
+const FlashcardStack = memo(({flashcards, title}: {flashcards: any[]; title: string}) => {
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [isFlipped, setIsFlipped] = useState(false);
+
+  const nextCard = () => {
+    if (currentIndex < flashcards.length - 1) {
+      setCurrentIndex(currentIndex + 1);
+      setIsFlipped(false);
+    }
+  };
+
+  const prevCard = () => {
+    if (currentIndex > 0) {
+      setCurrentIndex(currentIndex - 1);
+      setIsFlipped(false);
+    }
+  };
+
+  const flipCard = () => {
+    setIsFlipped(!isFlipped);
+  };
+
+  if (!flashcards || flashcards.length === 0) return null;
+
+  return (
+    <div className="mt-4 w-full">
+      {/* Header */}
+      <div className="mb-4">
+        <h4 className="font-medium text-text-blue">Flashcards: {title}</h4>
+        <p className="text-sm text-text-blue/80">{flashcards.length} cards</p>
+      </div>
+
+      {/* Card Stack Container */}
+      <div className="relative h-64 w-full max-w-md mx-auto">
+        {flashcards.map((flashcard, index) => {
+          const offset = index - currentIndex;
+          const isVisible = Math.abs(offset) <= 2;
+
+          if (!isVisible) return null;
+
+          return (
+            <div
+              key={index}
+              className={`absolute inset-0 transition-all duration-300 ease-in-out cursor-pointer ${
+                offset === 0 ? "z-30" : offset === 1 ? "z-20" : "z-10"
+              }`}
+              style={{
+                transform: `translateX(${offset * 8}px) translateY(${Math.abs(offset) * 4}px) scale(${1 - Math.abs(offset) * 0.05})`,
+              }}
+              onClick={offset === 0 ? flipCard : undefined}
+            >
+              {/* Card with flip animation */}
+              <div className="relative w-full h-full" style={{perspective: "1000px"}}>
+                <div
+                  className="relative w-full h-full transition-transform duration-500"
+                  style={{
+                    transformStyle: "preserve-3d",
+                    transform: isFlipped && offset === 0 ? "rotateY(180deg)" : "rotateY(0deg)",
+                  }}
+                >
+                  {/* Front of card */}
+                  <div
+                    className="absolute inset-0 w-full h-full"
+                    style={{backfaceVisibility: "hidden"}}
+                  >
+                    <div className="w-full h-full bg-white rounded-xl shadow-lg border border-gray-200 p-6 flex items-center justify-center">
+                      <div className="text-center">
+                        <div className="text-lg font-medium text-gray-900">{flashcard.front}</div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Back of card */}
+                  <div
+                    className="absolute inset-0 w-full h-full"
+                    style={{
+                      backfaceVisibility: "hidden",
+                      transform: "rotateY(180deg)",
+                    }}
+                  >
+                    <div className="w-full h-full bg-white rounded-xl shadow-lg border border-logo-primary/90 p-6 flex items-center justify-center">
+                      <div className="text-center">
+                        <div className="text-sm text-text-blue mb-2">Answer</div>
+                        <div className="text-lg font-medium text-gray-900">{flashcard.back}</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Navigation Controls */}
+      <div className="flex items-center justify-center gap-4 mt-6">
+        <button
+          onClick={prevCard}
+          disabled={currentIndex === 0}
+          className={`p-2 rounded-full transition-all ${
+            currentIndex === 0
+              ? "bg-gray-100 text-gray-400 cursor-not-allowed"
+              : "bg-gray-200 hover:bg-gray-300 text-gray-700"
+          }`}
+        >
+          <ChevronDown className="w-4 h-4 rotate-90" />
+        </button>
+
+        <button
+          onClick={flipCard}
+          className="px-4 py-2 bg-text-blue text-white rounded-lg hover:bg-text-blue/90 transition-colors"
+        >
+          {isFlipped ? <EyeClosed className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+        </button>
+
+        <button
+          onClick={nextCard}
+          disabled={currentIndex === flashcards.length - 1}
+          className={`p-2 rounded-full transition-all ${
+            currentIndex === flashcards.length - 1
+              ? "bg-gray-100 text-gray-400 cursor-not-allowed"
+              : "bg-gray-200 hover:bg-gray-300 text-gray-700"
+          }`}
+        >
+          <ChevronDown className="w-4 h-4 -rotate-90" />
+        </button>
+      </div>
+
+      {/* Progress indicator */}
+      <div className="flex items-center justify-center mt-4 gap-1">
+        {flashcards.map((_, index) => (
+          <div
+            key={index}
+            className={`w-2 h-2 rounded-full transition-colors ${
+              index === currentIndex ? "bg-logo-primary" : "bg-gray-300"
+            }`}
+          />
+        ))}
+      </div>
+    </div>
+  );
+});
+
+FlashcardStack.displayName = "FlashcardStack";
 
 const ChatbotMessages = memo(() => {
   const {setQuiz, setShowQuiz, setQuizId} = quizStore();
+  const {setShowFlashcard, flashcards, setFlashcardTitle, setFlashcards} = flashcardStore();
   const token = Cookies.get("serviceToken");
-  
+
   // RTL support
   const locale = Cookies.get("locale") || "en";
   const isRTL = locale === "ur" || locale === "pa";
-  
+
   const agentName = useChatbotStore(useCallback((state) => state.agentName, []));
   const messages = useChatbotStore(useCallback((state) => state.messages, []));
   const sessionID = useChatbotStore(useCallback((state) => state.sessionID, []));
@@ -189,6 +337,47 @@ const ChatbotMessages = memo(() => {
       });
     },
     [sessionID, setMessages, setQuizId, setQuiz],
+  );
+
+  const handleFlashcardGenerated = useCallback(
+    (data: any) => {
+      //       {
+      //   "title": "Linear Algebra Fundamentals",
+      //   "subject": "mathematics",
+      //   "flashcards": [
+      //     {
+      //       "front": "What is a vector?",
+      //       "back": "A mathematical object with magnitude and direction",
+      //       "difficulty": "easy",
+      //       "tags": ["vectors", "basics"]
+      //     }
+      //   ]
+      // }
+
+      console.log("generated flashcards:", data);
+      const {intro_text, flashcard_data} = data;
+      const {flashcards, title} = flashcard_data;
+
+      setShowFlashcard(true);
+      setFlashcards(flashcards);
+      setFlashcardTitle(title);
+
+      const flashcardMessage = {
+        content: intro_text,
+        role: "PathAI",
+        conversation_id: sessionID,
+        category: "flashcard",
+        type: "flashcard_artifact",
+        title: title,
+        flashcards_data: flashcards,
+      };
+
+      setMessages((prev: any[]) => {
+        const filteredPrev = prev.filter((msg: any) => msg.type !== "thinking");
+        return [...filteredPrev, flashcardMessage];
+      });
+    },
+    [sessionID, setMessages, setFlashcards, setFlashcardTitle, setShowFlashcard],
   );
 
   const handleThinkingStart = useCallback(() => {
@@ -382,6 +571,7 @@ const ChatbotMessages = memo(() => {
     socket.on(events.RECONNECT, handleReconnect);
     socket.on(events.PATHAI_CHUNK, handleResponseChunk);
     socket.on(events.QUIZ_ARTIFACT_GENERATED, handleQuizArtifactGenerated);
+    socket.on(events.FLASHCARD_ARTIFACT_GENERATED, handleFlashcardGenerated);
     socket.on(events.THINKING_START, handleThinkingStart);
     socket.on(events.THINKING_END, handleThinkingEnd);
     socket.on(events.GENERATION_COMPLETE, handleGenerationComplete);
@@ -394,6 +584,7 @@ const ChatbotMessages = memo(() => {
       socket.off(events.RECONNECT, handleReconnect);
       socket.off(events.PATHAI_CHUNK, handleResponseChunk);
       socket.off(events.QUIZ_ARTIFACT_GENERATED, handleQuizArtifactGenerated);
+      socket.off(events.FLASHCARD_ARTIFACT_GENERATED, handleFlashcardGenerated);
       socket.off(events.THINKING_START, handleThinkingStart);
       socket.off(events.THINKING_END, handleThinkingEnd);
       socket.off(events.GENERATION_COMPLETE, handleGenerationComplete);
@@ -413,6 +604,7 @@ const ChatbotMessages = memo(() => {
     handleServerError,
     handleVisualizationStatusUpdate,
     handleVideoArtifactGenerated,
+    handleFlashcardGenerated,
   ]);
 
   if (mode === "quiz") return null;
@@ -446,7 +638,7 @@ const ChatbotMessages = memo(() => {
       <div
         className="flex-1 py-8 lg:px-8 xl:px-4 space-y-6 mx-auto w-full md:w-[39rem] lg:w-[55rem] scroll-container"
         ref={scrollContainerRef}
-        dir={isRTL ? 'rtl' : 'ltr'}
+        dir={isRTL ? "rtl" : "ltr"}
       >
         {messages.map((message: any, index: number) => {
           if (!message || typeof message.content === "undefined") return null;
@@ -512,7 +704,10 @@ const ChatbotMessages = memo(() => {
                     </div>
                     {message.content?.trim() ? (
                       <div className="grid items-center group gap-2 justify-end">
-                        <div className={`whitespace-pre-wrap py-2 px-4 lg:p-4 rounded-2xl rounded-br-sm bg-logo-primary border border-text-blue/20 ${isRTL ? 'text-right' : 'text-left'}`} dir={isRTL ? 'rtl' : 'ltr'}>
+                        <div
+                          className={`whitespace-pre-wrap py-2 px-4 lg:p-4 rounded-2xl rounded-br-sm bg-logo-primary border border-text-blue/20 ${isRTL ? "text-right" : "text-left"}`}
+                          dir={isRTL ? "rtl" : "ltr"}
+                        >
                           <HighlightedMessage
                             content={message.content}
                             attachments={message.attachments}
@@ -532,7 +727,10 @@ const ChatbotMessages = memo(() => {
                           <div className="relative"></div>
                         </div>
                         <div className="pt-2">
-                          <div className={`text-md animate-pulse text-shimmer-gray flex items-center ${isRTL ? 'text-right' : 'text-left'}`} dir={isRTL ? 'rtl' : 'ltr'}>
+                          <div
+                            className={`text-md animate-pulse text-shimmer-gray flex items-center ${isRTL ? "text-right" : "text-left"}`}
+                            dir={isRTL ? "rtl" : "ltr"}
+                          >
                             <span
                               key={thinkingMessageIndex}
                               className="animate-in fade-in duration-500"
@@ -551,7 +749,10 @@ const ChatbotMessages = memo(() => {
                           <div className="group w-full">
                             {message.content && (
                               <div className="py-1.5">
-                                <div className={`prose prose-sm max-w-none ${isRTL ? 'text-right' : 'text-left'}`} dir={isRTL ? 'rtl' : 'ltr'}>
+                                <div
+                                  className={`prose prose-sm max-w-none ${isRTL ? "text-right" : "text-left"}`}
+                                  dir={isRTL ? "rtl" : "ltr"}
+                                >
                                   <CustomMarkdown
                                     key={message.role !== "user" ? message.content : index}
                                     content={fixStreamingMarkdown(message.content)}
@@ -585,11 +786,42 @@ const ChatbotMessages = memo(() => {
                                 <div className="p-1 rounded-full transition-colors">
                                   <CopyButton selection={message.content} />
                                 </div>
-                                <div className="p-1 hover:bg-gray-50 text-text-blue/30 rounded-full transition-colors">
-                                  <ThumbsUp />
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </>
+                    ) : message.type === "flashcard_artifact" ? (
+                      <>
+                        <div className="flex-shrink-0">
+                          <div className="relative"></div>
+                        </div>
+                        <div className="flex-1 w-full">
+                          <div className="group w-full">
+                            {message.content && (
+                              <div className="py-1.5">
+                                <div
+                                  className={`prose prose-sm max-w-none ${isRTL ? "text-right" : "text-left"}`}
+                                  dir={isRTL ? "rtl" : "ltr"}
+                                >
+                                  <CustomMarkdown
+                                    key={message.role !== "user" ? message.content : index}
+                                    content={fixStreamingMarkdown(message.content)}
+                                  />
                                 </div>
-                                <div className="p-1 hover:bg-gray-50 text-text-blue/30 rounded-full transition-colors">
-                                  <ThumbsDown />
+                              </div>
+                            )}
+
+                            {/* Flashcard Stack Component */}
+                            <FlashcardStack
+                              flashcards={message.flashcards_data || []}
+                              title={message.title}
+                            />
+
+                            <div className="flex items-center mt-3 space-x-2 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+                              <div className="flex items-center space-x-1 p-1">
+                                <div className="p-1 rounded-full transition-colors">
+                                  <CopyButton selection={message.content} />
                                 </div>
                               </div>
                             </div>
@@ -624,7 +856,10 @@ const ChatbotMessages = memo(() => {
                           <div className="group w-full">
                             {message.content && (
                               <div className="py-1.5">
-                                <div className={`prose prose-sm max-w-none ${isRTL ? 'text-right' : 'text-left'}`} dir={isRTL ? 'rtl' : 'ltr'}>
+                                <div
+                                  className={`prose prose-sm max-w-none ${isRTL ? "text-right" : "text-left"}`}
+                                  dir={isRTL ? "rtl" : "ltr"}
+                                >
                                   <CustomMarkdown
                                     key={message.role !== "user" ? message.content : index}
                                     content={fixStreamingMarkdown(message.content)}
@@ -646,12 +881,6 @@ const ChatbotMessages = memo(() => {
                                 <div className="p-1 rounded-full transition-colors">
                                   <CopyButton selection={message.content} />
                                 </div>
-                                <div className="p-1 hover:bg-gray-50 text-text-blue/30 rounded-full transition-colors">
-                                  <ThumbsUp />
-                                </div>
-                                <div className="p-1 hover:bg-gray-50 text-text-blue/30 rounded-full transition-colors">
-                                  <ThumbsDown />
-                                </div>
                               </div>
                             </div>
                           </div>
@@ -666,7 +895,10 @@ const ChatbotMessages = memo(() => {
                           <div className="group">
                             {message.content && (
                               <div className="py-1.5">
-                                <div className={`prose prose-sm max-w-none ${isRTL ? 'text-right' : 'text-left'}`} dir={isRTL ? 'rtl' : 'ltr'}>
+                                <div
+                                  className={`prose prose-sm max-w-none ${isRTL ? "text-right" : "text-left"}`}
+                                  dir={isRTL ? "rtl" : "ltr"}
+                                >
                                   {/* add message stream here */}
                                   <Streamdown children={message.content} />
                                   {/* <CustomMarkdown
@@ -691,12 +923,6 @@ const ChatbotMessages = memo(() => {
                               <div className="flex items-center space-x-1 p-1">
                                 <div className="p-1  rounded-full transition-colors">
                                   <CopyButton selection={message.content} />
-                                </div>
-                                <div className="p-1 hover:bg-gray-50 rounded-full transition-colors">
-                                  <ThumbsUp />
-                                </div>
-                                <div className="p-1 hover:bg-gray-50 rounded-full transition-colors">
-                                  <ThumbsDown />
                                 </div>
                               </div>
                             </div>
