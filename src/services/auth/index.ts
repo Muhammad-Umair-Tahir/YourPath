@@ -66,7 +66,7 @@ export const loginUser = async (credentials: LoginRequest): Promise<APIResponse<
 export const verifyOTP = async (otpData: OTPRequest): Promise<APIResponse<AuthResponse>> => {
   try {
     const response: AxiosResponse<AuthResponse> = await api.POST(
-      '/v1/auth/verify-email',
+      '/api/v1/auth/verify-email',
       otpData
     );
 

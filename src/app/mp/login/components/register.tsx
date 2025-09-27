@@ -20,10 +20,10 @@ import {
   PenTool,
 } from "lucide-react";
 import stateStore from "@/store/zuStore";
-import {UserRegisterHandler} from "../../mpHandler/regloHandler";
 import * as Yup from "yup";
 import Link from "next/link";
 import {getUserLocation} from "@/data/constants";
+import { UserRegisterHandler } from "@/services/auth";
 
 const Register = () => {
   const [showPassword, setShowPassword] = useState(false);
