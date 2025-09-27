@@ -12,6 +12,7 @@ import { useRouter } from "next/navigation";
 import Cookies from "js-cookie";
 import {getDirtyFields} from "@/util/helpers";
 import { set } from "lodash";
+import { useTranslations } from 'next-intl';
 
 const SettingsContentArea = () => {
   const [successMessage, setSuccessMessage] = useState("");
@@ -21,6 +22,9 @@ const SettingsContentArea = () => {
   const [degree, setDegree] = useState(user?.degree || "");
   const [institution, setInstitution] = useState(user?.institution || "");
   const {locale, setLocale} = stateStore();
+  const t = useTranslations('mp/profile.preferences');
+  const tCommon = useTranslations('common');
+  const isRTL = locale === 'ur' || locale === 'pa';
   const router = useRouter();
 
   // Store initial values for change detection
@@ -109,7 +113,7 @@ const SettingsContentArea = () => {
 
       // Success handling: Update UI states after a brief delay for smooth animation
       setTimeout(() => {
-        setSuccessMessage("Profile updated successfully!");
+        setSuccessMessage(t('profileUpdateSuccess') || "Profile updated successfully!");
 
         // Update initial values to current values so future comparisons work correctly
         setInitialValues({
@@ -147,18 +151,18 @@ const SettingsContentArea = () => {
   };
 
   return (
-    <>
+    <div className={`w-full ${isRTL ? 'text-right' : 'text-left'}`} dir={isRTL ? 'rtl' : 'ltr'}>
       {/* Settings Header */}
       <SettingsHeader />
 
-      <div className="flex flex-row justify-between items-center mb-6">
-        <div>
-          <h3 className="text-xl font-medium mt-8 mb-4">Select language</h3>
-          <p className="text-sm text-gray-500">Choose your preferred language</p>
+      <div className={`flex items-center mb-6 ${isRTL ? 'flex-row-reverse justify-between' : 'flex-row justify-between'}`}>
+        <div className={`${isRTL ? 'text-right' : 'text-left'}`}>
+          <h3 className="text-xl font-medium mt-8 mb-4">{t('language')}</h3>
+          <p className="text-sm text-gray-500">{tCommon('selectLanguage')}</p>
         </div>
         <div>
           <select
-            className="border border-gray-300 rounded-md p-2"
+            className={`border border-gray-300 rounded-md p-2 ${isRTL ? 'pl-5' : 'pr-5'}`}
             value={locale || "en"}
             onChange={(event) => {
               setLocale(event.target.value);
@@ -174,23 +178,26 @@ const SettingsContentArea = () => {
       </div>
 
       {/* Theme Selector */}
-      <div className="grid grid-cols-3 gap-2 mb-6">
-        <ThemeButton label="Light" icon={<Sun />} isActive={theme === "light"} value="light" />
-        <ThemeButton label="Dark" icon={<Moon />} isActive={theme === "dark"} value="dark" />
-        <ThemeButton
-          label="System"
-          icon={<Monitor />}
-          isActive={theme === "system"}
-          value="system"
-        />
+      <div className="mb-6">
+        <h3 className="text-xl font-medium mb-4">{t('theme')}</h3>
+        <div className="grid grid-cols-3 gap-2">
+          <ThemeButton label={t('light')} icon={<Sun />} isActive={theme === "light"} value="light" />
+          <ThemeButton label={t('dark')} icon={<Moon />} isActive={theme === "dark"} value="dark" />
+          <ThemeButton
+            label={t('system')}
+            icon={<Monitor />}
+            isActive={theme === "system"}
+            value="system"
+          />
+        </div>
       </div>
 
       {/* Academic Information */}
-      <h3 className="text-xl font-medium mt-8 mb-4">Customize Your Profile</h3>
-      <div className="grid md:grid-cols-2 grid-cols-1 gap-4 mb-6">
+      <h3 className="text-xl font-medium mt-8 mb-4">{t('customizeYourProfile')}</h3>
+      <div className={`grid md:grid-cols-2 grid-cols-1 gap-4 mb-6 ${isRTL ? 'text-right' : 'text-left'}`}>
         <SettingInput
-          label="Degree"
-          description="Your degree or field of study"
+          label={t('degree.title')}
+          description={t('degree.subtitle')}
           type="text"
           value={degree}
           onChange={(e) => {
@@ -198,8 +205,8 @@ const SettingsContentArea = () => {
           }}
         />
         <SettingInput
-          label="Institution"
-          description="University or educational institution"
+          label={t('institution.title')}
+          description={t('institution.subtitle')}
           type="text"
           value={institution}
           onChange={(e) => {
@@ -210,8 +217,8 @@ const SettingsContentArea = () => {
 
       <div className="mb-16">
         <SettingInput
-          label="Bio"
-          description="Tell PathAI about yourself"
+          label={t('bio.title')}
+          description={t('bio.subtitle')}
           type="textarea"
           value={bio}
           onChange={(e) => {
@@ -222,23 +229,23 @@ const SettingsContentArea = () => {
 
       {/* Floating Save Button - with animation */}
       <div
-        className={`fixed bottom-8 right-8 z-50 transition-all duration-500 ease-in-out ${
+        className={`fixed bottom-8 ${isRTL ? 'left-8' : 'right-8'} z-50 transition-all duration-500 ease-in-out ${
           isVisible ? "translate-y-0 opacity-100" : "translate-y-20 opacity-0 pointer-events-none"
         } ${isSubmitting ? "translate-y-20 opacity-0" : ""}`}
       >
         <button
           disabled={isSubmitting}
-          className="px-6 py-3 bg-logo-primary text-white rounded-full shadow-lg hover:bg-logo-primary/90 transition-all flex items-center gap-2"
+          className={`px-6 py-3 bg-logo-primary text-white rounded-full shadow-lg hover:bg-logo-primary/90 transition-all flex items-center gap-2 ${isRTL ? 'flex-row-reverse' : ''}`}
           onClick={handleSaveChanges}
         >
           <Save size={18} />
-          <span>Save Changes</span>
+          <span>{tCommon('save')} {t('changes') || 'Changes'}</span>
         </button>
       </div>
 
       {/* Messages */}
       <MessageDisplay successMessage={successMessage} errorMessage={errorMessage} />
-    </>
+    </div>
   );
 };
 

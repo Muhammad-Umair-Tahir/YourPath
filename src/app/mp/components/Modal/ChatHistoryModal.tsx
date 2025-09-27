@@ -8,6 +8,8 @@ import { useChatbotStore } from "../../store/chatbotStore";
 import { useRouter } from "next/navigation";
 import { clearChat } from "../../mpHandler/chatbotChatHandler";
 import { getChats, handleNewChat } from "@/services/llmChat";
+import { useTranslations } from "next-intl";
+import Cookies from "js-cookie";
 interface ChatItem {
   id: string;
   title: string;
@@ -17,6 +19,12 @@ interface ChatItem {
 }
 
 const ChatHistoryModal = ({ setShowChatHistory }: { setShowChatHistory: (value: boolean) => void }) => {
+  // Translations and RTL support
+  const t = useTranslations("mp/chat.chatHistory");
+  const common = useTranslations("common");
+  const locale = Cookies.get("locale") || "en";
+  const isRTL = locale === "ur" || locale === "pa";
+  
   const [deleteChat, setDeleteChat] = useState<boolean>(false);
   const [deleteChatId, setDeleteChatId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
@@ -67,9 +75,9 @@ const ChatHistoryModal = ({ setShowChatHistory }: { setShowChatHistory: (value: 
     const diffInDays = Math.floor((now.getTime() - date.getTime()) / (1000 * 60 * 60 * 24));
 
     if (diffInDays <= 7) {
-      if (diffInDays === 0) return "Today";
-      if (diffInDays === 1) return "Yesterday";
-      return `${diffInDays} days ago`;
+      if (diffInDays === 0) return t("today");
+      if (diffInDays === 1) return t("yesterday");
+      return t("daysAgo", { days: diffInDays });
     }
 
     // Format as YYYY-MM-DD
@@ -173,6 +181,7 @@ const ChatHistoryModal = ({ setShowChatHistory }: { setShowChatHistory: (value: 
           animate={{ scale: 1, opacity: 1 }}
           transition={{ type: "spring", damping: 25, stiffness: 300 }}
           className="bg-white/90 rounded-none md:rounded-xl shadow-2xl w-full md:max-w-3xl h-full md:h-[60vh] flex overflow-hidden border-0 md:border border-gray-200"
+          dir={isRTL ? 'rtl' : 'ltr'}
         >
           {/* Left panel - Chat list */}
           <div className="w-full border-r border-gray-200 flex flex-col">
@@ -182,12 +191,12 @@ const ChatHistoryModal = ({ setShowChatHistory }: { setShowChatHistory: (value: 
                 <input
                   ref={searchInputRef}
                   type="text"
-                  placeholder="Search conversations..."
+                  placeholder={t("placeholder")}
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full py-2.5 pl-10 pr-4 rounded-xl text-dark-custom-dark-blue bg-transparent focus:outline-none focus:ring-2 focus:ring-neutral-300 transition-all"
+                  className={`w-full py-2.5 ${isRTL ? 'pr-10 pl-4 text-right' : 'pl-10 pr-4 text-left'} rounded-xl text-dark-custom-dark-blue bg-transparent focus:outline-none focus:ring-2 focus:ring-neutral-300 transition-all`}
                 />
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-5 w-5" />
+                <Search className={`absolute ${isRTL ? 'right-3' : 'left-3'} top-1/2 transform -translate-y-1/2 text-gray-400 h-5 w-5`} />
                 <button
                   onClick={() => {
                     setShowChatHistory(false);
@@ -197,9 +206,9 @@ const ChatHistoryModal = ({ setShowChatHistory }: { setShowChatHistory: (value: 
                   <X className="h-5 w-5" />
                 </button>
               </div>
-              <div onClick={newChatHandler} className="text-gray-600 hover:bg-neutral-200 rounded-md pl-1 cursor-pointer flex flex-row gap-2 items-center py-2 md:py-1 transition-all">
+              <div onClick={newChatHandler} className={`text-gray-600 hover:bg-neutral-200 rounded-md ${isRTL ? 'pr-1' : 'pl-1'} cursor-pointer flex ${isRTL ? 'flex-row-reverse' : 'flex-row'} gap-2 items-center py-2 md:py-1 transition-all`}>
                 <Plus className="h-4 w-4" />
-                <p>New chat</p>
+                <p>{t("newChat")}</p>
               </div>
             </div>
 
@@ -216,10 +225,10 @@ const ChatHistoryModal = ({ setShowChatHistory }: { setShowChatHistory: (value: 
                     <div key={chat.id} className="group flex">
                       <li
                         onClick={() => handleSelectChat(chat.id)}
-                        className={`cursor-pointer text-dark-custom-dark-blue w-full flex justify-between items-center px-4 py-4 md:py-3 hover:bg-gray-100 transition-colors ${selectedChat === chat.id ? "bg-blue-50 border-l-4 border-blue-500" : ""
+                        className={`cursor-pointer text-dark-custom-dark-blue w-full flex justify-between items-center px-4 py-4 md:py-3 hover:bg-gray-100 transition-colors ${selectedChat === chat.id ? `bg-blue-50 ${isRTL ? 'border-r-4' : 'border-l-4'} border-blue-500` : ""
                           }`}
                       >
-                        <div className="flex-1 min-w-0">
+                        <div className={`flex-1 min-w-0 ${isRTL ? 'text-right' : 'text-left'}`}>
                           <p
                             className={`text-sm truncate ${selectedChat === chat.id ? "font-medium text-blue-600" : ""}`}
                           >
@@ -242,133 +251,53 @@ const ChatHistoryModal = ({ setShowChatHistory }: { setShowChatHistory: (value: 
                   ))}
                 </ul>
               ) : (
-                <div className="flex flex-col items-center justify-center h-60 px-4 text-center">
+                <div className={`flex flex-col items-center justify-center h-60 px-4 ${isRTL ? 'text-center' : 'text-center'}`}>
                   <div className="w-16 h-16 rounded-full bg-gray-100 flex items-center justify-center mb-4">
                     <Search className="h-8 w-8 text-gray-400" />
                   </div>
                   <p className="text-gray-700 font-medium">
-                    {searchQuery ? "No conversations found" : "No chats available"}
+                    {searchQuery ? t("noChatsFound") : t("noChatsAvailable")}
                   </p>
                   <p className="text-sm text-gray-500 mt-1 max-w-xs">
                     {searchQuery
-                      ? `We couldn't find any conversations matching "${searchQuery}"`
-                      : "You don't have any previous chats yet"}
+                      ? t("noChatsFoundMessage", { query: searchQuery })
+                      : t("noChatsAvailableMessage")}
                   </p>
                   {searchQuery && (
                     <button
                       onClick={() => setSearchQuery("")}
                       className="mt-4 text-blue-500 hover:text-blue-600 text-sm font-medium"
                     >
-                      Clear search
+                      {t("clearSearch")}
                     </button>
                   )}
                 </div>
               )}
             </div>
           </div>
-
-          {/* Right panel - Preview (keep your existing preview panel) */}
-          {/* Right panel - Preview */}
-          {/* <div className="hidden md:flex md:w-1/2 lg:w-3/5 flex-col bg-gray-50 relative">
-            {selectedChat ? (
-              <motion.div
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.2 }}
-                className="flex flex-col h-full"
-              >
-                <div className="p-6 border-b border-gray-200">
-                  <h2 className="text-xl font-semibold text-gray-800">
-                    {selectedChatDetails?.title}
-                  </h2>
-                  <p className="text-sm text-gray-500 mt-1 flex items-center gap-1.5">
-                    <Clock className="h-3.5 w-3.5" />
-                  </p>
-                </div>
-
-                <div className="flex-1 p-6 overflow-y-auto custom-scrollbar">
-                  <div className="bg-white rounded-xl p-5 shadow-sm border border-gray-200">
-                    <p className="text-gray-700 leading-relaxed">{selectedChatDetails?.preview}</p>
-                  </div>
-
-                  <div className="mt-8 space-y-6">
-                    <div className="flex items-start justify-end flex-row-reverse gap-3">
-                      <div className="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center flex-shrink-0">
-                        <span className="text-blue-600 font-medium text-sm">U</span>
-                      </div>
-                      <div className="bg-blue-50 rounded-2xl rounded-tl-none px-4 py-3 max-w-md">
-                        <p className="text-gray-800">
-                          How can I implement this feature in my application?
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="flex items-start gap-3 justify-start flex-row-reverse">
-                      <div className="bg-blue-500 rounded-2xl rounded-tr-none px-4 py-3 max-w-md">
-                        <p className="text-white">
-                          I can help you implement that feature. Let&apos;s break it down into
-                          steps...
-                        </p>
-                      </div>
-                      <div className="w-8 h-8 rounded-full bg-blue-600 flex items-center justify-center flex-shrink-0">
-                        <span className="text-white font-medium text-sm">AI</span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="p-6 border-t border-gray-200">
-                  <button
-                    onClick={() => setShowChatHistory(false)}
-                    className="flex items-center gap-2 bg-blue-500 hover:bg-blue-600 text-white py-2.5 px-5 rounded-xl transition-colors font-medium shadow-sm"
-                  >
-                    <MessageSquare className="h-4 w-4" />
-                    <span>Continue conversation</span>
-                  </button>
-                </div>
-              </motion.div>
-            ) : (
-              <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                className="flex flex-col items-center justify-center h-full text-center p-6"
-              >
-                <div className="w-20 h-20 rounded-full bg-gray-100 flex items-center justify-center mb-6">
-                  <History className="h-10 w-10 text-gray-400" />
-                </div>
-                <h2 className="text-xl font-semibold text-gray-800 mb-3">
-                  Select a conversation to preview
-                </h2>
-                <p className="text-gray-500 max-w-sm">
-                  Choose from your chat history or create a new conversation to get started
-                </p>
-              </motion.div>
-            )}
-          </div>
-           */}
         </motion.div>
       </motion.div>
       {deleteChat && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-[9999] p-4">
-          <div className="bg-white dark:bg-dark-custom-blue p-6 rounded-lg shadow-lg w-full max-w-md mx-4">
-            <h2 className="text-xl font-bold mb-4 text-black dark:text-dark-primary-text">
-              Confirm Deletion
+          <div className="bg-white dark:bg-dark-custom-blue p-6 rounded-lg shadow-lg w-full max-w-md mx-4" dir={isRTL ? 'rtl' : 'ltr'}>
+            <h2 className={`text-xl font-bold mb-4 text-black dark:text-dark-primary-text ${isRTL ? 'text-right' : 'text-left'}`}>
+              {t("confirmDeletion")}
             </h2>
-            <p className="mb-6 text-black dark:text-dark-primary-text">
-              Are you sure you want to delete your chats?
+            <p className={`mb-6 text-black dark:text-dark-primary-text ${isRTL ? 'text-right' : 'text-left'}`}>
+              {t("deleteConfirmMessage")}
             </p>
-            <div className="flex justify-end space-x-4">
-              {/* <button
-            onClick={onClose}
-            className="px-4 py-2 bg-gray-300 text-black rounded hover:bg-gray-400 transition-colors"
-          >
-            Cancel
-          </button> */}
+            <div className={`flex ${isRTL ? 'justify-start flex-row-reverse' : 'justify-end'} space-x-4 ${isRTL ? 'space-x-reverse' : ''}`}>
+              <button
+                onClick={() => setDeleteChat(false)}
+                className="px-4 py-2 bg-gray-500 text-white rounded hover:bg-gray-600 transition-colors"
+              >
+                {common("cancel")}
+              </button>
               <button
                 onClick={handleClearChat}
                 className="px-4 py-2 bg-red-500 text-white rounded hover:bg-red-600 transition-colors"
               >
-                Delete
+                {t("delete")}
               </button>
             </div>
           </div>

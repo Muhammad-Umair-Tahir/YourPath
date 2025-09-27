@@ -26,7 +26,7 @@ export default function RootLayout({
   return (
     <QueryProvider>
       <ToastProvider>
-        <div className={`flex min-h-screen flex-col`}>
+        <div className={`flex min-h-screen md:flex-row flex-col`}>
           {locale === "en" && <AppSidebar />}
           <main className="flex-1 relative lg:overflow-y-auto lg:h-screen">{children}</main>
           {locale !== "en" && <AppSidebar />}
