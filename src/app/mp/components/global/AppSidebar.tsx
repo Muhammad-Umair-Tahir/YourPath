@@ -177,7 +177,7 @@ const AppSidebar = ({onNewChat, onSearch, className}: AppSidebarProps) => {
 
   // Shared button styles (Material-like)
   const baseBtn =
-    "flex items-center gap-3 rounded-md px-3 py-2 text-sm transition-all duration-150 hover:bg-slate-50";
+    "flex items-center gap-3 rounded-md px-3 py-2 text-sm transition-all duration-150 hover:bg-white/20 text-slate-900";
   const iconBtn =
     "flex items-center justify-center rounded-full p-2 transition-all duration-150 hover:scale-105";
 
@@ -241,7 +241,7 @@ const AppSidebar = ({onNewChat, onSearch, className}: AppSidebarProps) => {
         transition={{ type: "spring", stiffness: 300, damping: 30 }}
         style={{ width: isCollapsed ? 80 : 288 }}
         className={[
-          "hidden lg:flex lg:flex-col bg-white shadow-md lg:sticky lg:top-6 lg:h-[calc(100vh-48px)] overflow-hidden z-[80] rounded-lg m-3",
+          "hidden lg:flex lg:flex-col bg-gradient-to-br from-amber-50 via-orange-50 to-yellow-50 shadow-md lg:sticky lg:top-6 lg:h-[calc(100vh-48px)] overflow-hidden z-[80] rounded-lg m-3",
           isRTL ? "lg:order-last" : "",
           className || "",
         ].join(" ")}
@@ -293,13 +293,13 @@ const AppSidebar = ({onNewChat, onSearch, className}: AppSidebarProps) => {
                   onClick={handleNewChatClick}
                   title={t('newChat')}
                 >
-                  <div className="w-11 h-11 bg-indigo-600 rounded-full flex items-center justify-center shadow-sm">
+                  <div className="w-11 h-11 bg-gradient-to-tr from-amber-500 to-orange-500 rounded-full flex items-center justify-center shadow-sm">
                     <Plus className="h-5 w-5 text-white" />
                   </div>
                 </button>
                 <button className={iconBtn} aria-label={t('searchChats')} onClick={handleSearch} title={t('searchChats')}>
-                  <div className="w-11 h-11 bg-white rounded-full flex items-center justify-center shadow-sm ring-1 ring-slate-100">
-                    <Search className="h-5 w-5 text-slate-700" />
+                  <div className="w-11 h-11 bg-white/90 rounded-full flex items-center justify-center shadow-sm ring-1 ring-white/50">
+                    <Search className="h-5 w-5 text-slate-800" />
                   </div>
                 </button>
                 <button
@@ -308,8 +308,8 @@ const AppSidebar = ({onNewChat, onSearch, className}: AppSidebarProps) => {
                   onClick={() => setShowChatHistory(true)}
                   title={t('history')}
                 >
-                  <div className="w-11 h-11 bg-white rounded-full flex items-center justify-center shadow-sm ring-1 ring-slate-100">
-                    <HistoryIcon className="h-5 w-5 text-slate-700" />
+                  <div className="w-11 h-11 bg-white/90 rounded-full flex items-center justify-center shadow-sm ring-1 ring-white/50">
+                    <HistoryIcon className="h-5 w-5 text-slate-800" />
                   </div>
                 </button>
               </motion.div>
@@ -323,14 +323,14 @@ const AppSidebar = ({onNewChat, onSearch, className}: AppSidebarProps) => {
                 className="flex flex-col gap-2"
               >
                 <button className={`${baseBtn} ${isRTL ? 'flex-row-reverse' : ''}`} onClick={handleNewChatClick}>
-                  <div className="p-2 bg-indigo-600 rounded-md">
+                  <div className="p-2 bg-gradient-to-tr from-amber-500 to-orange-500 rounded-md">
                     <Plus className="h-4 w-4 text-white" />
                   </div>
                   <span className="text-slate-900">{t('newChat')}</span>
                 </button>
                 <button className={`${baseBtn} ${isRTL ? 'flex-row-reverse' : ''}`} onClick={handleSearch}>
-                  <div className="p-2 bg-slate-50 rounded-md">
-                    <Search className="h-4 w-4 text-slate-600" />
+                  <div className="p-2 bg-white/20 rounded-md">
+                    <Search className="h-4 w-4 text-slate-800" />
                   </div>
                   <span className="text-slate-900">{t('searchChats')}</span>
                 </button>
@@ -346,13 +346,13 @@ const AppSidebar = ({onNewChat, onSearch, className}: AppSidebarProps) => {
                 onClick={() => setHistoryOpen((o) => !o)}
                 aria-expanded={historyOpen}
               >
-                <HistoryIcon className="h-5 w-5 text-text-blue" />
-                <span className="text-gray-800">{t('history')}</span>
+                <HistoryIcon className="h-5 w-5 text-amber-700" />
+                <span className="text-slate-900">{t('history')}</span>
               </button>
 
               {historyOpen && (
                 <div className="relative">
-                  <span aria-hidden className={`absolute ${isRTL ? 'right-[22px]' : 'left-[22px]'} top-0 bottom-1 w-px bg-gray-200`} />
+                  <span aria-hidden className={`absolute ${isRTL ? 'right-[22px]' : 'left-[22px]'} top-0 bottom-1 w-px bg-transparent`} />
 
                   <div className={`${isRTL ? 'pr-6 pl-1' : 'pl-6 pr-1'} overflow-y-auto`} style={{ maxHeight: "calc(100vh - 260px)" }}>
                     {(!mounted || loadingChats) && (
@@ -368,27 +368,23 @@ const AppSidebar = ({onNewChat, onSearch, className}: AppSidebarProps) => {
                     )}
 
                     {mounted && !loadingChats && (
-                      <div className="space-y-3">
-                        {groupedChats.map(([group, items]) => (
+                      <div className="space-y-4">
+                        {groupedChats.map(([group, items], groupIndex) => (
                           <div key={group}>
-                            <div className="text-[11px] uppercase tracking-wide text-gray-400 px-2">{group}</div>
+                            <div className={`text-[11px] uppercase tracking-wide text-gray-400 px-2 py-1 ${groupIndex > 0 ? 'border-t border-gray-200 pt-3' : ''}`}>
+                              {group}
+                            </div>
                             <ul className="mt-1 space-y-2">
                               {items.map((c) => {
                                 const isActive = activeChatParam === c.chat_id;
                                 return (
                                   <li key={c.chat_id} className="animate-in fade-in slide-in-from-left-1 duration-200">
                                     <button
-                                      className={`w-full flex items-center gap-3 ${isRTL ? 'text-right flex-row-reverse' : 'text-left'} px-3 py-2 rounded-md transition-colors ${isActive ? 'bg-indigo-50 ring-1 ring-indigo-100' : 'hover:bg-slate-50'}`}
+                                      className={`w-full flex items-center text-left px-3 py-2 rounded-md transition-colors ${isActive ? 'bg-indigo-50 ring-1 ring-indigo-100' : 'hover:bg-slate-50'}`}
                                       onClick={() => router.push(`/mp/chatbot?chat=${encodeURIComponent(c.chat_id)}`)}
                                     >
-                                      <div className={`flex-shrink-0 w-10 h-10 rounded-full flex items-center justify-center font-medium ${isActive ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-700'}`}>
-                                        {c.title ? c.title.charAt(0).toUpperCase() : 'C'}
-                                      </div>
                                       <div className="min-w-0">
-                                        <div className={`flex items-center gap-2 ${isRTL ? 'flex-row-reverse' : ''}`}>
-                                          <span className={`truncate text-sm ${isActive ? 'text-indigo-800' : 'text-slate-800'}`}>{c.title || c.chat_id}</span>
-                                          <span className={`text-[11px] text-slate-500 ${isRTL ? 'mr-auto' : 'ml-auto'}`}>{c.last_updated ? new Date(c.last_updated).toLocaleDateString() : ''}</span>
-                                        </div>
+                                        <span className={`truncate text-sm ${isActive ? 'text-amber-800' : 'text-slate-800'}`}>{c.title || c.chat_id}</span>
                                       </div>
                                     </button>
                                   </li>
@@ -406,8 +402,8 @@ const AppSidebar = ({onNewChat, onSearch, className}: AppSidebarProps) => {
           )}
         </div>
 
-        {/* Footer / Profile */}
-        <div className="mt-auto border-t border-gray-100 p-3">
+  {/* Footer / Profile */}
+  <div className="mt-auto p-3">
           <AnimatePresence initial={false} mode="wait">
             {isCollapsed ? (
               <motion.div
@@ -429,12 +425,12 @@ const AppSidebar = ({onNewChat, onSearch, className}: AppSidebarProps) => {
                 exit={{ opacity: 0, y: 8 }}
                 transition={{ duration: 0.18 }}
                 onClick={() => setOpen(!open)}
-                className={`flex items-center gap-3 cursor-pointer ${isRTL ? 'flex-row-reverse' : ''}`}
+                className="flex items-center gap-3 cursor-pointer"
               >
-                <ProfileDropdown placement={isRTL ? "top-left" : "top-right"} open={open} setOpen={setOpen} />
+                <ProfileDropdown placement="top-right" open={open} setOpen={setOpen} />
                 <div className="min-w-0">
-                  <p className={`truncate text-sm font-medium text-gray-800 ${isRTL ? 'text-right' : ''}`}>{userDisplayName}</p>
-                  {user?.email && <p className={`truncate text-xs text-gray-500 ${isRTL ? 'text-right' : ''}`}>{user.email}</p>}
+                  <p className="truncate text-sm font-medium text-gray-800">{userDisplayName}</p>
+                  {user?.email && <p className="truncate text-xs text-gray-500">{user.email}</p>}
                 </div>
               </motion.div>
             )}
@@ -453,9 +449,9 @@ const AppSidebar = ({onNewChat, onSearch, className}: AppSidebarProps) => {
         <div className="absolute inset-0 bg-black/30" />
         <div
           className={[
-            `absolute ${isRTL ? 'right-0' : 'left-0'} top-0 h-full w-72 bg-back-white ${isRTL ? 'border-l' : 'border-r'} border-gray-200 shadow-xl`,
+            "absolute left-0 top-0 h-full w-72 bg-back-white border-r border-gray-200 shadow-xl",
             "transition-transform duration-200 ease-out flex flex-col",
-            mobileOpen ? "translate-x-0" : (isRTL ? "translate-x-full" : "-translate-x-full"),
+            mobileOpen ? "translate-x-0" : "-translate-x-full",
           ].join(" ")}
           onClick={(e) => e.stopPropagation()}
         >
@@ -466,35 +462,35 @@ const AppSidebar = ({onNewChat, onSearch, className}: AppSidebarProps) => {
           {/* Drawer actions same as expanded */}
           <div className="p-3 space-y-1 flex-1 overflow-hidden">
             <button
-              className={`${baseBtn} ${isRTL ? 'flex-row-reverse' : ''}`}
+              className={baseBtn}
               onClick={() => {
                 handleNewChatClick();
                 setMobileOpen(false);
               }}
             >
               <Plus className="h-5 w-5 text-gray-700" />
-              <span className="text-gray-800">{t('newChat')}</span>
+              <span className="text-gray-800">New chat</span>
             </button>
             <button
-              className={`${baseBtn} ${isRTL ? 'flex-row-reverse' : ''}`}
+              className={baseBtn}
               onClick={() => {
                 handleSearch();
                 setMobileOpen(false);
               }}
             >
               <Search className="h-5 w-5 text-gray-700" />
-              <span className="text-gray-800">{t('searchChats')}</span>
+              <span className="text-gray-800">Search chats</span>
             </button>
 
             {/* Mobile History Dropdown */}
             <div className="">
               <button
-                className={`${baseBtn} w-full ${isRTL ? 'flex-row-reverse' : ''}`}
+                className={`${baseBtn} w-full`}
                 onClick={() => setHistoryOpen((o) => !o)}
                 aria-expanded={historyOpen}
               >
                 <HistoryIcon className="h-5 w-5 text-gray-700" />
-                <span className="text-gray-800">{t('history')}</span>
+                <span className="text-gray-800">History</span>
               </button>
 
               {historyOpen && (
@@ -502,28 +498,28 @@ const AppSidebar = ({onNewChat, onSearch, className}: AppSidebarProps) => {
                   {/* vertical thread line under the history icon, centered beneath it */}
                   <span
                     aria-hidden
-                    className={`absolute ${isRTL ? 'right-[22px]' : 'left-[22px]'} top-0 bottom-1 w-px bg-gray-200`}
+                    className="absolute left-[22px] top-0 bottom-1 w-px bg-gray-200"
                   />
 
                   <div
-                    className={`${isRTL ? 'pr-6 pl-1' : 'pl-6 pr-1'} overflow-y-auto`}
+                    className="pl-6 overflow-y-auto pr-1"
                     style={{maxHeight: "calc(100vh - 300px)"}}
                   >
                     {(!mounted || loadingChats) && (
-                      <div className="text-xs text-gray-500 px-3 py-2">{t('loadingChats')}</div>
+                      <div className="text-xs text-gray-500 px-3 py-2">Loading chats...</div>
                     )}
                     {mounted && !loadingChats && chatError && (
                       <div className="text-xs text-red-500 px-3 py-2">{chatError}</div>
                     )}
                     {mounted && !loadingChats && !chatError && chats.length === 0 && (
-                      <div className="text-xs text-gray-400 px-3 py-2">{t('noChatsYet')}</div>
+                      <div className="text-xs text-gray-400 px-3 py-2">No chats yet</div>
                     )}
 
                     {mounted && !loadingChats && (
-                      <div className="space-y-3">
-                        {groupedChats.map(([group, items]) => (
+                      <div className="space-y-4">
+                        {groupedChats.map(([group, items], groupIndex) => (
                           <div key={group}>
-                            <div className="text-[11px] uppercase tracking-wide text-gray-400 px-2">
+                            <div className={`text-[11px] uppercase tracking-wide text-gray-400 px-2 py-1 ${groupIndex > 0 ? 'border-t border-gray-200 pt-3' : ''}`}>
                               {group}
                             </div>
                             <ul className="mt-1 space-y-2">
@@ -532,20 +528,14 @@ const AppSidebar = ({onNewChat, onSearch, className}: AppSidebarProps) => {
                                 return (
                                   <li key={c.chat_id} className="animate-in fade-in slide-in-from-left-1 duration-200">
                                     <button
-                                      className={`w-full flex items-center gap-3 ${isRTL ? 'text-right flex-row-reverse' : 'text-left'} px-3 py-2 rounded-md transition-colors ${isActive ? 'bg-indigo-50 ring-1 ring-indigo-100' : 'hover:bg-slate-50'}`}
+                                      className={`w-full flex items-center text-left px-3 py-2 rounded-md transition-colors ${isActive ? 'bg-indigo-50 ring-1 ring-indigo-100' : 'hover:bg-slate-50'}`}
                                       onClick={() => {
                                         router.push(`/mp/chatbot?chat=${encodeURIComponent(c.chat_id)}`);
                                         setMobileOpen(false);
                                       }}
                                     >
-                                      <div className={`flex-shrink-0 w-10 h-10 rounded-full flex items-center justify-center font-medium ${isActive ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-700'}`}>
-                                        {c.title ? c.title.charAt(0).toUpperCase() : 'C'}
-                                      </div>
                                       <div className="min-w-0">
-                                        <div className={`flex items-center gap-2 ${isRTL ? 'flex-row-reverse' : ''}`}>
-                                          <span className={`truncate text-sm ${isActive ? 'text-indigo-800' : 'text-slate-800'}`}>{c.title || c.chat_id}</span>
-                                          <span className={`text-[11px] text-slate-500 ${isRTL ? 'mr-auto' : 'ml-auto'}`}>{c.last_updated ? new Date(c.last_updated).toLocaleDateString() : ''}</span>
-                                        </div>
+                                        <span className={`truncate text-sm ${isActive ? 'text-indigo-800' : 'text-slate-800'}`}>{c.title || c.chat_id}</span>
                                       </div>
                                     </button>
                                   </li>
@@ -562,11 +552,11 @@ const AppSidebar = ({onNewChat, onSearch, className}: AppSidebarProps) => {
             </div>
           </div>
           <div className="mt-auto border-t border-gray-100 p-3">
-            <div onClick={() => setOpen(!open)} className={`flex items-center gap-3 cursor-pointer ${isRTL ? 'flex-row-reverse' : ''}`}>
-              <ProfileDropdown placement={isRTL ? "top-left" : "top-right"} open={open} setOpen={setOpen} />
+            <div onClick={() => setOpen(!open)} className="flex items-center gap-3 cursor-pointer">
+              <ProfileDropdown placement="top-right" open={open} setOpen={setOpen} />
               <div className="min-w-0">
-                <p className={`truncate text-sm font-medium text-gray-800 ${isRTL ? 'text-right' : ''}`}>{userDisplayName}</p>
-                {user?.email && <p className={`truncate text-xs text-gray-500 ${isRTL ? 'text-right' : ''}`}>{user.email}</p>}
+                <p className="truncate text-sm font-medium text-gray-800">{userDisplayName}</p>
+                {user?.email && <p className="truncate text-xs text-gray-500">{user.email}</p>}
               </div>
             </div>
           </div>

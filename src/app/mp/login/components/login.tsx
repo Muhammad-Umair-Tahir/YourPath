@@ -103,10 +103,10 @@ const Login = () => {
                   <GraduationCap className="w-8 h-8 text-white drop-shadow-sm" />
                 </div>
               </div>
-              <h1 className="text-3xl font-bold bg-gradient-to-r from-slate-800 via-amber-800 to-slate-800 bg-clip-text text-transparent animate-in fade-in slide-in-from-top-2 duration-1000 font-[cursive]">
+              <h1 className="text-3xl font-bold bg-gradient-to-r from-slate-800 via-amber-800 to-slate-800 bg-clip-text text-transparent animate-in fade-in slide-in-from-top-2 duration-1000">
                 Welcome back!
               </h1>
-              <p className="text-slate-600 animate-in fade-in slide-in-from-bottom-2 duration-1000 delay-200 font-[cursive]">
+              <p className="text-slate-600 animate-in fade-in slide-in-from-bottom-2 duration-1000 delay-200">
                 Continue your learning journey with YourPath
               </p>
             </div>
@@ -155,7 +155,7 @@ const Login = () => {
                       type="email"
                       name="email"
                       placeholder="student@innovista.edu"
-                      className="w-full pl-10 pr-4 border-0 bg-transparent text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-0 relative z-10 text-base font-[cursive] leading-6 h-6 pt-1.5 pb-0"
+                      className="w-full pl-10 pr-4 border-0 bg-transparent text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-0 relative z-10 text-base leading-6 h-6 pt-1.5 pb-0"
                       required
                     />
                   </div>
@@ -167,7 +167,7 @@ const Login = () => {
                       type={showPassword ? "text" : "password"}
                       name="password"
                       placeholder="••••"
-                      className="w-full pl-10 pr-12 border-0 bg-transparent text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-0 relative z-10 text-base font-[cursive] leading-6 h-6 pt-1.5 pb-0"
+                      className="w-full pl-10 pr-12 border-0 bg-transparent text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-0 relative z-10 text-base leading-6 h-6 pt-1.5 pb-0"
                       required
                     />
                     <button
@@ -182,7 +182,7 @@ const Login = () => {
 
                   {/* Forgot Password - positioned on third line */}
                   <div className="flex justify-end mt-6 relative transform translate-y-11">
-                    <Link href="/mp/login/forgot_password" className="text-sm text-slate-600 hover:text-amber-700 transition-colors duration-200 hover:underline font-[cursive]">
+                    <Link href="/mp/login/forgot_password" className="text-sm text-slate-600 hover:text-amber-700 transition-colors duration-200 hover:underline">
                       Forgot Password?
                     </Link>
                   </div>
@@ -191,7 +191,7 @@ const Login = () => {
                   <button
                     type="submit"
                     disabled={loginMutation.isPending}
-                    className="w-full bg-gradient-to-r from-amber-500 to-orange-500 text-white py-3 rounded-lg font-medium hover:from-amber-600 hover:to-orange-600 focus:ring-2 focus:ring-amber-400 focus:ring-offset-2 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed shadow-md hover:shadow-lg group-hover:shadow-xl relative transform translate-y-14 font-[cursive]"
+                    className="w-full bg-gradient-to-r from-amber-500 to-orange-500 text-white py-3 rounded-lg font-medium hover:from-amber-600 hover:to-orange-600 focus:ring-2 focus:ring-amber-400 focus:ring-offset-2 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed shadow-md hover:shadow-lg group-hover:shadow-xl relative transform translate-y-14"
                   >
                     <span className="flex items-center justify-center gap-2">
                       {loginMutation.isPending ? (

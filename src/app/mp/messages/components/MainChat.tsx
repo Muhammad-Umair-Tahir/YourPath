@@ -141,12 +141,12 @@ const MainChat = ({updateLastMessage}: MainChatProps) => {
   return (
     <>
       <div className="flex-1 flex flex-col">
-        <div className="p-4 border-b border-gray-800 flex items-center justify-between">
+        <div className="p-4 border-b border-amber-200 flex items-center justify-between">
           {selectedChat && (
             <div className="flex items-center gap-3">
               <button
                 onClick={handleBackChat}
-                className="lg:hidden text-dark-custom-dark-blue dark:text-light-light-white"
+                className="lg:hidden text-amber-700 dark:text-amber-300"
                 aria-label="Toggle chat history"
               >
                 <ArrowLeft size={24} />
@@ -155,7 +155,7 @@ const MainChat = ({updateLastMessage}: MainChatProps) => {
                 <UserImage {...selectedChat} />
               </div>
               <div onClick={handleFriendClick}>
-                <h2 className="font-medium text-dark-custom-dark-blue dark:text-light-light-white cursor-pointer">
+                <h2 className="font-medium text-amber-800 dark:text-amber-200 cursor-pointer">
                   {selectedChat?.friendName || ""}
                 </h2>
                 {/* <p className="text-sm text-gray-400">Online</p> */}
@@ -174,12 +174,12 @@ const MainChat = ({updateLastMessage}: MainChatProps) => {
 
         <form
           onSubmit={handleSubmit}
-          className="md:pb-4 lg:p-4 bottom-0 border-t border-gray-200 dark:border-gray-800"
+          className="md:pb-4 lg:p-4 bottom-0 border-t border-amber-200 dark:border-amber-800"
         >
           <div className="flex items-end gap-2">
             <div className="">
               <SmilePlus
-                className="text-dark-custom-dark-blue dark:text-dark-primary-text ml-4 cursor-pointer absolute md:relative bottom-3"
+                className="text-amber-700 dark:text-amber-300 ml-4 cursor-pointer absolute md:relative bottom-3"
                 onClick={handleEmoji}
               />
               {isEmojiOpen && (
@@ -187,7 +187,7 @@ const MainChat = ({updateLastMessage}: MainChatProps) => {
                   <Picker
                     data={data}
                     onEmojiSelect={handleEmojiClick}
-                    className="bg-dark-primary-text dark:bg-dark-custom-dark-blue overflow-x-scroll"
+                    className="bg-amber-50 dark:bg-amber-900 overflow-x-scroll"
                   />
                 </div>
               )}
@@ -197,14 +197,14 @@ const MainChat = ({updateLastMessage}: MainChatProps) => {
               value={message}
               onChange={(e) => setMessage(e.target.value)}
               placeholder="Type a message..."
-              className="flex-1 bg-transparent border text-dark-custom-dark-blue dark:text-light-light-white border-dark-custom-dark-blue dark:border-slate-700 rounded-lg pl-9 md:pl-2 pr-2 py-2.5 focus:outline-none"
+              className="flex-1 bg-transparent border text-amber-800 dark:text-amber-200 border-amber-500 dark:border-amber-700 rounded-lg pl-9 md:pl-2 pr-2 py-2.5 focus:outline-none focus:ring-2 focus:ring-amber-400"
             />
             <button
               type="submit"
-              className="p-2 bg-dark-logo-primary rounded-full transition-all hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="p-2 bg-amber-500 rounded-full transition-all hover:bg-amber-600 focus:outline-none focus:ring-2 focus:ring-amber-400"
               aria-label="Send message"
             >
-              <Send className="text-light-light-white size-5" />
+              <Send className="text-white size-5" />
             </button>
           </div>
         </form>

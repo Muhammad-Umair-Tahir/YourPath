@@ -10,7 +10,7 @@ const ChatbotUI = () => {
 
   return (
     <>
-      <div id='chatbot-ui' className="grid h-screen bg-white">
+      <div id='chatbot-ui' className="grid h-screen">
         <Suspense fallback={<div className="flex items-center justify-center h-[90vh]"><Loader size={48} /></div>}>
           <ChatBotChat />
         </Suspense>

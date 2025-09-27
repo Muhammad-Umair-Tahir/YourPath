@@ -668,9 +668,9 @@ const ChatbotInputField = memo(
 
     return (
       <div
-        className={`sticky bottom-0 z-40 w-full mx-auto md:px-4 pb-2 lg:pb-6 pt-2 bg-white ${isQuizMode ? "z-50" : ""}`}
+        className={`sticky bottom-0 z-40 w-full mx-auto md:px-4 pb-2 lg:pb-6 pt-2 bg-gradient-to-br from-amber-50 via-orange-50 to-yellow-50 ${isQuizMode ? "z-50" : ""}`}
       >
-        <div className="flex flex-col mx-auto w-full max-w-3xl relative border rounded-xl shadow-sm shadow-neutral-100 border-text-blue/40 bg-white p-1 overflow-visible" dir={isRTL ? 'rtl' : 'ltr'}>
+        <div className="flex flex-col mx-auto w-full max-w-3xl relative border rounded-xl shadow-sm shadow-neutral-100 border-amber-200/60 bg-white/80 backdrop-blur-sm p-1 overflow-visible" dir={isRTL ? 'rtl' : 'ltr'}>
           {attachmentsWithStatus.length > 0 && (
             <AttachmentPreview
               attachments={attachmentsWithStatus}
@@ -687,7 +687,7 @@ const ChatbotInputField = memo(
             onChange={handleInputMessage}
             onKeyDown={handleKeyPress}
             disabled={isInputDisabled}
-            className={`bg-white w-full placeholder:text-text-blue/50 px-3 pt-2 outline-none resize-none max-h-[200px] rounded-xl ${isRTL ? 'text-right' : 'text-left'}`}
+            className={`bg-transparent w-full placeholder:text-amber-700/50 px-3 pt-2 outline-none resize-none max-h-[200px] rounded-xl ${isRTL ? 'text-right' : 'text-left'}`}
             placeholder={isQuizMode ? `${chatbotInput('disabledQuiz')}` : `${chatbotInput('chatbotInput.placeholder')}`}
             highlightPatterns={getHighlightPatterns}
           />
@@ -724,11 +724,11 @@ const ChatbotInputField = memo(
                   <button
                     disabled={isInputDisabled}
                     onClick={handleAttachmentClick}
-                    className={`chatIconButton group ${attachmentsWithStatus.length > 0 || attachmentDropdown ? "bg-logo-primary/50 hover:bg-logo-primary" : "hover:bg-logo-primary/10"} ${isQuizMode ? "opacity-50 cursor-not-allowed" : ""}`}
+                    className={`chatIconButton group ${attachmentsWithStatus.length > 0 || attachmentDropdown ? "bg-amber-500/50 hover:bg-amber-500" : "hover:bg-amber-500/10"} ${isQuizMode ? "opacity-50 cursor-not-allowed" : ""}`}
                     aria-label={`${common('uploadAFile')}`}
                   >
                     <Paperclip
-                      className={`chatIcon group-hover:text-text-blue ${attachmentsWithStatus.length > 0 || attachmentDropdown ? "text-text-blue" : "text-neutral-400"}`}
+                      className={`chatIcon group-hover:text-amber-800 ${attachmentsWithStatus.length > 0 || attachmentDropdown ? "text-amber-800" : "text-neutral-400"}`}
                     />
                   </button>
                 </Tooltip>
@@ -755,11 +755,11 @@ const ChatbotInputField = memo(
                 <button
                   disabled={isInputDisabled}
                   onClick={handleSendMessage}
-                  className={`chatIconButton group ${canSendMessage ? "hover:text-text-blue hover:bg-text-blue/10" : "opacity-50 text-neutral-700 cursor-not-allowed"}`}
+                  className={`chatIconButton group ${canSendMessage ? "hover:text-amber-800 hover:bg-amber-500/10" : "opacity-50 text-neutral-700 cursor-not-allowed"}`}
                   aria-label="Send Message"
                 >
                   {pendingMessage ? (
-                    <Loader2 className="chatIcon text-blue-600 animate-spin" />
+                    <Loader2 className="chatIcon text-amber-600 animate-spin" />
                   ) : (
                     <Send className="chatIcon" />
                   )}
