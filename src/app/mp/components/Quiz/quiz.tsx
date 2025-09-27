@@ -103,10 +103,10 @@ const QuizModal = ({ sessionId }: { sessionId: string | undefined }) => {
         >
           <div className="p-6">
             <div className="flex justify-between items-center mb-4">
-              <h2 className="text-2xl font-bold text-gray-800">Quiz Result</h2>
+              <h2 className="text-2xl font-bold text-amber-800">Quiz Result</h2>
               <button
                 onClick={closeModal}
-                className="text-gray-400 hover:text-gray-600 transition-colors duration-200"
+                className="text-amber-600 hover:text-amber-800 transition-colors duration-200"
               >
                 <svg
                   className="w-6 h-6"
@@ -125,13 +125,13 @@ const QuizModal = ({ sessionId }: { sessionId: string | undefined }) => {
               </button>
             </div>
             <div className="mb-6">
-              <p className="text-gray-600">
+              <p className="text-amber-700">
                 You scored {score} out of {quiz.length}!
               </p>
             </div>
-            {isSubmitting && <p className="text-blue-500 mt-2">Submitting results...</p>}
+            {isSubmitting && <p className="text-amber-600 mt-2">Submitting results...</p>}
             {analysisMessage && (
-              <div className="mt-4 p-3 bg-blue-50 text-blue-700 rounded-lg animate-fade-in">
+              <div className="mt-4 p-3 bg-amber-50 text-amber-700 rounded-lg animate-fade-in">
                 {analysisMessage}
               </div>
             )}
@@ -149,12 +149,12 @@ const QuizModal = ({ sessionId }: { sessionId: string | undefined }) => {
       >
         <div className="p-6">
           <div className="flex justify-between items-center mb-4">
-            <h2 className="text-2xl font-bold text-gray-800">
+            <h2 className="text-2xl font-bold text-amber-800">
               Question {currentQuestionIndex + 1} of {quiz.length}
             </h2>
             <button
               onClick={closeModal}
-              className="text-gray-400 hover:text-gray-600 transition-colors duration-200"
+              className="text-amber-600 hover:text-amber-800 transition-colors duration-200"
             >
               <svg
                 className="w-6 h-6"
@@ -180,8 +180,8 @@ const QuizModal = ({ sessionId }: { sessionId: string | undefined }) => {
                   key={index}
                   onClick={() => handleAnswerSelection(index)}
                   className={`w-full text-left px-4 py-2 rounded-lg border ${selectedAnswer === index
-                      ? "bg-blue-500 text-white border-blue-500"
-                      : "bg-white text-gray-800 border-gray-300 hover:bg-gray-100"
+                      ? "bg-amber-600 text-white border-amber-600"
+                      : "bg-white text-amber-800 border-amber-200 hover:bg-amber-50"
                     } transition-colors duration-200`}
                 >
                   {option}
@@ -193,7 +193,7 @@ const QuizModal = ({ sessionId }: { sessionId: string | undefined }) => {
             <button
               onClick={handleNextQuestion}
               disabled={selectedAnswer === null}
-              className="px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600 transition-colors duration-200 disabled:bg-gray-300 disabled:cursor-not-allowed"
+              className="px-4 py-2 bg-amber-600 text-white rounded hover:bg-amber-700 transition-colors duration-200 disabled:bg-gray-300 disabled:cursor-not-allowed shadow"
             >
               {currentQuestionIndex < quiz.length - 1 ? "Next" : "Finish"}
             </button>

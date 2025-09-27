@@ -109,12 +109,6 @@ export const featureContent = {
       img: sco,
     },
     {
-      title: "GeoGebra Simulations (Coming Soon)",
-      description: "Interactive math and physics simulations to visualize concepts dynamically.",
-      icon: <BookOpen style={styles.icons} />,
-      img: pla,
-    },
-    {
       title: "Adaptive Learning Paths",
       description:
         "AI tracks progress, identifies weak areas, and recommends custom learning journeys.",
@@ -122,24 +116,11 @@ export const featureContent = {
       img: aih,
     },
     {
-      title: "Study Hub (Coming Soon)",
-      description: "Upload your notes and get AI generated summaries, quizzes, and revision help.",
-      icon: <FileText style={styles.icons} />,
-      img: aibr,
-    },
-    {
       title: "Voice Support in Local Languages",
       description: "Learn in your preferred language for better understanding.",
       icon: <Briefcase style={styles.icons} />,
       img: job,
-    },
-
-    {
-      title: "Events Happening",
-      description: "A platform where we'll keep you posted regarding events going on near you.",
-      icon: <Calendar style={styles.icons} />,
-      img: events,
-    },
+    }
   ],
 };
 

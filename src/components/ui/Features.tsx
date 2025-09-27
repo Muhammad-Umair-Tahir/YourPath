@@ -32,22 +32,20 @@ const Features = () => {
               transition={{duration: 0.4}}
               className="space-y-6"
             >
-              <h1 className="text-2xl md:text-3xl font-semibold text-[#000]">
+              <h1 className="text-2xl md:text-3xl font-semibold text-black">
                 {currentCard.title}
               </h1>
-              <p className="text-[#000] text-base md:text-lg">{currentCard.description}</p>
+              <p className="text-black text-base md:text-lg">{currentCard.description}</p>
             </motion.div>
           </AnimatePresence>
           <div className="mt-6 relative w-fit group">
             <Link href="/mp">
               <button
                 onClick={() => (window.location.href = "/mp")}
+                type="button"
                 className="relative z-10 overflow-hidden rounded-full border border-amber-500 bg-white px-6 py-2 text-base md:text-lg font-semibold text-amber-700 transition-colors duration-300 group-hover:text-white"
               >
-                <span className="absolute inset-0 z-0 w-0 transition-all duration-300 ease-out group-hover:w-full rounded-full"
-                style={{
-                   background: "linear-gradient(180deg, #d97706, #f59e0b)"
-                }}></span>
+                <span className="absolute inset-0 z-0 w-0 transition-all duration-300 ease-out group-hover:w-full rounded-full bg-gradient-to-b from-amber-600 to-amber-500" />
                 <span className="relative z-10">Get Started</span>
               </button>
             </Link>

@@ -67,9 +67,9 @@ const ChatSidebar = () => {
     <>
       {/* Render sidebar if no chat is selected or on larger screens */}
       {(width > 768 || (width <= 768 && !selectedChat)) && (
-        <div className="w-full md:w-80 border-r border-slate-200 dark:border-slate-700 flex flex-col absolute md:relative z-10 transition-all duration-300 ease-in-out">
-          <div className="p-4 lg:p-[26px] border-b border-slate-200 dark:border-slate-700 flex justify-between items-center">
-            <h2 className="font-semibold text-lg text-dark-custom-dark-blue dark:text-light-light-white ml-6 sm:ml-8 lg:ml-1">
+        <div className="w-full md:w-80 border-r border-amber-100/60 dark:border-amber-800 bg-white dark:bg-amber-900 flex flex-col absolute md:relative z-10 transition-all duration-300 ease-in-out">
+          <div className="p-4 lg:p-[26px] border-b border-amber-100/60 dark:border-amber-800 flex justify-between items-center">
+            <h2 className="font-semibold text-lg text-amber-800 dark:text-amber-200 ml-6 sm:ml-8 lg:ml-1">
               Your messages
             </h2>
           </div>

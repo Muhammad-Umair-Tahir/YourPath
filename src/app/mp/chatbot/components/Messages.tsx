@@ -47,8 +47,8 @@ const FlashcardStack = memo(({flashcards, title}: {flashcards: any[]; title: str
     <div className="mt-4 w-full">
       {/* Header */}
       <div className="mb-4">
-        <h4 className="font-medium text-text-blue">Flashcards: {title}</h4>
-        <p className="text-sm text-text-blue/80">{flashcards.length} cards</p>
+        <h4 className="font-medium text-amber-800">Flashcards: {title}</h4>
+        <p className="text-sm text-amber-700">{flashcards.length} cards</p>
       </div>
 
       {/* Card Stack Container */}
@@ -84,7 +84,7 @@ const FlashcardStack = memo(({flashcards, title}: {flashcards: any[]; title: str
                     className="absolute inset-0 w-full h-full"
                     style={{backfaceVisibility: "hidden"}}
                   >
-                    <div className="w-full h-full bg-white rounded-xl shadow-lg border border-gray-200 p-6 flex items-center justify-center">
+                    <div className="w-full h-full bg-white rounded-xl shadow-lg border border-amber-100 p-6 flex items-center justify-center">
                       <div className="text-center">
                         <div className="text-lg font-medium text-gray-900">{flashcard.front}</div>
                       </div>
@@ -99,9 +99,9 @@ const FlashcardStack = memo(({flashcards, title}: {flashcards: any[]; title: str
                       transform: "rotateY(180deg)",
                     }}
                   >
-                    <div className="w-full h-full bg-white rounded-xl shadow-lg border border-logo-primary/90 p-6 flex items-center justify-center">
+                    <div className="w-full h-full bg-white rounded-xl shadow-lg border border-amber-200 p-6 flex items-center justify-center">
                       <div className="text-center">
-                        <div className="text-sm text-text-blue mb-2">Answer</div>
+                        <div className="text-sm text-amber-700 mb-2">Answer</div>
                         <div className="text-lg font-medium text-gray-900">{flashcard.back}</div>
                       </div>
                     </div>
@@ -129,7 +129,7 @@ const FlashcardStack = memo(({flashcards, title}: {flashcards: any[]; title: str
 
         <button
           onClick={flipCard}
-          className="px-4 py-2 bg-text-blue text-white rounded-lg hover:bg-text-blue/90 transition-colors"
+          className="px-4 py-2 bg-amber-700 text-white rounded-lg hover:bg-amber-800 transition-colors shadow"
         >
           {isFlipped ? <EyeClosed className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
         </button>
@@ -675,9 +675,9 @@ const ChatbotMessages = memo(() => {
                         <div className="flex flex-row gap-2 mt-3">
                           {message.attachments.map((attachment: any, i: number) =>
                             attachment.type.startsWith("image/") ? (
-                              <div
+                                <div
                                 key={i}
-                                className="w-full h-full max-h-56 cursor-pointer hover:opacity-90 transition-opacity"
+                                className="w-full h-full max-h-56 cursor-pointer hover:opacity-90 transition-opacity rounded-lg overflow-hidden"
                                 onClick={() => openAttachmentPreview(attachment)}
                               >
                                 <Image
@@ -691,11 +691,11 @@ const ChatbotMessages = memo(() => {
                             ) : (
                               <div
                                 key={i}
-                                className="w-full h-20 p-3 flex flex-col gap-2 items-center justify-center rounded-lg bg-logo-primary/10 border border-logo-primary/20 cursor-pointer hover:bg-logo-primary/20 transition-colors"
+                                className="w-full h-20 p-3 flex flex-col gap-2 items-center justify-center rounded-lg bg-amber-50 border border-amber-100 cursor-pointer hover:bg-amber-100 transition-colors"
                                 onClick={() => openAttachmentPreview(attachment)}
                               >
-                                <FileIcon className="w-8 h-8 text-logo-primary/50" />
-                                <p className="text-xs text-logo-primary/80">{attachment.name}</p>
+                                <FileIcon className="w-8 h-8 text-amber-600" />
+                                <p className="text-xs text-amber-700">{attachment.name}</p>
                               </div>
                             ),
                           )}
@@ -705,7 +705,7 @@ const ChatbotMessages = memo(() => {
                     {message.content?.trim() ? (
                       <div className="grid items-center group gap-2 justify-end">
                         <div
-                          className={`whitespace-pre-wrap py-2 px-4 lg:p-4 rounded-2xl rounded-br-sm bg-logo-primary border border-text-blue/20 ${isRTL ? "text-right" : "text-left"}`}
+                          className={`whitespace-pre-wrap py-2 px-4 lg:p-4 rounded-2xl rounded-br-sm bg-white border border-amber-700 ${isRTL ? "text-right" : "text-left"}`}
                           dir={isRTL ? "rtl" : "ltr"}
                         >
                           <HighlightedMessage
@@ -760,13 +760,13 @@ const ChatbotMessages = memo(() => {
                                 </div>
                               </div>
                             )}
-                            <div className="mt-4 w-full p-4 bg-logo-primary/20 rounded-lg border border-text-blue/20">
+                            <div className="mt-4 w-full p-4 bg-amber-50 rounded-lg border border-amber-100">
                               <div className="flex items-center justify-between">
                                 <div>
-                                  <h4 className="font-medium text-text-blue">
+                                  <h4 className="font-medium text-amber-800">
                                     Quiz: {message.topic}
                                   </h4>
-                                  <p className="text-sm text-text-blue/80">
+                                  <p className="text-sm text-amber-700">
                                     {message.quiz_data?.questions?.length || 0} questions
                                   </p>
                                 </div>
@@ -775,7 +775,7 @@ const ChatbotMessages = memo(() => {
                                     setShowQuiz();
                                     setMode("quiz");
                                   }}
-                                  className="px-4 py-2 bg-text-blue text-white rounded-md hover:bg-text-blue transition-colors"
+                                  className="px-4 py-2 bg-amber-600 text-white rounded-md hover:bg-amber-700 transition-colors shadow"
                                 >
                                   Start Quiz
                                 </button>
@@ -940,8 +940,8 @@ const ChatbotMessages = memo(() => {
       </div>
 
       {isButtonVisible && (
-        <button
-          className="fixed bottom-40 border border-text-blue/30 mx-auto w-fit self-center -translate-x-1/2 p-2 bg-dark-logo-primary rounded-full shadow-lg  transition-colors"
+          <button
+          className="fixed bottom-40 border border-amber-200 mx-auto w-fit self-center -translate-x-1/2 p-2 bg-amber-600 rounded-full shadow-lg  transition-colors"
           onClick={scrollToBottom}
         >
           <ChevronDown className="w-5 h-5 text-white" />
@@ -1000,7 +1000,7 @@ const ChatbotMessages = memo(() => {
                   <p className="text-white/70">Preview not available for this file type</p>
                   <button
                     onClick={downloadAttachment}
-                    className="px-6 py-3 bg-logo-primary hover:bg-logo-primary/80 rounded-lg text-white font-medium transition-colors"
+                    className="px-6 py-3 bg-amber-600 hover:bg-amber-700 rounded-lg text-white font-medium transition-colors shadow"
                   >
                     Download File
                   </button>

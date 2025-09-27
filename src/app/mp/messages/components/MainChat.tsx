@@ -140,8 +140,8 @@ const MainChat = ({updateLastMessage}: MainChatProps) => {
   };
   return (
     <>
-      <div className="flex-1 flex flex-col">
-        <div className="p-4 border-b border-amber-200 flex items-center justify-between">
+      <div className="flex-1 flex flex-col bg-white">
+        <div className="p-4 border-b border-amber-200/60 flex items-center justify-between bg-white">
           {selectedChat && (
             <div className="flex items-center gap-3">
               <button
@@ -165,8 +165,8 @@ const MainChat = ({updateLastMessage}: MainChatProps) => {
         </div>
 
         {chatLoading ? (
-          <div className="flex items-center justify-center h-full">
-            <Loader size={32} color="white" />
+          <div className="flex items-center justify-center h-full bg-amber-50">
+            <Loader size={32} color="#92400e" />
           </div>
         ) : (
           <ChatMessages />
@@ -174,7 +174,7 @@ const MainChat = ({updateLastMessage}: MainChatProps) => {
 
         <form
           onSubmit={handleSubmit}
-          className="md:pb-4 lg:p-4 bottom-0 border-t border-amber-200 dark:border-amber-800"
+          className="md:pb-4 lg:p-4 bottom-0 border-t border-amber-200/60 dark:border-amber-800 bg-white"
         >
           <div className="flex items-end gap-2">
             <div className="">
@@ -187,7 +187,7 @@ const MainChat = ({updateLastMessage}: MainChatProps) => {
                   <Picker
                     data={data}
                     onEmojiSelect={handleEmojiClick}
-                    className="bg-amber-50 dark:bg-amber-900 overflow-x-scroll"
+                    className="bg-amber-50 dark:bg-amber-900 overflow-x-scroll rounded-lg shadow-md p-2"
                   />
                 </div>
               )}
@@ -197,11 +197,11 @@ const MainChat = ({updateLastMessage}: MainChatProps) => {
               value={message}
               onChange={(e) => setMessage(e.target.value)}
               placeholder="Type a message..."
-              className="flex-1 bg-transparent border text-amber-800 dark:text-amber-200 border-amber-500 dark:border-amber-700 rounded-lg pl-9 md:pl-2 pr-2 py-2.5 focus:outline-none focus:ring-2 focus:ring-amber-400"
+              className="flex-1 bg-white border text-amber-800 dark:text-amber-200 border-amber-300 dark:border-amber-700 rounded-lg pl-9 md:pl-2 pr-2 py-2.5 focus:outline-none focus:ring-2 focus:ring-amber-400"
             />
             <button
               type="submit"
-              className="p-2 bg-amber-500 rounded-full transition-all hover:bg-amber-600 focus:outline-none focus:ring-2 focus:ring-amber-400"
+              className="p-2 bg-amber-500 rounded-full transition-all hover:bg-amber-600 focus:outline-none focus:ring-2 focus:ring-amber-400 shadow"
               aria-label="Send message"
             >
               <Send className="text-white size-5" />

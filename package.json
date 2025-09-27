@@ -19,6 +19,7 @@
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.0",
     "@geist-ui/core": "^2.3.8",
+    "@lottiefiles/react-lottie-player": "^3.6.0",
     "@mui/material": "^6.4.7",
     "@neondatabase/serverless": "^0.9.5",
     "@omsimos/react-highlight-popover": "^1.3.2",

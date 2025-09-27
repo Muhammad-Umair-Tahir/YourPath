@@ -127,18 +127,18 @@ const Toast: React.FC<ToastProps> = ({
     switch (status) {
       case "info":
         return {
-          bgColor: "bg-blue-50",
-          borderColor: "border-blue-200",
-          textColor: "text-blue-800",
-          iconColor: "text-blue-500",
+          bgColor: "bg-gradient-to-br from-amber-50/80 to-white",
+          borderColor: "border-amber-700",
+          textColor: "text-amber-800",
+          iconColor: "text-amber-600",
           icon: Info,
         };
       case "success":
         return {
-          bgColor: "bg-blue-50",
-          borderColor: "border-blue-200",
-          textColor: "text-blue-800",
-          iconColor: "text-blue-500",
+          bgColor: "bg-gradient-to-br from-amber-50/80 to-white",
+          borderColor: "border-amber-700",
+          textColor: "text-amber-800",
+          iconColor: "text-amber-600",
           icon: CheckCircle,
         };
       case "error":
@@ -151,18 +151,18 @@ const Toast: React.FC<ToastProps> = ({
         };
       case "loading":
         return {
-          bgColor: "bg-blue-50",
-          borderColor: "border-blue-200",
-          textColor: "text-blue-800",
-          iconColor: "text-blue-500",
+          bgColor: "bg-gradient-to-br from-amber-50/60 to-white",
+          borderColor: "border-amber-700",
+          textColor: "text-amber-800",
+          iconColor: "text-amber-600",
           icon: Loader2,
         };
       default:
         return {
-          bgColor: "bg-blue-50",
-          borderColor: "border-blue-200",
-          textColor: "text-blue-800",
-          iconColor: "text-blue-500",
+          bgColor: "bg-gradient-to-br from-amber-50/80 to-white",
+          borderColor: "border-amber-700",
+          textColor: "text-amber-800",
+          iconColor: "text-amber-600",
           icon: Info,
         };
     }
@@ -177,15 +177,15 @@ const Toast: React.FC<ToastProps> = ({
     <div
       className={`
         ${getPositionStyles()}
-        flex items-center gap-3 p-4 rounded-lg border shadow-lg
+        flex items-center gap-3 p-4 rounded-2xl border shadow-xl
         ${config.bgColor} ${config.borderColor}
         ${anim.duration}
         ${isExiting ? anim.exit : anim.active}
-        max-w-lg w-full mx-4
+        max-w-lg w-full mx-4 backdrop-blur-sm
       `}
     >
       {/* Icon */}
-      <div className={`flex-shrink-0 ${config.iconColor}`}>
+      <div className={`flex-shrink-0 ${config.iconColor} bg-white/60 p-2 rounded-full shadow-sm`}> 
         <IconComponent
           className={`w-5 h-5 ${status === 'loading' ? 'animate-spin' : ''}`}
         />
@@ -200,14 +200,7 @@ const Toast: React.FC<ToastProps> = ({
       {button && (
         <button
           onClick={button.onClick}
-          className={`
-            px-3 py-1.5 text-xs font-medium rounded-md
-            transition-colors duration-200
-            ${status === 'error'
-              ? 'bg-red-100 text-red-700 hover:bg-red-200'
-              : 'bg-blue-100 text-blue-700 hover:bg-blue-200'
-            }
-          `}
+          className={`px-3 py-1.5 text-xs font-medium rounded-md transition-all duration-200 shadow-sm bg-gradient-to-r from-amber-500 to-orange-500 text-white hover:from-amber-600 hover:to-orange-600`}
         >
           {button.title}
         </button>
@@ -217,10 +210,8 @@ const Toast: React.FC<ToastProps> = ({
       {showClose && (
         <button
           onClick={() => requestClose(id)}
-          className={`
-            flex-shrink-0 p-1 rounded-md transition-colors duration-200
-            ${config.textColor} hover:bg-black/5
-          `}
+          className={`flex-shrink-0 p-1.5 rounded-md transition-colors duration-200 ${config.textColor} hover:bg-amber-50`}
+          aria-label="Close toast"
         >
           <X className="w-4 h-4" />
         </button>
