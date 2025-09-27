@@ -1,15 +1,13 @@
 "use client";
-// ----------------------------
-// Imports
-// ----------------------------
+
 import React, {useRef, useEffect, useState} from "react";
 import {useRouter} from "next/navigation";
 import {Formik, Form, ErrorMessage} from "formik"; // Removed Field as we use custom inputs
-import {resendOTP, validateOTP} from "../../../mpHandler/regloHandler";
 import {useToast} from "../../Toast";
 import stateStore from "@/store/zuStore";
 import Link from "next/link";
 import * as Yup from "yup";
+import { resendOTP, validateOTP } from "@/services/auth";
 
 const otpSchema = Yup.object().shape({
   otp: Yup.string()
