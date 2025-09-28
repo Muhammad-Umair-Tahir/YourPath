@@ -1,7 +1,7 @@
 // src/app/api/tavus/conversation/[id]/route.ts
 import { NextRequest, NextResponse } from "next/server";
 
-const API_KEY = "a8d518cfba7744aca0348524e5f5378b";
+const API_KEY = "14bc782ce2c64c40abec96c2269555f1";
 
 export async function DELETE(_req: NextRequest, ctx: any) {
   const { id } = ctx.params as { id: string };
