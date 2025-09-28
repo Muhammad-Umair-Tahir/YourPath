@@ -7,7 +7,8 @@ import { NextRequest, NextResponse } from "next/server";
 export async function GET(_req: NextRequest, ctx: any) {
   try {
     // Read cookie safely
-    const token = cookies().get("serviceToken")?.value;
+    const cookieStore = await cookies();
+    const token = cookieStore.get("serviceToken")?.value;
     if (!token) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }

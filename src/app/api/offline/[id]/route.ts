@@ -6,7 +6,8 @@ import { NextRequest, NextResponse } from "next/server";
 
 export async function GET(_req: NextRequest, ctx: any) {
   // Read cookie via next/headers (type-safe and stable across Next versions)
-  const token = cookies().get("serviceToken")?.value;
+  const cookieStore = await cookies();
+  const token = cookieStore.get("serviceToken")?.value;
 
   const { id } = ctx.params as { id: string };
 
