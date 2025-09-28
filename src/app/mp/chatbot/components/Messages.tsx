@@ -628,7 +628,7 @@ const ChatbotMessages = memo(() => {
 
         // Create final video message
         const videoMessage = {
-          role: role || "PathAI",
+          role: "PathAI",
           agentName: agentName,
           conversation_id: sessionID,
           category: "video",
