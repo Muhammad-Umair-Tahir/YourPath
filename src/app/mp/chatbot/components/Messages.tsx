@@ -746,16 +746,16 @@ const ChatbotMessages = memo(() => {
           return (
             <div
               key={index}
-              className={`flex ${message.role !== "PathAI" ? "justify-end" : "justify-start"}`}
+              className={`flex ${(message.role !== "PathAI" && message.role !== 'YourPath') ? "justify-end" : "justify-start"}`}
             >
               <div
                 className={`inline-block rounded-xl break-words overflow-x-scroll scroll-container p-1 ${
-                  message.role !== "PathAI"
+                  (message.role !== "PathAI" && message.role !== 'YourPath')
                     ? "text-light-light-black max-w-2xl lg:max-w-xl"
                     : "text-light-light-black w-full"
                 }`}
               >
-                {message.role !== "PathAI" ? (
+                {(message.role !== "PathAI" && message.role !== 'YourPath') ? (
                   <>
                     <div className="flex flex-row justify-end gap-2 max-w-lg mb-2">
                       {message.attachments && message.attachments.length > 0 && (
