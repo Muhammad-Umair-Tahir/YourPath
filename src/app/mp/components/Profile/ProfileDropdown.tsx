@@ -141,7 +141,7 @@ const ProfileDropdown = ({placement = "bottom-right", open, setOpen}: ProfileDro
             }
             transition={{duration: 0.15, ease: "easeOut"}}
             className={[
-              "absolute z-[70] w-44",
+              "absolute z-[999] w-44",
               // Positioning relative to avatar
               placement === "top" && "bottom-full left-1/2 -translate-x-1/2 mb-2 origin-bottom",
               placement === "top-right" && "bottom-full -right-36 mb-2 origin-bottom-right",
