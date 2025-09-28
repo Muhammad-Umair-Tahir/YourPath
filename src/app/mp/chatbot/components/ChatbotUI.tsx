@@ -10,8 +10,8 @@ const ChatbotUI = () => {
 
   return (
     <>
-      <div id='chatbot-ui' className="grid overflow-y-hidden">
-        <Suspense fallback={<div className="flex items-center justify-center h-[90vh]"><Loader size={48} /></div>}>
+      <div id='chatbot-ui' className="grid ">
+        <Suspense fallback={<div className="flex items-center border border-blue-500 justify-center h-[90vh]"><Loader size={48} /></div>}>
           <ChatBotChat />
         </Suspense>
         {showChatHistory && <ChatHistoryModal setShowChatHistory={setShowChatHistory} />}
