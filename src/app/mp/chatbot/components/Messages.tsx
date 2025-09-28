@@ -261,7 +261,7 @@ const ChatbotMessages = memo(() => {
   // Scroll to bottom whenever user message arrives
   useEffect(() => {
     const lastMessage = messages[messages.length - 1];
-    if (lastMessage && lastMessage.role !== "PathAI") {
+    if (lastMessage && lastMessage.role !== "YourPath") {
       scrollToBottom();
     }
   }, [messages, scrollToBottom]);
@@ -650,7 +650,7 @@ const ChatbotMessages = memo(() => {
     };
 
     socket.on(events.RECONNECT, handleReconnect);
-    socket.on(events.PATHAI_CHUNK, handleResponseChunk);
+    socket.on(events.YourPath_CHUNK, handleResponseChunk);
     socket.on(events.QUIZ_ARTIFACT_GENERATED, handleQuizArtifactGenerated);
     socket.on(events.FLASHCARD_ARTIFACT_GENERATED, handleFlashcardGenerated);
     socket.on(events.THINKING_START, handleThinkingStart);
@@ -665,7 +665,7 @@ const ChatbotMessages = memo(() => {
 
     return () => {
       socket.off(events.RECONNECT, handleReconnect);
-      socket.off(events.PATHAI_CHUNK, handleResponseChunk);
+      socket.off(events.YourPath_CHUNK, handleResponseChunk);
       socket.off(events.QUIZ_ARTIFACT_GENERATED, handleQuizArtifactGenerated);
       socket.off(events.FLASHCARD_ARTIFACT_GENERATED, handleFlashcardGenerated);
       socket.off(events.THINKING_START, handleThinkingStart);
