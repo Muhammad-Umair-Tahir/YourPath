@@ -106,11 +106,11 @@ const NewChat = () => {
   };
 
   return (
-    <div className=" mx-auto my-auto text-center w-full grid items-center justify-center text-dark-custom-dark-blue">
+    <div className=" mx-auto my-auto text-center w-full grid items-center justify-center text-black">
       <div className="intro">
         <div className="heading">
-          <h1 className="text-3xl">{t("welcomeText")}</h1>
-          <p>{t("welcomeSubText")}</p>
+          <h1 className="text-3xl text-black font-semibold">{t("welcomeText")}</h1>
+          <p className="text-black">{t("welcomeSubText")}</p>
         </div>
         <div className="agents">
           <ul className="grid grid-cols-2 sm:flex items-center justify-center m-4 gap-4">
@@ -136,13 +136,13 @@ const NewChat = () => {
 
         {/* Sample prompts */}
         <div className="mt-6 space-y-3 mx-auto text-left">
-          <ul className="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs md:text-base">
+          <ul className="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm md:text-base">
             {agents
               .find((a) => a.title === agentName) // find the selected agent
               ?.sampleMessages.map((sample, index) => (
                 <li key={index}>
                   <button
-                    className="w-full text-left px-4 py-3 rounded-none border-b border-gray-200 hover:bg-gray-50 text-neutral-600"
+                    className="w-full text-left px-4 py-4 rounded-none border-b-2 border-amber-700 hover:bg-amber-50 text-amber-900"
                     onClick={() => sendSample(sample.title)}
                   >
                     {sample.title}

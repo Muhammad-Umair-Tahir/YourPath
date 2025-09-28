@@ -27,7 +27,8 @@
       "noChatsYet": "No chats yet",
       "expandSidebar": "Expand sidebar",
       "collapseSidebar": "Collapse sidebar",
-      "openSidebar": "Open sidebar"
+      "openSidebar": "Open sidebar",
+      "persona": "AI Persona"
     },
     "newChat": {
       "welcomeText": "Welcome to YourPath",

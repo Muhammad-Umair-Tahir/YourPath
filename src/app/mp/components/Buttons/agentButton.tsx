@@ -32,16 +32,16 @@ const AgentButton = ({
   // applying active state styling where needed.
   const variants = {
     primary: `
-      bg-transparent 
-      text-text-blue
-      border border-text-blue
-      hover:bg-text-blue 
-      active:bg-text-blue
-      ${active ? "bg-text-blue text-white border-transparent" : ""}
+      bg-amber-50
+      text-amber-800
+      border border-amber-700
+      hover:bg-amber-100
+      active:bg-amber-300
+      ${active ? "bg-amber-800 text-white border-transparent" : ""}
     `,
     secondary: "bg-gray-100 hover:bg-gray-200-600 text-gray-800 border border-gray-200",
     outline:
-      "bg-transparent hover:bg-gray-100-800 text-blue-600 border border-blue-500 hover:border-blue-600",
+      "bg-transparent hover:bg-amber-50 text-black border border-amber-800 hover:border-amber-200",
   };
 
   // Tailwind size variants for button
@@ -80,36 +80,19 @@ const AgentButton = ({
     >
       <motion.button
         onClick={handleButton}
-        className={`
-          ${variants[variant]} 
-          ${sizes[size]} 
-          font-medium 
-          transition-all 
-          duration-200 
-          focus:outline-none 
-          focus:ring-2 
-          focus:ring-blue-500
-          focus:ring-opacity-50
-          active:scale-95
-          transform
-          shadow-sm hover:shadow-md
-          group
-        `}
+        className={`relative overflow-hidden ${variants[variant]} ${sizes[size]} font-medium transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-amber-800 focus:ring-opacity-50 active:scale-95 transform shadow-sm hover:shadow-md group`}
         whileHover={{ scale: 1.02 }}
         whileTap={{ scale: 0.98 }}
         aria-label={title}
       >
-        <div className="flex items-center justify-center gap-2 leading-none">
-          <span
-            className={`${iconSizes[size]} flex-shrink-0 flex items-center justify-center ${active ? "text-white" : "text-dark-logo-primary"
-              }`}
-          >
+  {/* animated pill overlay (also expand on press) */}
+  <span className="absolute inset-0 z-0 w-0 transition-all duration-150 ease-out group-hover:w-full group-active:w-full rounded-full bg-gradient-to-b from-amber-500 to-amber-700 shadow-inner" />
+
+        <div className="relative z-10 flex items-center justify-center gap-2 leading-none">
+          <span className={`${iconSizes[size]} flex-shrink-0 flex items-center justify-center rounded-full p-1 border border-amber-700 bg-amber-50 ${active ? "text-white bg-amber-800 border-transparent" : "text-amber-800 group-hover:text-white group-active:text-white"}`}>
             {icon}
           </span>
-          <span
-            className={`inline-flex items-center ${active ? "text-white" : "text-dark-logo-primary "
-              }`}
-          >
+          <span className={`inline-flex items-center ${active ? "text-white" : "text-amber-800 group-hover:text-white group-active:text-white"}`}>
             {title}
           </span>
         </div>

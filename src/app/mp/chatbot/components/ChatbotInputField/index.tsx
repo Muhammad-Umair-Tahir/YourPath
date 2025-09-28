@@ -15,7 +15,6 @@ import {socket} from "@/lib/socketClient";
 import {useChatbotStore} from "../../../store/chatbotStore";
 import HighlightedInput from "../../../components/global/HighlightedInput";
 import GenericDropdown, {DropdownOption} from "../../../components/Dropdown/GenericDropdown";
-import DropUp from "../../../components/Dropdown/dropUp";
 import {dropUpOptions} from "../../../components/global/constants";
 import {
   THINKING_MESSAGE,
@@ -777,25 +776,6 @@ const ChatbotInputField = memo(
           style={{display: "none"}}
           multiple
         />
-        {atDropdown && !isQuizMode && (
-          <div className="pointer-events-none">
-            <div className="relative max-w-3xl mx-auto">
-              <div className="pointer-events-auto">
-                <DropUp
-                  dropUpOptions={dropUpOptions.filter((o) => {
-                    const {shouldShowDropdown, query} = parseAtCommand(inputMessage);
-                    if (!shouldShowDropdown) return false;
-                    const lower = (query || "").toLowerCase();
-                    return o.title.toLowerCase().startsWith(lower);
-                  })}
-                  selectedIndex={selectedIndex}
-                  setSelectedIndex={setSelectedIndex}
-                  handleDropUpOption={handleDropupOption}
-                />
-              </div>
-            </div>
-          </div>
-        )}
       </div>
     );
   }),

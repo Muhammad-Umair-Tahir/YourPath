@@ -68,47 +68,36 @@ export type AgentType = {
 }[];
 export const agents: AgentType = [
   {
-    title: "Turing",
+    title: "Primary",
     icon: BotIcon,
-    desc: "Your AI tutor for mastering Math concepts!",
+    desc: "A friendly AI tutor — explains ideas simply, shows examples, and gives short practice questions.",
     sampleMessages: [
-      {title: "Can you explain quadratic equations with a step-by-step solution?"},
-      {title: "Show me a GeoGebra graph for y = x^2 + 2x + 1."},
-      {title: "Give me an adaptive quiz on trigonometry."},
-      {title: "Summarize my algebra notes into key formulas."},
+      {title: "Can you explain what a fraction is with simple examples?"},
+      {title: "Tell a short illustrated story about the Mughal Empire that a 5th grader can understand."},
+      {title: "Describe how plants make food (photosynthesis) in simple words."},
+      {title: "Give me a short reading comprehension question with answers for practice."},
     ],
   },
   {
-    title: "Frankenstein",
+    title: "Secondary",
     icon: NewtonIcon,
-    desc: "Your Physics tutor with real-time simulations!",
+    desc: "A clear, exam-focused tutor — explains concepts, shows worked examples, and provides practice problems.",
     sampleMessages: [
-      {title: "Explain Newton's second law with an example."},
-      {title: "Show me a simulation of projectile motion."},
-      {title: "Generate a quiz on electricity and magnetism."},
-      {title: "Summarize my physics lecture notes into key points."},
+      {title: "Explain Newton's second law and solve a simple force/mass/acceleration problem."},
+      {title: "Outline basic atomic structure and an example of a simple chemical reaction."},
+      {title: "Describe the structure of a plant and how cells differ from animal cells."},
+      {title: "Give a few algebra practice problems (linear equations) with step-by-step solutions."},
     ],
   },
   {
-    title: "CoCo",
+    title: "Higher",
     icon: CodeIcon,
-    desc: "Your AI coding tutor for problem-solving!",
+    desc: "An advanced coding tutor for college and university students — helps with algorithms, data structures, debugging, system design, and project-level guidance.",
     sampleMessages: [
-      {title: "Teach me how to write a basic Python loop."},
-      {title: "Explain recursion with a coding example."},
-      {title: "Generate a coding quiz on arrays and functions."},
-      {title: "Summarize my programming notes into practice problems."},
-    ],
-  },
-  {
-    title: "SAT AI",
-    icon: SatIcon,
-    desc: "Your prep buddy for SAT & A/O Levels!",
-    sampleMessages: [
-      {title: "Give me a practice question for SAT Math."},
-      {title: "Explain the main idea of this reading passage."},
-      {title: "Generate a quiz on SAT grammar rules."},
-      {title: "Create a study path for improving my weak areas in math."},
+      {title: "Explain quicksort and show a code example with time complexity analysis."},
+      {title: "Help me debug a Python data-processing script and suggest performance improvements."},
+      {title: "Outline how to design a basic web service and the components involved (frontend, backend, DB)."},
+      {title: "Provide a short introduction to statistical hypothesis testing with a simple example."},
     ],
   },
 ];
@@ -173,12 +162,13 @@ export const getInitials = (userName: string) => {
 // Generate a consistent color based on username
 export const generateColor = (name: string) => {
   const colors = [
-    "bg-green-100 text-green-600 ",
-    "bg-blue-500 text-white ",
-    "bg-purple-100 text-purple-600 ",
-    "bg-amber-100 text-amber-600 ",
-    "bg-rose-100 text-rose-600 ",
-    "bg-cyan-100 text-cyan-600 ",
+    // Amber/cream-first palette for avatars (keeps good contrast)
+    "bg-amber-50 text-amber-700",
+    "bg-amber-100 text-amber-800",
+    "bg-amber-200 text-amber-900",
+    "bg-amber-300 text-amber-900",
+    "bg-amber-600 text-white",
+    "bg-amber-400 text-amber-900",
   ];
 
   let hash = 0;

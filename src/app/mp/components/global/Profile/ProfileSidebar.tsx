@@ -36,8 +36,8 @@ const ProfileSidebar = ({
   const sidebarClasses = `
     fixed md:relative
     md:w-[20vw] w-[260px]
-    bg-gradient-to-b from-logo-primary-gradient to-logo-primary
-    bg-dark-text-hover text-white p-5
+    bg-gradient-to-b from-amber-50 to-amber-100
+    text-amber-900 p-5
     h-full
     flex flex-col justify-between
     rounded-xl
@@ -55,7 +55,7 @@ const ProfileSidebar = ({
     const isActive = item.isActive(currentPath);
     const itemClasses = `
       flex items-center gap-2 relative px-2 py-2 rounded-lg transition-colors duration-200
-      ${isActive ? "bg-white/10" : "hover:bg-white/5"}
+      ${isActive ? "bg-amber-100/60" : "hover:bg-amber-50"}
     `
       .replace(/\s+/g, " ")
       .trim();
@@ -83,11 +83,11 @@ const ProfileSidebar = ({
         <div className="mt-[3.5rem] space-y-8">
           <header>
             <Link href={"/mp"} className="flex items-center gap-1 mb-2">
-              <ChevronLeft className="size-5" />
-              <p className="text-sm text-white">Back</p>
+              <ChevronLeft className="size-5 text-amber-700" />
+              <p className="text-sm text-amber-900">Back</p>
             </Link>
-            <h2 className="text-xl font-medium mb-1">Welcome, {userName}</h2>
-            <p className="text-sm text-white/70">Manage your MyPath account</p>
+            <h2 className="text-xl font-medium mb-1 text-amber-800">Welcome, {userName}</h2>
+            <p className="text-sm text-amber-900/70">Manage your MyPath account</p>
           </header>
 
           {/* Navigation */}
@@ -100,13 +100,13 @@ const ProfileSidebar = ({
         <div className="mb-6">
           <button
             onClick={onLogout}
-            className="group flex w-full items-center gap-2 rounded-lg bg-white/10 px-2 py-2 
-                     hover:bg-white transition-colors duration-200"
+            className="group flex w-full items-center gap-2 rounded-lg bg-amber-100/30 px-2 py-2 
+                     hover:bg-amber-100 transition-colors duration-200"
             role="menuitem"
             aria-label="Log out of account"
           >
-            <LogOut className="size-5 flex-shrink-0 group-hover:text-logo-primary transition-colors duration-200" />
-            <span className="text-base group-hover:text-logo-primary transition-colors duration-200">
+            <LogOut className="size-5 flex-shrink-0 group-hover:text-amber-700 transition-colors duration-200" />
+            <span className="text-base group-hover:text-amber-700 transition-colors duration-200">
               Log Out
             </span>
           </button>
