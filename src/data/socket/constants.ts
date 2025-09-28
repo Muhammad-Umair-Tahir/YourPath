@@ -17,4 +17,5 @@ export const events = {
   // Visualization pipeline events
   VISUALIZATION_STATUS_UPDATE: "visualization_status_update",
   VIDEO_ARTIFACT_GENERATED: "video_artifact_generated",
+  STORYBOOK_RESULT: "storybook_artifact_generated",
 };

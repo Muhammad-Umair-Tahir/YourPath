@@ -17,6 +17,10 @@ import VideoStatusIndicator from "./VideoStatusIndicator";
 import VideoPlayerComponent from "./VideoPlayerComponent";
 import {Streamdown} from "streamdown";
 import flashcardStore from "../../store/flashcardStore";
+import axios from "axios";
+import {Storybook} from "@/types";
+import StorybookModal from "./StorybookModal";
+import stateStore from "@/store/zuStore";
 
 // FlashcardStack Component
 const FlashcardStack = memo(({flashcards, title}: {flashcards: any[]; title: string}) => {
@@ -185,6 +189,9 @@ const ChatbotMessages = memo(() => {
   const [thinkingMessageIndex, setThinkingMessageIndex] = useState(0);
   const {showToast, hideToast} = useToast();
   const [thinkingToastId, setThinkingToastId] = useState<string | null>(null);
+  const [storybook, setStorybook] = useState<Storybook | null>(null);
+  const [openStorybook, setOpenStorybook] = useState(false);
+  const {setIsCollapsed} = stateStore();
 
   const thinkingMessages = [
     "Thinking...",
@@ -341,20 +348,6 @@ const ChatbotMessages = memo(() => {
 
   const handleFlashcardGenerated = useCallback(
     (data: any) => {
-      //       {
-      //   "title": "Linear Algebra Fundamentals",
-      //   "subject": "mathematics",
-      //   "flashcards": [
-      //     {
-      //       "front": "What is a vector?",
-      //       "back": "A mathematical object with magnitude and direction",
-      //       "difficulty": "easy",
-      //       "tags": ["vectors", "basics"]
-      //     }
-      //   ]
-      // }
-
-      console.log("generated flashcards:", data);
       const {intro_text, flashcard_data} = data;
       const {flashcards, title} = flashcard_data;
 
@@ -451,6 +444,46 @@ const ChatbotMessages = memo(() => {
     });
   }, [setMessages]);
 
+  const handleStorybookResult = useCallback(
+    async (data: any) => {
+      console.log(data);
+
+      const storybookMessage = {
+        content: "Storybook rendered successfully.",
+        role: "PathAI",
+        agentName: agentName,
+        conversation_id: sessionID,
+        category: "storybook",
+        type: "storybook_artifact",
+        storybook_id: data.job_id,
+      };
+
+      setMessages((prev: any[]) => {
+        const filteredPrev = prev.filter((msg: any) => msg.type !== "thinking");
+        return [...filteredPrev, storybookMessage];
+      });
+    },
+    [sessionID, setMessages, agentName],
+  );
+
+  const fetchStorybookContent = useCallback(async (storybookId: string) => {
+    try {
+      const res = await axios.get(`/api/storybooks/${storybookId}`);
+      setStorybook(res.data.storybook);
+      setOpenStorybook(true);
+    } catch (error) {
+      console.error("Error fetching storybook content:", error);
+      showToast({
+        message: "Error fetching storybook content. Please try again later.",
+        status: "error",
+        duration: 5000,
+        position: "top-center",
+        showClose: true,
+      });
+      return null;
+    }
+  }, []);
+
   function fixStreamingMarkdown(text: string) {
     const count = (text.match(/```/g) || []).length;
     if (count % 2 !== 0) return text + "\n```"; // temporary close code block
@@ -536,8 +569,6 @@ const ChatbotMessages = memo(() => {
     (data: any) => {
       const {role, message, job_id} = data;
 
-      console.log("Video artifact generated:", {role, message, job_id});
-
       setMessages((prev: any[]) => {
         // Remove thinking indicators and status indicators for this job
         const filteredPrev = prev.filter(
@@ -579,6 +610,7 @@ const ChatbotMessages = memo(() => {
     // Video visualization pipeline events
     socket.on(events.VISUALIZATION_STATUS_UPDATE, handleVisualizationStatusUpdate);
     socket.on(events.VIDEO_ARTIFACT_GENERATED, handleVideoArtifactGenerated);
+    socket.on(events.STORYBOOK_RESULT, handleStorybookResult);
 
     return () => {
       socket.off(events.RECONNECT, handleReconnect);
@@ -592,6 +624,7 @@ const ChatbotMessages = memo(() => {
       // Clean up video visualization pipeline events
       socket.off(events.VISUALIZATION_STATUS_UPDATE, handleVisualizationStatusUpdate);
       socket.off(events.VIDEO_ARTIFACT_GENERATED, handleVideoArtifactGenerated);
+      socket.off(events.STORYBOOK_RESULT, handleStorybookResult);
     };
   }, [
     sessionID,
@@ -605,6 +638,7 @@ const ChatbotMessages = memo(() => {
     handleVisualizationStatusUpdate,
     handleVideoArtifactGenerated,
     handleFlashcardGenerated,
+    handleStorybookResult,
   ]);
 
   if (mode === "quiz") return null;
@@ -886,6 +920,23 @@ const ChatbotMessages = memo(() => {
                           </div>
                         </div>
                       </>
+                    ) : message.type === "storybook_artifact" ? (
+                      <div className="w-full p-4 bg-logo-primary/20 rounded-lg border border-text-blue/20">
+                        <div className="flex items-center justify-between">
+                          <div>
+                            <h4 className="font-medium text-text-blue">Storybook Generated</h4>
+                          </div>
+                          <button
+                            onClick={() => {
+                              setIsCollapsed(true);
+                              fetchStorybookContent(message.storybook_id);
+                            }}
+                            className="px-4 py-2 bg-text-blue text-white rounded-md hover:bg-text-blue transition-colors"
+                          >
+                            View
+                          </button>
+                        </div>
+                      </div>
                     ) : (
                       <>
                         <div className="flex-shrink-0">
@@ -938,6 +989,14 @@ const ChatbotMessages = memo(() => {
         })}
         <div ref={messagesEndRef} />
       </div>
+
+      {storybook && openStorybook && (
+        <StorybookModal
+          storybook={storybook}
+          isOpen={openStorybook}
+          onClose={() => setOpenStorybook(false)}
+        />
+      )}
 
       {isButtonVisible && (
         <button
