@@ -11,7 +11,7 @@ export async function POST(req: Request) {
       "Content-Type": "application/json",
     },
     body: JSON.stringify({
-      persona_id: 'p2023828de22',
+      persona_id: 'pb91b07184ff',
       replica_id: 'rf4703150052',
     }),
   });
