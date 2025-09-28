@@ -57,7 +57,7 @@ const NewChat = () => {
         newChat: false,
         conversation_id: currentSessionId,
         type: "thinking",
-        role: "PathAI",
+        role: "YourPath",
         category: "chat",
         content: THINKING_MESSAGE,
       });

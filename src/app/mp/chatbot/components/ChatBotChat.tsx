@@ -164,7 +164,7 @@ const ChatBotChat = () => {
       const message: ChatbotMessageType = oneChabotMessage({
         newChat,
         conversation_id: sessionID,
-        role: "PathAI",
+        role: "YourPath",
         category: "chat",
         content:
           "The chatbot got chills🥶 while fetching your chats! Please try refreshing the page or Create a New Chat!",

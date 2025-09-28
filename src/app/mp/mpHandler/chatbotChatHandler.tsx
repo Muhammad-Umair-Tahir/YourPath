@@ -94,7 +94,7 @@ export const chatbotChat = async (message: ChatbotMessageType) => {
     setTimeout(() => location.reload(), 3000);
     const botMessage: ChatbotMessageType = {
       conversation_id: message.conversation_id,
-      role: "PathAI",
+      role: "YourPath",
       category: message.category,
       content: "Session expired. Logging you in again.",
     };
@@ -105,7 +105,7 @@ export const chatbotChat = async (message: ChatbotMessageType) => {
   if (responseMessage.status === 429) {
     const botMessage: ChatbotMessageType = {
       conversation_id: message.conversation_id,
-      role: "PathAI",
+      role: "YourPath",
       category: message.category,
       content: "Resource Exhausted! Please try after some time",
     };
@@ -126,7 +126,7 @@ export const chatbotChat = async (message: ChatbotMessageType) => {
   // Fallback error message
   const botMessage: ChatbotMessageType = {
     conversation_id: message.conversation_id,
-    role: "PathAI",
+    role: "YourPath",
     category: message.category, // Preserve original category
     content: "Please Try Sending Message Again",
   };
@@ -147,7 +147,7 @@ export const visualizer = async (sessionID: string | undefined) => {
   if (resp.status === 200) {
     const botMessage: ChatbotMessageType = {
       conversation_id: sessionID,
-      role: "PathAI",
+      role: "YourPath",
       category: "visualize",
       visualization: resp.data.message,
     };
@@ -157,7 +157,7 @@ export const visualizer = async (sessionID: string | undefined) => {
     setTimeout(() => location.reload(), 6000);
     const botMessage: ChatbotMessageType = {
       conversation_id: sessionID,
-      role: "PathAI",
+      role: "YourPath",
       category: "visualize",
       content: "Session expired. Logging you in again.",
     }; // Return a fallback message
@@ -165,7 +165,7 @@ export const visualizer = async (sessionID: string | undefined) => {
   } else if (resp.status === 429) {
     const botMessage: ChatbotMessageType = {
       conversation_id: sessionID,
-      role: "PathAI",
+      role: "YourPath",
       category: "visualize",
       content: "Resource Exhausted!. Please try after some time",
     }; // Return a fallback message
@@ -173,7 +173,7 @@ export const visualizer = async (sessionID: string | undefined) => {
   } else {
     const botMessage: ChatbotMessageType = {
       conversation_id: sessionID,
-      role: "PathAI",
+      role: "YourPath",
       category: "visualize",
       content: "Please Try Generating Visualization Again",
     };

@@ -22,7 +22,7 @@ interface sideNavigationType {
 
 // Sidebar Navigation
 export const sideNavigation: sideNavigationType[] = [
-  {title: "PathAI", icon: <Bot className="icon-color" />, href: "/mp/chatbot"},
+  {title: "YourPath", icon: <Bot className="icon-color" />, href: "/mp/chatbot"},
   {
     title: "Student Matching Platform",
     icon: <Users2 className="icon-color" />,

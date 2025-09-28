@@ -1,5 +1,5 @@
 // Updated this
-type Role = "admin" | "user" | "moderator" | "PathAI"; // Roles we are going to assign
+type Role = "admin" | "user" | "moderator" | "YourPath"; // Roles we are going to assign
 // Updated till this
 
 type UserType = {
