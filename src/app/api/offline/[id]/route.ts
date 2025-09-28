@@ -1,11 +1,12 @@
 // src/app/api/offline/[id]/route.ts
 export const maxDuration = 60;
 
+import { cookies } from "next/headers";
 import { NextRequest, NextResponse } from "next/server";
 
 export async function GET(_req: NextRequest, ctx: any) {
-  // Read the cookie from the incoming request (type-safe in route handlers)
-  const token = _req.cookies.get("serviceToken")?.value;
+  // Read cookie via next/headers (type-safe and stable across Next versions)
+  const token = cookies().get("serviceToken")?.value;
 
   const { id } = ctx.params as { id: string };
 
@@ -19,7 +20,6 @@ export async function GET(_req: NextRequest, ctx: any) {
       {
         method: "GET",
         headers: {
-          "Content-Type": "application/json",
           Authorization: `Bearer ${token}`,
         },
         cache: "no-store",
@@ -38,5 +38,7 @@ export async function GET(_req: NextRequest, ctx: any) {
   }
 }
 
-// If needed for compat with libs using Node APIs:
+// Uncomment if you rely on Node-specific APIs or edge-unsafe libs:
 // export const runtime = "nodejs";
+// If you ever hit caching surprises during dev, you can also add:
+// export const dynamic = "force-dynamic";
