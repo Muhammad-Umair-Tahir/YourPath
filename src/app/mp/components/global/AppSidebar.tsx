@@ -252,7 +252,7 @@ const AppSidebar = ({onNewChat, onSearch, className}: AppSidebarProps) => {
         transition={{type: "spring", stiffness: 300, damping: 30}}
         style={{width: isCollapsed ? 80 : 288}}
         className={[
-          "hidden lg:flex lg:flex-col bg-gradient-to-br from-amber-50 via-orange-50 to-yellow-50 shadow-md lg:sticky lg:top-6 lg:h-[calc(100vh-48px)] overflow-hidden z-[80] rounded-lg m-3",
+          "hidden lg:flex lg:flex-col bg-gradient-to-br from-amber-50 via-orange-50 to-yellow-50 shadow-md lg:sticky lg:top-6 lg:h-[calc(100vh-48px)]  z-[80] rounded-lg m-3",
           isRTL ? "lg:order-last" : "",
           className || "",
         ].join(" ")}

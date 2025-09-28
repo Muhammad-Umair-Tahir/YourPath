@@ -75,11 +75,11 @@ export const WaitingListEmail = (username: string) => `
                    <img src="https://cdn2.iconfinder.com/data/icons/social-media-2285/512/1_Instagram_colored_svg_1-512.png" width="25px" height="25px" alt="Instagram" />
                    
                    </a>
-                   <a href="https://www.linkedin.com/company/mypathai"  class="icon" target="_blank" rel="noopener noreferrer">
+                   <a href="https://www.linkedin.com/company/myYourPath"  class="icon" target="_blank" rel="noopener noreferrer">
                    
                    <img src="https://cdn2.iconfinder.com/data/icons/social-media-2285/512/1_Linkedin_unofficial_colored_svg-512.png" width="25px" height="25px" alt="LinkedIn" />
                    </a>
-                   <a href="https://www.youtube.com/@mypathai" target="_blank" class="icon" rel="noopener noreferrer">
+                   <a href="https://www.youtube.com/@myYourPath" target="_blank" class="icon" rel="noopener noreferrer">
                    <img src="https://cdn2.iconfinder.com/data/icons/social-media-2285/512/1_Youtube_colored_svg-512.png" width="25px" height="25px" alt="YouTube" />
                     
                 </a>

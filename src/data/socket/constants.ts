@@ -5,7 +5,7 @@ export const events = {
   DISCONNECT: "disconnect",
   JOIN_ROOM: "join_room",
   USER_MESSAGE: "user_message",
-  PATHAI_CHUNK: "pathai_chunk",
+  YourPath_CHUNK: "pathai_chunk",
   GENERATION_COMPLETE: "generation_complete",
   THINKING_START: "thinking_start",
   THINKING_END: "thinking_end",
@@ -17,4 +17,8 @@ export const events = {
   // Visualization pipeline events
   VISUALIZATION_STATUS_UPDATE: "visualization_status_update",
   VIDEO_ARTIFACT_GENERATED: "video_artifact_generated",
+  // Storybook pipeline events
+  STORYBOOK_STATUS_UPDATE: "storybook_status_update",
+  STORYBOOK_RESULT: "storybook_artifact_generated",
+  TEXTBOOK_ARTIFACT_GENERATED: "textbook_artifact_generated",
 };

@@ -1,5 +1,5 @@
 // Updated this
-type Role = "admin" | "user" | "moderator" | "PathAI"; // Roles we are going to assign
+type Role = "admin" | "user" | "moderator" | "YourPath"; // Roles we are going to assign
 // Updated till this
 
 type UserType = {
@@ -236,6 +236,23 @@ type MainAppStoreType = {
   setDark: (dark: boolean) => void;
   setShowChatHistory: (show: boolean) => void;
 };
+
+type StorybookPage = {
+  page_number: number;
+  text: string;
+  image_signed_url: string;
+}
+
+type Storybook = {
+  total_pages: number;
+  pages: StorybookPage[];
+}
+
+type Textbook = {
+  filename: string;
+  download_url: string;
+}
+
 export type {
   Card,
   Role,
@@ -260,4 +277,7 @@ export type {
   ThemeType,
   FlashcardType,
   StateFlashcardType,
+  Storybook,
+  StorybookPage,
+  Textbook,
 };

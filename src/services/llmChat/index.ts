@@ -71,7 +71,7 @@ function transformConversationData(
       messages.push({
         conversation_id: sessionID,
         category: "chat",
-        role: "PathAI", // Ensure proper alignment in UI
+        role: "YourPath", // Ensure proper alignment in UI
         type: "ai_response",
         content: aiSegments,
       });
@@ -93,7 +93,7 @@ function transformConversationData(
       messages.push({
         conversation_id: sessionID,
         category: "quiz",
-        role: "PathAI",
+        role: "YourPath",
         type: "quiz_artifact",
         content: quizEvent.intro_text || "I've prepared a quiz for you.",
         quiz_id: quizId,
@@ -119,7 +119,7 @@ function transformConversationData(
       messages.push({
         conversation_id: sessionID,
         category: "video",
-        role: "PathAI",
+        role: "YourPath",
         type: "video_artifact",
         content: message,
         job_id: jobId,

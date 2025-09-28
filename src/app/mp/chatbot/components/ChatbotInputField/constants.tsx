@@ -1,5 +1,5 @@
 import {DropdownOption} from "@/app/mp/components/Dropdown/GenericDropdown";
-import {FileText, Paperclip} from "lucide-react";
+import {Download, FileText, Paperclip} from "lucide-react";
 
 export const TEXTAREA_MIN_HEIGHT = 36; // ~single line
 export const TEXTAREA_MAX_HEIGHT = 200; // cap before scrolling
