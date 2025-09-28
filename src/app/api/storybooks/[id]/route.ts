@@ -4,10 +4,7 @@ export const maxDuration = 60; // free Vercel plan timeout safeguard
 import { cookies } from "next/headers";
 import { NextRequest, NextResponse } from "next/server";
 
-export async function GET(
-  _req: NextRequest,
-  ctx: { params: Record<string, string | string[]> }
-) {
+export async function GET(_req: NextRequest, ctx: any) {
   try {
     // Read cookie safely
     const token = cookies().get("serviceToken")?.value;
@@ -15,7 +12,7 @@ export async function GET(
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    // Normalize id
+    // Extract id from params
     const { id } = ctx.params as { id: string };
     if (!id) {
       return NextResponse.json({ error: "Missing id" }, { status: 400 });
@@ -41,7 +38,7 @@ export async function GET(
       );
     }
 
-    // Safely parse JSON (handle empty or invalid bodies)
+    // Safely parse JSON
     const text = await res.text();
     let data: unknown = {};
     if (text) {
