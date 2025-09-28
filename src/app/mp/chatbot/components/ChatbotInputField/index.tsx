@@ -233,8 +233,7 @@ const ChatbotInputField = memo(
             newChat: false,
             conversation_id: currentSessionId,
             type: "thinking",
-            // @ts-ignore
-            role: "PathAI",
+            role: "YourPath",
             category: "chat",
             content: THINKING_MESSAGE,
           });
