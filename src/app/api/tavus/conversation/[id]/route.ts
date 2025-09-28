@@ -2,9 +2,9 @@ import {NextResponse} from "next/server";
 
 const API_KEY = "a8d518cfba7744aca0348524e5f5378b";
 
-export async function DELETE(req: Request, props: {params: {id: string}}) {
+export async function DELETE(req: Request, { params }: { params: { id: string } }) {
   try {
-    const {id} = await props.params;
+    const { id } = params;
 
     const resp = await fetch(`https://tavusapi.com/v2/conversations/${id}`, {
       method: "DELETE",
