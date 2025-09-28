@@ -1,11 +1,17 @@
-export const maxDuration = 60; // this is for the chatbot api request timeout; It is because we are on the free plan of vercel.
-import {cookies} from "next/headers";
-import {NextRequest, NextResponse} from "next/server";
+// src/app/api/offline/[id]/route.ts
+export const maxDuration = 60;
 
-export async function GET(req: NextRequest, {params}: {params: {id: string}}) {
-  const cookie = await cookies();
-  const token = cookie.get("serviceToken")?.value;
-  const {id} = await params;
+import { NextRequest, NextResponse } from "next/server";
+
+export async function GET(_req: NextRequest, ctx: any) {
+  // Read the cookie from the incoming request (type-safe in route handlers)
+  const token = _req.cookies.get("serviceToken")?.value;
+
+  const { id } = ctx.params as { id: string };
+
+  if (!token) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
 
   try {
     const res = await fetch(
@@ -16,13 +22,21 @@ export async function GET(req: NextRequest, {params}: {params: {id: string}}) {
           "Content-Type": "application/json",
           Authorization: `Bearer ${token}`,
         },
-      },
+        cache: "no-store",
+      }
     );
 
-    const data = await res.json();
+    if (!res.ok) {
+      const errText = await res.text();
+      return NextResponse.json({ error: errText }, { status: res.status });
+    }
 
-    return NextResponse.json(data, {status: 200});
-  } catch (error) {
-    return NextResponse.json({error: error}, {status: 500});
+    const data = await res.json();
+    return NextResponse.json(data, { status: 200 });
+  } catch {
+    return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
   }
 }
+
+// If needed for compat with libs using Node APIs:
+// export const runtime = "nodejs";
