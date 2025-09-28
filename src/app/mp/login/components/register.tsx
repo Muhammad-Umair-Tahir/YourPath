@@ -23,7 +23,7 @@ import stateStore from "@/store/zuStore";
 import * as Yup from "yup";
 import Link from "next/link";
 import {getUserLocation} from "@/data/constants";
-import { UserRegisterHandler } from "@/services/auth";
+import {UserRegisterHandler} from "@/services/auth";
 
 const Register = () => {
   const [showPassword, setShowPassword] = useState(false);
@@ -31,6 +31,7 @@ const Register = () => {
   const [message, setMessage] = useState<string | undefined>("");
   const [persmission, setPermission] = useState(false);
   const setReglo = stateStore((state) => state.setReglo);
+  const {setEmail} = stateStore();
 
   const route = useRouter();
   const {showToast} = useToast();
@@ -69,17 +70,24 @@ const Register = () => {
       </div>
 
       <div className="w-full max-w-md relative z-10 animate-in slide-in-from-bottom-4 duration-700">
-        <Link href="/" className="inline-flex items-center gap-2 text-slate-600 hover:text-slate-800 mb-8 transition-all duration-300 hover:translate-x-1">
+        <Link
+          href="/"
+          className="inline-flex items-center gap-2 text-slate-600 hover:text-slate-800 mb-8 transition-all duration-300 hover:translate-x-1"
+        >
           <ChevronLeft className="w-5 h-5" />
           Back to Home
         </Link>
 
         <div className="bg-white rounded-2xl shadow-xl border border-amber-200/60 p-12 relative hover:shadow-2xl transition-all duration-500 group overflow-hidden flex flex-col min-h-[650px]">
           {/* Ruled lines pattern */}
-          <div className="absolute inset-0 opacity-40" style={{
-            backgroundImage: 'repeating-linear-gradient(to bottom, transparent 0px, transparent 24px, rgba(0,0,0,0.12) 24px, rgba(0,0,0,0.12) 28px)',
-            backgroundSize: '100% 28px'
-          }}></div>
+          <div
+            className="absolute inset-0 opacity-40"
+            style={{
+              backgroundImage:
+                "repeating-linear-gradient(to bottom, transparent 0px, transparent 24px, rgba(0,0,0,0.12) 24px, rgba(0,0,0,0.12) 28px)",
+              backgroundSize: "100% 28px",
+            }}
+          ></div>
 
           {/* Red margin */}
           <div className="absolute left-0 top-0 bottom-0 w-1 bg-red-400 opacity-60"></div>
@@ -125,6 +133,7 @@ const Register = () => {
                   values.country = res.country;
                   const resp = await UserRegisterHandler(values);
                   if (resp.status == 200) {
+                    setEmail(values.email);
                     setMessage("Registration successful! Redirecting to OTP page...");
                     route.push("/mp/login/otp");
                   } else if (resp.status == 409) {
@@ -143,10 +152,15 @@ const Register = () => {
                   {message && (
                     <div className="mb-4 flex items-start gap-3 p-3 bg-red-50/90 border border-red-200/70 rounded-lg backdrop-blur-sm">
                       <AlertCircle className="w-4 h-4 text-red-500 mt-0.5 flex-shrink-0 animate-pulse" />
-                      <div className="text-sm text-red-700 flex-1">
-                        {message}
-                      </div>
-                      <button type="button" onClick={() => setMessage("")} className="text-red-500 hover:text-red-700 transition-colors"> <X className="w-3 h-3" /> </button>
+                      <div className="text-sm text-red-700 flex-1">{message}</div>
+                      <button
+                        type="button"
+                        onClick={() => setMessage("")}
+                        className="text-red-500 hover:text-red-700 transition-colors"
+                      >
+                        {" "}
+                        <X className="w-3 h-3" />{" "}
+                      </button>
                     </div>
                   )}
 
@@ -158,7 +172,11 @@ const Register = () => {
                       placeholder="Full name"
                       className="w-full pl-10 pr-4 border-0 bg-transparent text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-0 text-base leading-6 py-2"
                     />
-                    <ErrorMessage name="name" component="div" className="text-red-500 text-sm mt-1" />
+                    <ErrorMessage
+                      name="name"
+                      component="div"
+                      className="text-red-500 text-sm mt-1"
+                    />
                   </div>
 
                   <div className="relative group mt-4">
@@ -169,19 +187,31 @@ const Register = () => {
                       placeholder="student@innovista.edu"
                       className="w-full pl-10 pr-4 border-0 bg-transparent text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-0 text-base leading-6 py-2"
                     />
-                    <ErrorMessage name="email" component="div" className="text-red-500 text-sm mt-1" />
+                    <ErrorMessage
+                      name="email"
+                      component="div"
+                      className="text-red-500 text-sm mt-1"
+                    />
                   </div>
 
                   <div className="relative group mt-4">
                     <User2Icon className="absolute left-3 top-3 w-5 h-5 text-slate-500 transition-colors duration-200 z-10" />
-                    <Field as="select" name="gender" className="w-full pl-10 pr-8 border-0 bg-transparent text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-0 text-base leading-6 py-2 appearance-none">
+                    <Field
+                      as="select"
+                      name="gender"
+                      className="w-full pl-10 pr-8 border-0 bg-transparent text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-0 text-base leading-6 py-2 appearance-none"
+                    >
                       <option value="" disabled>
                         Select a Gender
                       </option>
                       <option value="male">Male</option>
                       <option value="female">Female</option>
                     </Field>
-                    <ErrorMessage name="gender" component="div" className="text-red-500 text-sm mt-1" />
+                    <ErrorMessage
+                      name="gender"
+                      component="div"
+                      className="text-red-500 text-sm mt-1"
+                    />
                   </div>
 
                   <div className="relative group mt-4">
@@ -199,7 +229,11 @@ const Register = () => {
                     >
                       {showPassword ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
                     </button>
-                    <ErrorMessage name="password" component="div" className="text-red-500 text-sm mt-1" />
+                    <ErrorMessage
+                      name="password"
+                      component="div"
+                      className="text-red-500 text-sm mt-1"
+                    />
                   </div>
 
                   <div className="relative group mt-4">
@@ -210,7 +244,11 @@ const Register = () => {
                       placeholder="••••"
                       className="w-full pl-10 pr-12 border-0 bg-transparent text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-0 text-base leading-6 py-2"
                     />
-                    <ErrorMessage name="cpassword" component="div" className="text-red-500 text-sm mt-1" />
+                    <ErrorMessage
+                      name="cpassword"
+                      component="div"
+                      className="text-red-500 text-sm mt-1"
+                    />
                   </div>
 
                   <div className="flex items-start gap-2 mt-3">
@@ -222,7 +260,7 @@ const Register = () => {
                       className="mt-1 h-4 w-4 text-amber-600 border-gray-300 rounded"
                     />
                     <label htmlFor="terms" className="text-sm text-slate-600">
-                      By using YourPath you agree to our {" "}
+                      By using YourPath you agree to our{" "}
                       <Link href="/terms&Conditions" className="underline text-amber-600">
                         Terms & Conditions
                       </Link>{" "}
@@ -246,8 +284,12 @@ const Register = () => {
 
             <div className="flex justify-center mt-6">
               <p className="text-center text-slate-600 animate-in fade-in slide-in-from-bottom-2 duration-700 delay-500">
-                Already have an account? {" "}
-                <button type="button" onClick={() => setReglo()} className="text-amber-600 hover:text-amber-800 font-medium transition-all duration-200 hover:underline hover:scale-105 relative z-20">
+                Already have an account?{" "}
+                <button
+                  type="button"
+                  onClick={() => setReglo()}
+                  className="text-amber-600 hover:text-amber-800 font-medium transition-all duration-200 hover:underline hover:scale-105 relative z-20"
+                >
                   Login
                 </button>
               </p>
