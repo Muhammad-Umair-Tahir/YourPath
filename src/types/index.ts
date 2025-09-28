@@ -236,6 +236,23 @@ type MainAppStoreType = {
   setDark: (dark: boolean) => void;
   setShowChatHistory: (show: boolean) => void;
 };
+
+type StorybookPage = {
+  page_number: number;
+  text: string;
+  image_signed_url: string;
+}
+
+type Storybook = {
+  total_pages: number;
+  pages: StorybookPage[];
+}
+
+type Textbook = {
+  filename: string;
+  download_url: string;
+}
+
 export type {
   Card,
   Role,
@@ -260,4 +277,7 @@ export type {
   ThemeType,
   FlashcardType,
   StateFlashcardType,
+  Storybook,
+  StorybookPage,
+  Textbook,
 };

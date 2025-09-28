@@ -8,7 +8,7 @@ const GOLANG_API_URL =
     : process.env.NEXT_PUBLIC_GOLANG_API_URL || "https://ymv7aqlhlfdtgbeieqmu3q4sbe.srv.us";
 
 const LLM_API_URL =
-  process.env.PRODUCTION_CHATBOT_API_URL || "https://ohhqvsa2ncla6wgoiywgch7mkq.srv.us";
+  process.env.PRODUCTION_CHATBOT_API_URL || "https://ymv7aqlhlfdtgbeieqmu3q4sbe.srv.us";
 
 // Base configuration
 const createBaseConfig = (baseURL: string): AxiosRequestConfig => ({

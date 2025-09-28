@@ -1,6 +1,6 @@
 "use client";
 import {Tooltip} from "@mui/material";
-import {Paperclip, Send, FileText, File as FileIcon, Loader2, Plus} from "lucide-react";
+import {Paperclip, Send, FileText, File as FileIcon, Loader2, Plus, Download} from "lucide-react";
 import React, {
   memo,
   useCallback,
@@ -33,7 +33,7 @@ import AttachmentPreview from "./AttachmentPreview";
 import {createMessage, countWords, parseAtCommand, uploadToCloudinary} from "./utils";
 import {useToast} from "../../../components/Toast";
 import {useQueryClient} from "@tanstack/react-query";
-import { useTranslations } from "next-intl";
+import {useTranslations} from "next-intl";
 import Cookies from "js-cookie";
 
 const ChatbotInputField = memo(
@@ -55,9 +55,9 @@ const ChatbotInputField = memo(
       setThinking,
     } = useChatbotStore();
     const queryClient = useQueryClient();
-    const chatbotInput = useTranslations('mp/chat');
-    const common = useTranslations('common');
-    
+    const chatbotInput = useTranslations("mp/chat");
+    const common = useTranslations("common");
+
     // RTL support
     const locale = Cookies.get("locale") || "en";
     const isRTL = locale === "ur" || locale === "pa"; // RTL languages
@@ -175,15 +175,16 @@ const ChatbotInputField = memo(
       }
       setPendingMessage(null);
       showToast({
-        message: chatbotInput('chatbotInput.messages.messageCancelled'),
+        message: chatbotInput("chatbotInput.messages.messageCancelled"),
         status: "info",
         duration: 3000,
       });
     }, [pendingToastId, hideToast, showToast]);
 
+
     // Send message with attachments (used by both manual and auto-send)
     const sendMessageWithAttachments = useCallback(
-      async (messageText: string) => {
+      async (messageText: string, append = true) => {
         try {
           // Only create new session ID if we don't have one
           let currentSessionId = sessionID;
@@ -213,13 +214,15 @@ const ChatbotInputField = memo(
           });
 
           // Update UI and send message
-          setMessages((prev: any[]) => [...prev, userMessage]);
-          setInputMessage("");
+          if (append){
+            setMessages((prev: any[]) => [...prev, userMessage]);
+            setInputMessage("");
+            setAttachmentsWithStatus([]);
+            window.dispatchEvent(new Event("chat-scroll-to-bottom"));
+          }
           setRemainingWords(allowedWords);
-          setAttachmentsWithStatus([]);
 
           // Request scroll to bottom when a user sends a message
-          window.dispatchEvent(new Event("chat-scroll-to-bottom"));
 
           // Socket communication
           await socket.connect();
@@ -234,10 +237,13 @@ const ChatbotInputField = memo(
             category: "chat",
             content: THINKING_MESSAGE,
           });
-          setMessages((prev: any[]) => [
-            ...prev.filter((m: any) => m.type !== "thinking"),
-            thinkingMessage,
-          ]);
+
+          if (append) {
+            setMessages((prev: any[]) => [
+              ...prev.filter((m: any) => m.type !== "thinking"),
+              thinkingMessage,
+            ]);
+          }
           window.dispatchEvent(new Event("chat-scroll-to-bottom"));
 
           // Emit message and proactively refresh chat list quickly for immediacy
@@ -291,6 +297,10 @@ const ChatbotInputField = memo(
       ],
     );
 
+    const sendDownloadEvent = useCallback(async () => {
+      sendMessageWithAttachments("Make an offline textbook of this chat", false);
+    }, [sendMessageWithAttachments]);
+
     // Message handling
     const handleSendMessage = useCallback(async () => {
       if (isQuizMode) return;
@@ -305,11 +315,11 @@ const ChatbotInputField = memo(
       if (isUploading) {
         setPendingMessage(trimmedMessage);
         const toastId = showToast({
-          message: chatbotInput('chatbotInput.messages.waitingForUploads'),
+          message: chatbotInput("chatbotInput.messages.waitingForUploads"),
           status: "loading",
           duration: 0, // Don't auto-hide
           button: {
-            title: chatbotInput('chatbotInput.messages.cancel'),
+            title: chatbotInput("chatbotInput.messages.cancel"),
             onClick: cancelPendingMessage,
           },
         });
@@ -436,7 +446,7 @@ const ChatbotInputField = memo(
         if (isQuizMode || thinking || !canAddMoreFiles) {
           if (!canAddMoreFiles) {
             showToast({
-              message: chatbotInput('chatbotInput.errors.maxFiles', { count: MAX_FILE_COUNT }),
+              message: chatbotInput("chatbotInput.errors.maxFiles", {count: MAX_FILE_COUNT}),
               status: "error",
               duration: 4000,
             });
@@ -458,7 +468,7 @@ const ChatbotInputField = memo(
 
         if (imageBlob.size > MAX_INDIVIDUAL_FILE_SIZE) {
           showToast({
-            message: chatbotInput('chatbotInput.errors.imageSizeExceeded'),
+            message: chatbotInput("chatbotInput.errors.imageSizeExceeded"),
             status: "error",
             duration: 4000,
           });
@@ -491,7 +501,7 @@ const ChatbotInputField = memo(
 
         if (files.length > 10) {
           showToast({
-            message: chatbotInput('chatbotInput.errors.maxFilesUpload', { count: 7 }),
+            message: chatbotInput("chatbotInput.errors.maxFilesUpload", {count: 7}),
             status: "error",
             duration: 4000,
           });
@@ -501,7 +511,10 @@ const ChatbotInputField = memo(
         const availableSlots = MAX_FILE_COUNT - attachmentsWithStatus.length;
         if (files.length > availableSlots) {
           showToast({
-            message: chatbotInput('chatbotInput.errors.canAddMore', { count: availableSlots, max: 7 }),
+            message: chatbotInput("chatbotInput.errors.canAddMore", {
+              count: availableSlots,
+              max: 7,
+            }),
             status: "error",
             duration: 4000,
           });
@@ -514,7 +527,7 @@ const ChatbotInputField = memo(
             ALLOWED_FILE_TYPES.some((ext) => file.name.toLowerCase().endsWith(ext));
           if (!typeOk) {
             showToast({
-              message: chatbotInput('chatbotInput.errors.unsupportedFile', { name: file.name }),
+              message: chatbotInput("chatbotInput.errors.unsupportedFile", {name: file.name}),
               status: "error",
               duration: 4000,
             });
@@ -522,7 +535,7 @@ const ChatbotInputField = memo(
           }
           if (file.size > MAX_INDIVIDUAL_FILE_SIZE) {
             showToast({
-              message: chatbotInput('chatbotInput.errors.fileSizeExceeded', { name: file.name }),
+              message: chatbotInput("chatbotInput.errors.fileSizeExceeded", {name: file.name}),
               status: "error",
               duration: 4000,
             });
@@ -545,7 +558,7 @@ const ChatbotInputField = memo(
         const incoming = Array.from(files);
         if (incoming.length > 10) {
           showToast({
-            message: chatbotInput('chatbotInput.errors.maxFilesUpload', { count: 7 }),
+            message: chatbotInput("chatbotInput.errors.maxFilesUpload", {count: 7}),
             status: "error",
             duration: 4000,
           });
@@ -555,7 +568,10 @@ const ChatbotInputField = memo(
         const availableSlots = MAX_FILE_COUNT - attachmentsWithStatus.length;
         if (incoming.length > availableSlots) {
           showToast({
-            message: chatbotInput('chatbotInput.errors.canAddMore', { count: availableSlots, max: 7 }),
+            message: chatbotInput("chatbotInput.errors.canAddMore", {
+              count: availableSlots,
+              max: 7,
+            }),
             status: "error",
             duration: 4000,
           });
@@ -568,7 +584,7 @@ const ChatbotInputField = memo(
             ALLOWED_FILE_TYPES.some((ext) => file.name.toLowerCase().endsWith(ext));
           if (!typeOk) {
             showToast({
-              message: chatbotInput('chatbotInput.errors.onlyAllowedTypes'),
+              message: chatbotInput("chatbotInput.errors.onlyAllowedTypes"),
               status: "error",
               duration: 4000,
             });
@@ -576,7 +592,7 @@ const ChatbotInputField = memo(
           }
           if (file.size > MAX_INDIVIDUAL_FILE_SIZE) {
             showToast({
-              message: chatbotInput('chatbotInput.errors.fileSizeLimit'),
+              message: chatbotInput("chatbotInput.errors.fileSizeLimit"),
               status: "error",
               duration: 4000,
             });
@@ -669,7 +685,10 @@ const ChatbotInputField = memo(
       <div
         className={`sticky bottom-0 z-40 w-full mx-auto md:px-4 pb-2 lg:pb-6 pt-2 bg-gradient-to-br from-amber-50 via-orange-50 to-yellow-50 ${isQuizMode ? "z-50" : ""}`}
       >
-        <div className="flex flex-col mx-auto w-full max-w-3xl relative border rounded-xl shadow-sm shadow-neutral-100 border-amber-200/60 bg-white/80 backdrop-blur-sm p-1 overflow-visible" dir={isRTL ? 'rtl' : 'ltr'}>
+        <div
+          className="flex flex-col mx-auto w-full max-w-3xl relative border rounded-xl shadow-sm shadow-neutral-100 border-amber-200/60 bg-white/80 backdrop-blur-sm p-1 overflow-visible"
+          dir={isRTL ? "rtl" : "ltr"}
+        >
           {attachmentsWithStatus.length > 0 && (
             <AttachmentPreview
               attachments={attachmentsWithStatus}
@@ -686,18 +705,27 @@ const ChatbotInputField = memo(
             onChange={handleInputMessage}
             onKeyDown={handleKeyPress}
             disabled={isInputDisabled}
-            className={`bg-transparent w-full placeholder:text-amber-700/50 px-3 pt-2 outline-none resize-none max-h-[200px] rounded-xl ${isRTL ? 'text-right' : 'text-left'}`}
-            placeholder={isQuizMode ? `${chatbotInput('disabledQuiz')}` : `${chatbotInput('chatbotInput.placeholder')}`}
+            className={`bg-transparent w-full placeholder:text-amber-700/50 px-3 pt-2 outline-none resize-none max-h-[200px] rounded-xl ${isRTL ? "text-right" : "text-left"}`}
+            placeholder={
+              isQuizMode
+                ? `${chatbotInput("disabledQuiz")}`
+                : `${chatbotInput("chatbotInput.placeholder")}`
+            }
             highlightPatterns={getHighlightPatterns}
           />
 
           {isWordLimitExceeded && (
-            <div className={`text-sm text-red-500 absolute bottom-2 ${isRTL ? 'left-14 sm:left-20' : 'right-14 sm:right-20'}`}>
-              {chatbotInput('chatbotInput.tooltips.tokenLimit', { remaining: remainingWords, allowed: allowedWords })}
+            <div
+              className={`text-sm text-red-500 absolute bottom-2 ${isRTL ? "left-14 sm:left-20" : "right-14 sm:right-20"}`}
+            >
+              {chatbotInput("chatbotInput.tooltips.tokenLimit", {
+                remaining: remainingWords,
+                allowed: allowedWords,
+              })}
             </div>
           )}
 
-          <div className={`flex justify-between items-center ${isRTL ? 'flex-row-reverse' : ''}`}>
+          <div className={`flex justify-between items-center ${isRTL ? "flex-row-reverse" : ""}`}>
             <div className="left flex">
               <div ref={dropdownRef} className="relative flex">
                 {/* <Tooltip title={"Attach tools"} placement="top">
@@ -719,14 +747,26 @@ const ChatbotInputField = memo(
                   position="top"
                   isVisible={toolsDropdown && !isQuizMode}
                 /> */}
-                <Tooltip title={common('uploadAFile')} placement="top">
+                <Tooltip title={common("uploadAFile")} placement="top">
                   <button
                     disabled={isInputDisabled}
                     onClick={handleAttachmentClick}
                     className={`chatIconButton group ${attachmentsWithStatus.length > 0 || attachmentDropdown ? "bg-amber-500/50 hover:bg-amber-500" : "hover:bg-amber-500/10"} ${isQuizMode ? "opacity-50 cursor-not-allowed" : ""}`}
-                    aria-label={`${common('uploadAFile')}`}
+                    aria-label={`${common("uploadAFile")}`}
                   >
                     <Paperclip
+                      className={`chatIcon group-hover:text-amber-800 ${attachmentsWithStatus.length > 0 || attachmentDropdown ? "text-amber-800" : "text-neutral-400"}`}
+                    />
+                  </button>
+                </Tooltip>
+                <Tooltip title={'Download offline copy'} placement="top">
+                  <button
+                    disabled={isInputDisabled}
+                    onClick={sendDownloadEvent}
+                    className={`chatIconButton group ${attachmentsWithStatus.length > 0 || attachmentDropdown ? "bg-amber-500/50 hover:bg-amber-500" : "hover:bg-amber-500/10"} ${isQuizMode ? "opacity-50 cursor-not-allowed" : ""}`}
+                    aria-label={`Download offline copy`}
+                  >
+                    <Download
                       className={`chatIcon group-hover:text-amber-800 ${attachmentsWithStatus.length > 0 || attachmentDropdown ? "text-amber-800" : "text-neutral-400"}`}
                     />
                   </button>
@@ -744,10 +784,10 @@ const ChatbotInputField = memo(
               <Tooltip
                 title={
                   pendingMessage
-                    ? chatbotInput('chatbotInput.tooltips.sendMessageQueued')
+                    ? chatbotInput("chatbotInput.tooltips.sendMessageQueued")
                     : isUploading
-                      ? chatbotInput('chatbotInput.tooltips.sendMessageWillWait')
-                      : chatbotInput('chatbotInput.tooltips.sendMessage')
+                      ? chatbotInput("chatbotInput.tooltips.sendMessageWillWait")
+                      : chatbotInput("chatbotInput.tooltips.sendMessage")
                 }
                 placement="top"
               >
