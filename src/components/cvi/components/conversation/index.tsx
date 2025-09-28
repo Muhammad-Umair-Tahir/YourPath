@@ -23,7 +23,7 @@ interface ConversationProps {
 	conversationUrl: string;
 }
 
-const VideoPreview = React.memo(({ id }: { id: string }) => {
+const VideoPreview = React.memo(function VideoPreview({ id }: { id: string }) {
 	const videoState = useVideoTrack(id);
 	const widthVideo = videoState.track?.getSettings()?.width;
 	const heightVideo = videoState.track?.getSettings()?.height;
@@ -46,7 +46,7 @@ const VideoPreview = React.memo(({ id }: { id: string }) => {
 	);
 });
 
-const PreviewVideos = React.memo(() => {
+const PreviewVideos = React.memo(function PreviewVideos() {
 	const localId = useLocalSessionId();
 	const { isScreenSharing } = useLocalScreenshare();
 	const replicaIds = useReplicaIDs();
@@ -62,7 +62,7 @@ const PreviewVideos = React.memo(() => {
 	);
 });
 
-const MainVideo = React.memo(() => {
+const MainVideo = React.memo(function MainVideo() {
 	const replicaIds = useReplicaIDs();
 	const localId = useLocalSessionId();
 	const videoState = useVideoTrack(replicaIds[0]);
@@ -96,7 +96,7 @@ const MainVideo = React.memo(() => {
 	);
 });
 
-export const Conversation = React.memo(({ onLeave, conversationUrl }: ConversationProps) => {
+export const Conversation = React.memo(function Conversation({ onLeave, conversationUrl }: ConversationProps) {
 	const { joinCall, leaveCall } = useCVICall();
 	const meetingState = useMeetingState();
 	const { hasMicError } = useDevices()
