@@ -248,6 +248,11 @@ type Storybook = {
   pages: StorybookPage[];
 }
 
+type Textbook = {
+  filename: string;
+  download_url: string;
+}
+
 export type {
   Card,
   Role,
@@ -273,5 +278,6 @@ export type {
   FlashcardType,
   StateFlashcardType,
   Storybook,
-  StorybookPage
+  StorybookPage,
+  Textbook,
 };

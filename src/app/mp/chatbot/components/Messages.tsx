@@ -192,6 +192,7 @@ const ChatbotMessages = memo(() => {
   const [storybook, setStorybook] = useState<Storybook | null>(null);
   const [openStorybook, setOpenStorybook] = useState(false);
   const {setIsCollapsed} = stateStore();
+  const [textbookTitle, setTextbookTitle] = useState<string>("");
 
   const thinkingMessages = [
     "Thinking...",
@@ -466,6 +467,28 @@ const ChatbotMessages = memo(() => {
     [sessionID, setMessages, agentName],
   );
 
+  const handleTextbookResult = useCallback(
+    async (data: any) => {
+      console.log("textbook: ", data);
+
+      const textbookMessage = {
+        content: "Textbook generated successfully.",
+        role: "PathAI",
+        agentName: agentName,
+        conversation_id: sessionID,
+        category: "textbook",
+        type: "textbook_artifact",
+        textbook_id: data.job_id,
+      };
+
+      setMessages((prev: any[]) => {
+        const filteredPrev = prev.filter((msg: any) => msg.type !== "thinking");
+        return [...filteredPrev, textbookMessage];
+      });
+    },
+    [sessionID, setMessages, agentName],
+  );
+
   const fetchStorybookContent = useCallback(async (storybookId: string) => {
     try {
       const res = await axios.get(`/api/storybooks/${storybookId}`);
@@ -483,6 +506,33 @@ const ChatbotMessages = memo(() => {
       return null;
     }
   }, []);
+
+  const fetchTextbookContent = useCallback(async (id: string) => {
+    try {
+      const res = await axios.get(`/api/offline/${id}`);
+      console.log("received download link: ", res.data);
+      setTextbookTitle(res.data.filename);
+      downloadFile(res.data.download_url);
+    } catch (error) {
+      console.error("Error fetching storybook content:", error);
+      showToast({
+        message: "Error fetching storybook content. Please try again later.",
+        status: "error",
+        duration: 5000,
+        position: "top-center",
+        showClose: true,
+      });
+      return null;
+    }
+  }, []);
+
+   const downloadFile = (file: string) => {
+    const a = document.createElement("a");
+    a.href = file;
+    a.download = "myfile.html";
+    a.click();
+  };
+
 
   function fixStreamingMarkdown(text: string) {
     const count = (text.match(/```/g) || []).length;
@@ -611,6 +661,7 @@ const ChatbotMessages = memo(() => {
     socket.on(events.VISUALIZATION_STATUS_UPDATE, handleVisualizationStatusUpdate);
     socket.on(events.VIDEO_ARTIFACT_GENERATED, handleVideoArtifactGenerated);
     socket.on(events.STORYBOOK_RESULT, handleStorybookResult);
+    socket.on(events.TEXTBOOK_ARTIFACT_GENERATED, handleTextbookResult);
 
     return () => {
       socket.off(events.RECONNECT, handleReconnect);
@@ -625,6 +676,7 @@ const ChatbotMessages = memo(() => {
       socket.off(events.VISUALIZATION_STATUS_UPDATE, handleVisualizationStatusUpdate);
       socket.off(events.VIDEO_ARTIFACT_GENERATED, handleVideoArtifactGenerated);
       socket.off(events.STORYBOOK_RESULT, handleStorybookResult);
+      socket.off(events.TEXTBOOK_ARTIFACT_GENERATED, handleTextbookResult);
     };
   }, [
     sessionID,
@@ -639,6 +691,7 @@ const ChatbotMessages = memo(() => {
     handleVideoArtifactGenerated,
     handleFlashcardGenerated,
     handleStorybookResult,
+    handleTextbookResult,
   ]);
 
   if (mode === "quiz") return null;
@@ -930,6 +983,22 @@ const ChatbotMessages = memo(() => {
                             onClick={() => {
                               setIsCollapsed(true);
                               fetchStorybookContent(message.storybook_id);
+                            }}
+                            className="px-4 py-2 bg-text-blue text-white rounded-md hover:bg-text-blue transition-colors"
+                          >
+                            View
+                          </button>
+                        </div>
+                      </div>
+                    ) : message.type === "textbook_artifact" ? (
+                      <div className="w-full p-4 bg-logo-primary/20 rounded-lg border border-text-blue/20">
+                        <div className="flex items-center justify-between">
+                          <div>
+                            <h4 className="font-medium text-text-blue">Textbook Generated</h4>
+                          </div>
+                          <button
+                            onClick={() => {
+                              fetchTextbookContent(message.textbook_id);
                             }}
                             className="px-4 py-2 bg-text-blue text-white rounded-md hover:bg-text-blue transition-colors"
                           >

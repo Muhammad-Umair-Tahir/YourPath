@@ -18,4 +18,5 @@ export const events = {
   VISUALIZATION_STATUS_UPDATE: "visualization_status_update",
   VIDEO_ARTIFACT_GENERATED: "video_artifact_generated",
   STORYBOOK_RESULT: "storybook_artifact_generated",
+  TEXTBOOK_ARTIFACT_GENERATED: "textbook_artifact_generated",
 };
