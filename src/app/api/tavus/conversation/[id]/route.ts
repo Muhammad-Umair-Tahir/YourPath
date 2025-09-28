@@ -3,11 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 
 const API_KEY = "a8d518cfba7744aca0348524e5f5378b";
 
-// NOTE: widen the 2nd arg type to what Next expects
-export async function DELETE(
-  _req: NextRequest,
-  ctx: { params: Record<string, string | string[]> }
-) {
+export async function DELETE(_req: NextRequest, ctx: any) {
   const { id } = ctx.params as { id: string };
 
   const resp = await fetch(`https://tavusapi.com/v2/conversations/${id}`, {
@@ -16,7 +12,6 @@ export async function DELETE(
       "x-api-key": API_KEY,
       "Content-Type": "application/json",
     },
-    // cache: "no-store",
   });
 
   if (!resp.ok) {
@@ -24,14 +19,15 @@ export async function DELETE(
     return NextResponse.json({ error: errText }, { status: resp.status });
   }
 
-  // Handle 204-no-content safely
+  // Handle 204 No Content safely
   const text = await resp.text();
   let body: unknown = null;
   if (text) {
     try { body = JSON.parse(text); } catch { body = text; }
   }
+
   return NextResponse.json(body ?? { ok: true });
 }
 
-// If the upstream lib isn’t Edge-safe, uncomment:
+// If needed:
 // export const runtime = "nodejs";
