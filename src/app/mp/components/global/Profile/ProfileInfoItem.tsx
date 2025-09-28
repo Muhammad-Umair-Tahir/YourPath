@@ -19,16 +19,16 @@ const ProfileInfoItem = ({
 }: ProfileInfoItemProps) => (
   <div className={`flex items-center justify-between w-full ${isRTL ? 'flex-row-reverse' : ''}`}>
     <div className={`flex-1 ${isRTL ? 'text-right pr-4' : 'text-left'}`}>
-      <p className="text-md text-neutral-500">{label}</p>
-      <p className={valueColor}>{value}</p>
+  <p className="text-md text-neutral-500">{label}</p>
+  <p className={valueColor}>{value}</p>
     </div>
     {showEdit && onEdit && (
       <div className={`flex-shrink-0 ${isRTL ? 'order-first' : ''}`}>
         <button
           onClick={onEdit}
-          className="text-[#4c6fff] group text-md font-medium hover:underline p-1"
+          className="text-amber-600 group text-md font-medium hover:underline p-1"
         >
-          <PencilLine className="text-[#4c6fff]/40 size-5 group-hover:text-[#4c6fff] transition-colors duration-200" />
+          <PencilLine className="text-amber-400/40 size-5 group-hover:text-amber-600 transition-colors duration-200" />
         </button>
       </div>
     )}

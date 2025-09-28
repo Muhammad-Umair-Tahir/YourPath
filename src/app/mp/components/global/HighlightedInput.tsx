@@ -149,31 +149,33 @@ const HighlightedInput: React.FC<HighlightedInputProps> = ({
     let spans: TextSpan[] = [];
     let lastIndex = 0;
 
-    // Find all flag occurrences
-    FLAGS.forEach((flag) => {
-      const regex = new RegExp(`^${flag}\\b|\\s${flag}\\b`, "g");
-      let match;
+    // Find all flag occurrences using a single ordered regex pass.
+    // This avoids overlapping/misordered matches when flags appear near each other
+    // (e.g., typing "quiz" in front of a word) and produces spans in text order.
+    const escapeRegex = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const pattern = `\\b(${FLAGS.map(escapeRegex).join("|")})\\b`;
+    const flagsRegex = new RegExp(pattern, "gi");
 
-      while ((match = regex.exec(text)) !== null) {
-        // Add non-flag text before this match
-        if (match.index > lastIndex) {
-          spans.push({
-            text: text.slice(lastIndex, match.index),
-            isFlag: false,
-          });
-        }
-
-        // Add the flag
-        const flagStart = match.index + (match[0].startsWith(" ") ? 1 : 0);
+    let match;
+    while ((match = flagsRegex.exec(text)) !== null) {
+      // Add non-flag text before this match
+      if (match.index > lastIndex) {
         spans.push({
-          text: text.slice(flagStart, flagStart + flag.length),
-          isFlag: true,
-          className: "text-blue-500 font-medium",
+          text: text.slice(lastIndex, match.index),
+          isFlag: false,
         });
-
-        lastIndex = flagStart + flag.length;
       }
-    });
+
+      // Add the flag (match[0])
+      const flagText = match[0];
+      spans.push({
+        text: flagText,
+        isFlag: true,
+        className: "text-amber-700 font-medium",
+      });
+
+      lastIndex = match.index + flagText.length;
+    }
 
     // Add remaining text after last flag
     if (lastIndex < text.length) {
@@ -199,13 +201,13 @@ const HighlightedInput: React.FC<HighlightedInputProps> = ({
   return (
     <div className="relative">
       {/* Actual textarea - visible for cursor but with transparent text */}
-      <textarea
+        <textarea
         ref={actualTextareaRef}
         value={value || ""}
         onChange={onChange}
         onKeyDown={onKeyDown}
         disabled={disabled}
-        className={`${className} transition-[height] duration-200 ease-out relative z-10 text-black caret-black selection:bg-blue-200`}
+        className={`${className} transition-[height] duration-200 ease-out relative z-10 text-black caret-black selection:bg-amber-200`}
         placeholder={placeholder}
       />
 
@@ -221,7 +223,7 @@ const HighlightedInput: React.FC<HighlightedInputProps> = ({
           getHighlightedText().map((span, i) => (
             <span
               key={i}
-              className={span.isFlag ? span.className || "text-blue-500 font-medium" : "text-black"}
+              className={span.isFlag ? span.className || "text-amber-700 font-medium" : "text-black"}
             >
               {span.text}
             </span>

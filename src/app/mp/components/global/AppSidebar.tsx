@@ -198,7 +198,7 @@ const AppSidebar = ({onNewChat, onSearch, className}: AppSidebarProps) => {
       {isHovering ? (
         <PanelLeft className={`h-5 w-5 text-gray-500 ${isRTL ? "rotate-180" : ""}`} />
       ) : (
-        <p className="text-text-blue font-medium text-2xl">yp</p>
+        <p className="text-amber-600 font-medium text-2xl">yp</p>
       )}
     </button>
   );
@@ -207,7 +207,9 @@ const AppSidebar = ({onNewChat, onSearch, className}: AppSidebarProps) => {
     <div
       className={`flex h-12 w-full items-center px-3 justify-between ${isRTL ? "flex-row-reverse" : ""}`}
     >
-      <p className="text-text-blue font-medium text-2xl">yp</p>
+      <div className="flex items-center gap-3">
+        <p className="text-amber-600 font-medium text-2xl">yp</p>
+      </div>
       {/* Collapse button sits adjacent to logo when expanded */}
       <button
         onClick={toggleCollapsed}
@@ -302,8 +304,8 @@ const AppSidebar = ({onNewChat, onSearch, className}: AppSidebarProps) => {
                   onClick={handleNewChatClick}
                   title={t("newChat")}
                 >
-                  <div className="w-11 h-11 bg-gradient-to-tr from-amber-500 to-orange-500 rounded-full flex items-center justify-center shadow-sm">
-                    <Plus className="h-5 w-5 text-white" />
+                  <div className="w-11 h-11 bg-white/90 rounded-full flex items-center justify-center shadow-sm ring-1 ring-white/50">
+                    <Plus className="h-5 w-5 text-amber-700" />
                   </div>
                 </button>
                 <button
@@ -326,14 +328,10 @@ const AppSidebar = ({onNewChat, onSearch, className}: AppSidebarProps) => {
                     <HistoryIcon className="h-5 w-5 text-slate-800" />
                   </div>
                 </button>
-                <Link
-                  href={"/mp/tutor"}
-                  className={`${baseBtn} ${isRTL ? "flex-row-reverse" : ""}`}
-                >
-                  <div className="p-2 bg-white/20 rounded-md">
-                    <VenetianMask className="h-4 w-4 text-amber-700" />
+                <Link href={"/mp/tutor"} className={`inline-flex items-center`}>
+                  <div className="w-11 h-11 bg-white/90 rounded-full flex items-center justify-center shadow-sm ring-1 ring-white/50">
+                    <VenetianMask className="h-5 w-5 text-amber-700" />
                   </div>
-                  <span className="text-slate-900">{t("persona")}</span>
                 </Link>
               </motion.div>
             ) : (
@@ -515,7 +513,7 @@ const AppSidebar = ({onNewChat, onSearch, className}: AppSidebarProps) => {
         >
           {/* Drawer header */}
           <div className="h-14 flex items-center border-b border-gray-100 px-3">
-            <Image src="/Logo/logo.svg" alt="MyPath" width={40} height={40} />
+            <Image src="/assets/images/yellowLogo.png" alt="MyPath" width={40} height={40} />
           </div>
           {/* Drawer actions same as expanded */}
           <div className="p-3 space-y-1 flex-1 overflow-hidden">
@@ -527,7 +525,7 @@ const AppSidebar = ({onNewChat, onSearch, className}: AppSidebarProps) => {
               }}
             >
               <Plus className="h-5 w-5 text-gray-700" />
-              <span className="text-gray-800">New chat</span>
+              <span className="text-gray-800">{t("newChat")}</span>
             </button>
             <button
               className={baseBtn}
@@ -537,7 +535,7 @@ const AppSidebar = ({onNewChat, onSearch, className}: AppSidebarProps) => {
               }}
             >
               <Search className="h-5 w-5 text-gray-700" />
-              <span className="text-gray-800">Search chats</span>
+              <span className="text-gray-800">{t("searchChats")}</span>
             </button>
 
             <Link href={"/mp/tutor"} onClick={() => setMobileOpen(false)} className={`${baseBtn} ${isRTL ? "flex-row-reverse" : ""}`}>
