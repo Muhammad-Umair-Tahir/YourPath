@@ -15,7 +15,6 @@ import {events} from "@/data/socket/constants";
 // Video visualization components
 import VideoStatusIndicator from "./VideoStatusIndicator";
 import VideoPlayerComponent from "./VideoPlayerComponent";
-import {Streamdown} from "streamdown";
 
 const ChatbotMessages = memo(() => {
   const {setQuiz, setShowQuiz, setQuizId} = quizStore();
@@ -125,6 +124,7 @@ const ChatbotMessages = memo(() => {
 
   const handleResponseChunk = useCallback(
     (data: any) => {
+      console.log(`data`, data);
       setMessages((prev: any[]) => {
         const filteredPrev = prev.filter((msg: any) => msg.type !== "thinking");
         const lastIndex = filteredPrev.length - 1;
@@ -257,11 +257,6 @@ const ChatbotMessages = memo(() => {
     });
   }, [setMessages]);
 
-  function fixStreamingMarkdown(text: string) {
-    const count = (text.match(/```/g) || []).length;
-    if (count % 2 !== 0) return text + "\n```"; // temporary close code block
-    return text;
-  }
   const handleServerError = useCallback(
     (data: any) => {
       const messageText =
@@ -297,8 +292,6 @@ const ChatbotMessages = memo(() => {
 
       // Only process if this update is for the current chat
       if (chat_id !== sessionID) return;
-
-      console.log("Visualization status update:", {job_id, status, chat_id});
 
       setMessages((prev: any[]) => {
         // Remove any existing thinking indicators
@@ -546,10 +539,7 @@ const ChatbotMessages = memo(() => {
                             {message.content && (
                               <div className="py-1.5">
                                 <div className="prose prose-sm max-w-none">
-                                  <CustomMarkdown
-                                    key={message.role !== "user" ? message.content : index}
-                                    content={fixStreamingMarkdown(message.content)}
-                                  />
+                                  <CustomMarkdown content={message.content} />
                                 </div>
                               </div>
                             )}
@@ -619,10 +609,7 @@ const ChatbotMessages = memo(() => {
                             {message.content && (
                               <div className="py-1.5">
                                 <div className="prose prose-sm max-w-none">
-                                  <CustomMarkdown
-                                    key={message.role !== "user" ? message.content : index}
-                                    content={fixStreamingMarkdown(message.content)}
-                                  />
+                                  <CustomMarkdown content={message.content} />
                                 </div>
                               </div>
                             )}
@@ -662,11 +649,8 @@ const ChatbotMessages = memo(() => {
                               <div className="py-1.5">
                                 <div className="prose prose-sm max-w-none">
                                   {/* add message stream here */}
-                                  <Streamdown children={message.content} />
-                                  {/* <CustomMarkdown
-                                    key={message.role !== "user" ? message.content : index}
-                                    content={fixStreamingMarkdown(message.content)}
-                                  /> */}
+
+                                  <CustomMarkdown content={message.content} />
                                 </div>
                               </div>
                             )}

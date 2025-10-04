@@ -8,7 +8,7 @@ const GOLANG_API_URL =
     : process.env.NEXT_PUBLIC_GOLANG_API_URL || "https://campuscompanionserver.fly.dev";
 
 const LLM_API_URL =
-  process.env.PRODUCTION_CHATBOT_API_URL || "https://ohhqvsa2ncla6wgoiywgch7mkq.srv.us";
+  process.env.PRODUCTION_CHATBOT_API_URL || "https://iiile5oelnmrgzpkhf6qrfyewy.srv.us";
 
 // Base configuration
 const createBaseConfig = (baseURL: string): AxiosRequestConfig => ({

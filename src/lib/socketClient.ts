@@ -14,7 +14,7 @@ const createSocket = (): Socket => {
     socketInstance = null;
   }
 
-  socketInstance = io("https://ohhqvsa2ncla6wgoiywgch7mkq.srv.us", {
+  socketInstance = io("https://iiile5oelnmrgzpkhf6qrfyewy.srv.us", {
     path: "/socket.io",
     transports: ["websocket", "polling"],
     ackTimeout: 60000,
