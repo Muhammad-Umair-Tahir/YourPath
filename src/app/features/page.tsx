@@ -10,7 +10,7 @@ import AllFeature from "@/components/AllFeature";
 export const metadata: Metadata = {
   title: "Features | MyPath AI",
   description:
-  "Our AI-powered tools, including Personalized Learning Assistant, Mental Wellness Resources, Accommodation Details, and Career-Building Features, help students from Grade 9 to PhD succeed at their educational journey.",
+    "Our AI-powered tools, including Personalized Learning Assistant, Mental Wellness Resources, Accommodation Details, and Career-Building Features, help students from Grade 9 to PhD succeed at their educational journey.",
   icons: "/Logo/logo.svg",
 };
 

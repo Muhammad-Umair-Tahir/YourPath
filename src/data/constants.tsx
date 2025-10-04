@@ -1,4 +1,4 @@
-import { MessageSquare, BookOpen, Heart, Users, FileText, Briefcase, Calendar } from "lucide-react";
+import {MessageSquare, BookOpen, Heart, Users, FileText, Briefcase, Calendar} from "lucide-react";
 import pla from "../assets/images/AllFeatures/pla.webp";
 import aibr from "../assets/images/AllFeatures/aibr.webp";
 import aih from "../assets/images/AllFeatures/aih.webp";
@@ -6,7 +6,7 @@ import chatbot from "../assets/images/AllFeatures/chatbot.webp";
 import events from "../assets/images/AllFeatures/events.webp";
 import job from "../assets/images/AllFeatures/job.webp";
 import sco from "../assets/images/AllFeatures/sco.webp";
-import { Card } from "@/types";
+import {Card} from "@/types";
 import axios from "axios";
 
 export const NavItems = [
@@ -112,45 +112,40 @@ export const featureContent = {
       description:
         "Instant, structured help for Math, Physics, Coding, SAT, and A/O Levels. Tutors provide step by step explanations, not just answers.",
       icon: <MessageSquare style={styles.icons} />,
-      img: chatbot,
+      img: "/lottieFiles/Teacher.json",
     },
     {
       title: "Interactive Videos & Animations",
       description: "Real-time, AI-generated animated explanations for complex concepts.",
       icon: <Users style={styles.icons} />,
-      img: sco,
-    },
-    {
-      title: "GeoGebra Simulations (Coming Soon)",
-      description: "Interactive math and physics simulations to visualize concepts dynamically.",
-      icon: <BookOpen style={styles.icons} />,
-      img: pla,
+      img: "/lottieFiles/TeacherPythagorasTheorem.json",
     },
     {
       title: "Adaptive Learning Paths",
       description:
         "AI tracks progress, identifies weak areas, and recommends custom learning journeys.",
       icon: <Heart style={styles.icons} />,
-      img: aih,
-    },
-    {
-      title: "Study Hub (Coming Soon)",
-      description: "Upload your notes and get AI generated summaries, quizzes, and revision help.",
-      icon: <FileText style={styles.icons} />,
-      img: aibr,
+      img: "/lottieFiles/BooQooLottieLearningPath.json",
     },
     {
       title: "Voice Support in Local Languages",
       description: "Learn in your preferred language for better understanding.",
       icon: <Briefcase style={styles.icons} />,
-      img: job,
+      img: "/lottieFiles/chatbot.json",
     },
-
     {
-      title: "Events Happening",
-      description: "A platform where we'll keep you posted regarding events going on near you.",
-      icon: <Calendar style={styles.icons} />,
-      img: events,
+      title: "Personalized Persona",
+      description:
+        "Create and customize learning avatars that guide students through lessons and adapt to their learning pace.",
+      icon: <Briefcase style={styles.icons} />,
+      img: "/lottieFiles/avatar.json",
+    },
+    {
+      title: "Interactive Stories",
+      description:
+        "Engage learners with branching stories and scenarios that reinforce concepts through play and exploration.",
+      icon: <Briefcase style={styles.icons} />,
+      img: "/lottieFiles/storyicon.json",
     },
   ],
 };
@@ -359,10 +354,10 @@ export const getUSDPrice = async (amount: number) => {
   }
 };
 
-export const ALLOWED_FILE_TYPES = ['.jpg', '.jpeg', '.png', '.pdf', '.docx'];
+export const ALLOWED_FILE_TYPES = [".jpg", ".jpeg", ".png", ".pdf", ".docx"];
 export const ALLOWED_MIME_TYPES = [
-  'image/jpeg',
-  'image/png',
-  'application/pdf',
-  'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+  "image/jpeg",
+  "image/png",
+  "application/pdf",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
 ];
