@@ -1,63 +1,75 @@
+"use client";
+
 import {motion} from "framer-motion";
-import {teamData} from "@/data/teamdata";
-import {useEffect, useMemo} from "react";
+import {useEffect, useState} from "react";
 import {Box} from "@mui/material";
 import TeamCard from "@/app/team/TeamCard";
+import {getTeamData} from "@/data/sanityQueries";
 
-// Define animation variants for the container and individual cards
+// Define animation variants
 const containerVariants = {
   hidden: {opacity: 0},
   show: {
     opacity: 1,
     transition: {
-      staggerChildren: 0.3, // Adjust stagger to reduce initial load impact
+      staggerChildren: 0.3,
     },
   },
 };
 
 const cardVariants = {
-  hidden: {opacity: 0, y: 20}, // Start slightly below with 0 opacity
+  hidden: {opacity: 0, y: 20},
   show: {
     opacity: 1,
     y: 0,
-    transition: {
-      duration: 0.4, // Reduce duration for smoother transitions
-    },
+    transition: {duration: 0.4},
   },
 };
 
 const Team = () => {
+  const [teamData, setTeamData] = useState<any[]>([]);
+
   useEffect(() => {
-    window.scrollTo(0, 0);
+    const fetchTeamData = async () => {
+      try {
+        const resp = await getTeamData();
+
+        setTeamData(resp); // set the response directly
+      } catch (error) {
+        console.error("Error fetching team data:", error);
+      }
+    };
+    fetchTeamData();
   }, []);
 
-  // Memoize teamData to prevent unnecessary re-renders
-  const memoizedTeamData = useMemo(() => teamData, []);
-
   return (
-    <div className="md:p-10 p-5 mt-10  flex flex-col gap-1">
+    <div className="md:p-10 p-5 mt-10 flex flex-col gap-1">
       {/* Title and Subtitle */}
       <Box>
         <Box sx={styles.Title} className="font-promixa">
-          {teamData.title}
+          Our Core Team
         </Box>
 
-        <Box sx={styles.mainHeading}>{teamData.mainHeading}</Box>
+        <Box sx={styles.mainHeading}>Our Core Team</Box>
 
         <Box sx={styles.subTitle} className="font-promixa">
-          {teamData.subTitle}
+          At our core, there is no Iron Man&apos;s nuclear reactor. These are the developers &
+          designers whose hard work of day & night drives this AI Vision.
         </Box>
       </Box>
+
       {/* Grid container with motion.div */}
       <motion.div
-        className="z-0 grid xl:grid-cols-4 lg:grid-cols-3 md:grid-cols-2 grid-cols-1 md:gap-y-20 xl:gap-x-16 lg:gap-x-16 md:gap-x-10 gap-y-12 md:mt-20 mt-10 place-items-center"
+        className="z-0 grid xl:grid-cols-4 lg:grid-cols-3 md:grid-cols-2 grid-cols-1 
+                   md:gap-y-20 xl:gap-x-16 lg:gap-x-16 md:gap-x-10 gap-y-12 
+                   md:mt-20 mt-10 place-items-center"
         variants={containerVariants}
         initial="hidden"
         animate="show"
       >
-        {memoizedTeamData.team.map((team, index) => (
+        {teamData.map((member, index) => (
           <motion.div key={index} variants={cardVariants}>
-            <TeamCard {...team} />
+            <TeamCard {...member} />
           </motion.div>
         ))}
       </motion.div>
@@ -66,6 +78,7 @@ const Team = () => {
 };
 
 export default Team;
+
 const styles = {
   container: {
     marginTop: 0,
@@ -80,7 +93,7 @@ const styles = {
     textTransform: "uppercase",
     lineHeight: "20px",
     fontFamily: "var(--font-promixa)",
-    textAlign: "center",  // ← changed from 'left' to 'center'
+    textAlign: "center",
   },
   mainHeading: {
     fontSize: "48px",
@@ -89,13 +102,13 @@ const styles = {
     letterSpacing: "-1px",
     lineHeight: "58px",
     mt: 3,
-    textAlign: "center",  // ← changed from 'left' to 'center'
+    textAlign: "center",
   },
   subTitle: {
     fontSize: "20px",
     fontWeight: 300,
     color: "gray",
-    textAlign: "center",  // ← changed from 'left' to 'center'
+    textAlign: "center",
     fontFamily: "var(--font-promixa)",
     mt: 2,
   },
