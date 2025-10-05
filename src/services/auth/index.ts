@@ -94,7 +94,7 @@ export const resendOTPCode = async (email: string): Promise<APIResponse<AuthResp
     const requestData: ResendOTPRequest = { email };
 
     const response: AxiosResponse<AuthResponse> = await api.POST(
-      '/v1/auth/resend-otp',
+      '/api/v1/auth/resend-otp',
       requestData
     );
 

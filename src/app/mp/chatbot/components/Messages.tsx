@@ -3,7 +3,8 @@ import Image from "next/image";
 import {useState, useRef, useEffect, memo, useCallback} from "react";
 import CustomMarkdown from "../../components/global/ReactMarkdown";
 import {CopyButton, ThumbsDown, ThumbsUp} from "../../components/CopyButton";
-import {ChevronDown, FileIcon, X, ExternalLink} from "lucide-react";
+import {ChevronDown, FileIcon, X, ExternalLink, Eye, EyeClosed} from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
 import {socket} from "@/lib/socketClient";
 import {useChatbotStore} from "../../store/chatbotStore";
 import Cookies from "js-cookie";
@@ -15,9 +16,218 @@ import {events} from "@/data/socket/constants";
 // Video visualization components
 import VideoStatusIndicator from "./VideoStatusIndicator";
 import VideoPlayerComponent from "./VideoPlayerComponent";
+import {Streamdown} from "streamdown";
+import flashcardStore from "../../store/flashCardStore";
+
+// FlashcardStack Component (modernized inline preview)
+const FlashcardStack = memo(({ flashcards, title }: { flashcards: any[]; title: string }) => {
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [isFlipped, setIsFlipped] = useState(false);
+  const [isAnimating, setIsAnimating] = useState(false);
+  const [direction, setDirection] = useState<"next" | "prev" | null>(null);
+  const containerRef = useRef<HTMLDivElement | null>(null);
+
+  const total = flashcards?.length || 0;
+
+  // framer-motion variants for sliding cards; uses custom prop = direction
+  const slideVariants = {
+    initial: (dir: any) => ({ x: dir === "next" ? 40 : dir === "prev" ? -40 : 0, opacity: 0, scale: 0.99 }),
+    animate: { x: 0, opacity: 1, scale: 1 },
+    exit: (dir: any) => ({ x: dir === "next" ? -40 : dir === "prev" ? 40 : 0, opacity: 0, scale: 0.99 }),
+  };
+
+  const nextCard = () => {
+    if (currentIndex < total - 1 && !isAnimating) {
+      setDirection("next");
+      setIsAnimating(true);
+      setCurrentIndex((s) => s + 1);
+      setIsFlipped(false);
+    }
+  };
+
+  const prevCard = () => {
+    if (currentIndex > 0 && !isAnimating) {
+      setDirection("prev");
+      setIsAnimating(true);
+      setTimeout(() => {
+        setCurrentIndex((s) => s - 1);
+        setIsFlipped(false);
+        setTimeout(() => setIsAnimating(false), 250);
+      }, 60);
+    }
+  };
+
+  const flipCard = () => {
+    if (isAnimating) return;
+    setIsAnimating(true);
+    setIsFlipped((s) => !s);
+    window.setTimeout(() => setIsAnimating(false), 600);
+    setDirection(null);
+  };
+
+  // keyboard navigation while component is focused
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === "ArrowRight") nextCard();
+      else if (e.key === "ArrowLeft") prevCard();
+      else if (e.key === " " || e.key === "Enter") {
+        e.preventDefault();
+        flipCard();
+      }
+    };
+
+    el.addEventListener("keydown", handleKey as any);
+    return () => el.removeEventListener("keydown", handleKey as any);
+  }, [currentIndex, isAnimating, total]);
+
+  if (!flashcards || total === 0) return null;
+
+  return (
+    <div className="mt-6 w-full max-w-lg mx-auto" ref={containerRef} tabIndex={0} aria-label={`Flashcard stack: ${title}`}>
+      {/* Header */}
+      <div className="mb-4 flex items-center justify-between">
+        <div>
+          <h4 className="text-lg font-semibold text-blue-600">{title}</h4>
+          <p className="text-sm text-gray-500">{currentIndex + 1} / {total}</p>
+        </div>
+        <div className="flex items-center gap-2">
+          <motion.button
+            onClick={(e) => {
+              e.stopPropagation();
+              flipCard();
+            }}
+            aria-label={isFlipped ? "Hide answer" : "Show answer"}
+            whileTap={{ scale: 0.95 }}
+            animate={{ rotate: isFlipped ? 12 : 0, scale: isFlipped ? 1.05 : 1 }}
+            transition={{ type: "spring", stiffness: 300, damping: 18 }}
+            className="p-2 bg-gray-100 rounded-full flex items-center justify-center text-gray-700 hover:bg-gray-200"
+          >
+            {isFlipped ? <EyeClosed className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+          </motion.button>
+        </div>
+      </div>
+
+      {/* Card + layered background */}
+      <div className="relative">
+        {/* layered background cards for depth */}
+        <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+          <div className="w-11/12 h-64 rounded-2xl bg-gradient-to-br from-blue-50 to-indigo-50 transform -rotate-1 scale-95 shadow-sm" />
+          <div className="w-11/12 h-64 rounded-2xl bg-gradient-to-br from-purple-50 to-pink-50 transform rotate-1 scale-90 shadow-sm absolute" />
+        </div>
+
+        {/* main interactive card (framer-motion) */}
+        <div className="relative h-64 w-full">
+          {/** slideVariants control entry/exit x offsets based on direction **/}
+          
+
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={currentIndex}
+              custom={direction}
+              variants={slideVariants}
+              initial="initial"
+              animate="animate"
+              exit="exit"
+              onAnimationStart={() => setIsAnimating(true)}
+              onAnimationComplete={() => setIsAnimating(false)}
+              transition={{ duration: 0.45, ease: [0.2, 0.9, 0.2, 1] }}
+              className="mx-auto h-full max-w-md cursor-pointer [perspective:1200px]"
+              onClick={flipCard}
+              role="button"
+              aria-pressed={isFlipped}
+              tabIndex={0}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") flipCard();
+              }}
+            >
+              <motion.div
+                className="relative w-full h-full [transform-style:preserve-3d]"
+                animate={{ rotateY: isFlipped ? 180 : 0 }}
+                transition={{ duration: 0.6, ease: [0.2, 0.9, 0.2, 1] }}
+                style={{ transformStyle: "preserve-3d" }}
+                onAnimationComplete={() => {
+                  // flip completed
+                }}
+              >
+                {/* front */}
+                <div className="absolute inset-0 w-full h-full bg-white rounded-2xl shadow-2xl border border-gray-100 p-6 flex flex-col justify-center items-center text-center [backface-visibility:hidden]">
+                  <div className="text-sm text-gray-500 mb-2">Question</div>
+                  <div className="text-lg font-semibold text-gray-900 break-words">{flashcards[currentIndex].front}</div>
+                  <div className="mt-4 flex flex-wrap gap-2 justify-center text-sm text-gray-600">
+                    Click to flip
+                  </div>
+                </div>
+
+                {/* back */}
+                <div className="absolute inset-0 w-full h-full rounded-2xl shadow-2xl border border-gray-100 p-6 flex flex-col justify-center items-center text-center bg-gradient-to-br from-white to-blue-50 [backface-visibility:hidden] [transform:rotateY(180deg)]">
+                  <div className="text-sm text-gray-600 mb-2">Answer</div>
+                  <div className="text-lg font-semibold text-gray-900 break-words">{flashcards[currentIndex].back}</div>
+                  <div className="mt-4">
+                    <span className={`px-3 py-1 rounded-full text-xs font-medium ${
+                      flashcards[currentIndex].difficulty === "easy"
+                        ? "bg-green-100 text-green-800"
+                        : flashcards[currentIndex].difficulty === "medium"
+                        ? "bg-yellow-100 text-yellow-800"
+                        : "bg-red-100 text-red-800"
+                    }`}>
+                      {flashcards[currentIndex].difficulty}
+                    </span>
+                  </div>
+                </div>
+              </motion.div>
+            </motion.div>
+          </AnimatePresence>
+        </div>
+
+        {/* floating nav buttons */}
+        <button
+          onClick={(e) => {
+            e.stopPropagation();
+            prevCard();
+          }}
+          disabled={currentIndex === 0}
+          aria-label="Previous flashcard"
+          className={`absolute left-0 top-1/2 -translate-y-1/2 -translate-x-1/2 w-11 h-11 rounded-full flex items-center justify-center shadow-md transition-transform ${
+            currentIndex === 0 ? "bg-gray-100 text-gray-400 cursor-not-allowed" : "bg-white hover:scale-105"
+          }`}
+        >
+          <ChevronDown className="w-4 h-4 rotate-90" />
+        </button>
+
+        <button
+          onClick={(e) => {
+            e.stopPropagation();
+            nextCard();
+          }}
+          disabled={currentIndex === total - 1}
+          aria-label="Next flashcard"
+          className={`absolute right-0 top-1/2 -translate-y-1/2 translate-x-1/2 w-11 h-11 rounded-full flex items-center justify-center shadow-md transition-transform ${
+            currentIndex === total - 1 ? "bg-gray-100 text-gray-400 cursor-not-allowed" : "bg-white hover:scale-105"
+          }`}
+        >
+          <ChevronDown className="w-4 h-4 -rotate-90" />
+        </button>
+      </div>
+
+      {/* progress pill */}
+      <div className="mt-4 flex items-center justify-center gap-3">
+        <div className="px-3 py-1 rounded-full bg-gray-100 text-sm text-gray-700">{currentIndex + 1} / {total}</div>
+        <div className="w-40 h-2 bg-gray-200 rounded-full overflow-hidden">
+          <div className="h-2 bg-blue-500 rounded-full transition-all" style={{ width: `${((currentIndex + 1) / total) * 100}%` }} />
+        </div>
+      </div>
+    </div>
+  );
+});
+
+FlashcardStack.displayName = "FlashcardStack";
 
 const ChatbotMessages = memo(() => {
   const {setQuiz, setShowQuiz, setQuizId} = quizStore();
+  const {setShowFlashcard, flashcards, setFlashcardTitle, setFlashcards} = flashcardStore();
   const token = Cookies.get("serviceToken");
   const agentName = useChatbotStore(useCallback((state) => state.agentName, []));
   const messages = useChatbotStore(useCallback((state) => state.messages, []));
@@ -124,7 +334,6 @@ const ChatbotMessages = memo(() => {
 
   const handleResponseChunk = useCallback(
     (data: any) => {
-      console.log(`data`, data);
       setMessages((prev: any[]) => {
         const filteredPrev = prev.filter((msg: any) => msg.type !== "thinking");
         const lastIndex = filteredPrev.length - 1;
@@ -184,6 +393,52 @@ const ChatbotMessages = memo(() => {
       });
     },
     [sessionID, setMessages, setQuizId, setQuiz],
+  );
+
+  const handleFlashcardGenerated = useCallback(
+    (data: any) => {
+      console.log("🎴 Flashcard artifact generated:", data);
+      console.log("🎴 Flashcard data structure:", {
+        role: data.role,
+        intro_text: data.intro_text,
+        flashcard_id: data.flashcard_id,
+        topic: data.topic,
+        flashcard_data: data.flashcard_data
+      });
+
+      const {role, intro_text, flashcard_id, flashcard_data, topic} = data;
+      const {flashcards, title, subject} = flashcard_data;
+
+      console.log("🎴 Processed flashcard data:", {
+        title,
+        subject,
+        flashcardsCount: flashcards?.length,
+        flashcards: flashcards
+      });
+
+      setShowFlashcard(true);
+      setFlashcards(flashcards);
+      setFlashcardTitle(title);
+
+      const flashcardMessage = {
+        content: intro_text,
+        role: role || "PathAI",
+        conversation_id: sessionID,
+        category: "flashcard",
+        type: "flashcard_artifact",
+        flashcard_id: flashcard_id,
+        title: title,
+        subject: subject,
+        topic: topic,
+        flashcards_data: flashcards,
+      };
+
+      setMessages((prev: any[]) => {
+        const filteredPrev = prev.filter((msg: any) => msg.type !== "thinking");
+        return [...filteredPrev, flashcardMessage];
+      });
+    },
+    [sessionID, setMessages, setFlashcards, setFlashcardTitle, setShowFlashcard],
   );
 
   const handleThinkingStart = useCallback(() => {
@@ -257,6 +512,11 @@ const ChatbotMessages = memo(() => {
     });
   }, [setMessages]);
 
+  function fixStreamingMarkdown(text: string) {
+    const count = (text.match(/```/g) || []).length;
+    if (count % 2 !== 0) return text + "\n```"; // temporary close code block
+    return text;
+  }
   const handleServerError = useCallback(
     (data: any) => {
       const messageText =
@@ -292,6 +552,8 @@ const ChatbotMessages = memo(() => {
 
       // Only process if this update is for the current chat
       if (chat_id !== sessionID) return;
+
+      console.log("Visualization status update:", {job_id, status, chat_id});
 
       setMessages((prev: any[]) => {
         // Remove any existing thinking indicators
@@ -369,7 +631,9 @@ const ChatbotMessages = memo(() => {
 
     socket.on(events.RECONNECT, handleReconnect);
     socket.on(events.PATHAI_CHUNK, handleResponseChunk);
+    console.log("Setting up socket listeners in ChatbotMessages");
     socket.on(events.QUIZ_ARTIFACT_GENERATED, handleQuizArtifactGenerated);
+    socket.on(events.FLASHCARD_ARTIFACT_GENERATED, handleFlashcardGenerated);
     socket.on(events.THINKING_START, handleThinkingStart);
     socket.on(events.THINKING_END, handleThinkingEnd);
     socket.on(events.GENERATION_COMPLETE, handleGenerationComplete);
@@ -382,6 +646,7 @@ const ChatbotMessages = memo(() => {
       socket.off(events.RECONNECT, handleReconnect);
       socket.off(events.PATHAI_CHUNK, handleResponseChunk);
       socket.off(events.QUIZ_ARTIFACT_GENERATED, handleQuizArtifactGenerated);
+      socket.off(events.FLASHCARD_ARTIFACT_GENERATED, handleFlashcardGenerated);
       socket.off(events.THINKING_START, handleThinkingStart);
       socket.off(events.THINKING_END, handleThinkingEnd);
       socket.off(events.GENERATION_COMPLETE, handleGenerationComplete);
@@ -395,6 +660,7 @@ const ChatbotMessages = memo(() => {
     token,
     handleResponseChunk,
     handleQuizArtifactGenerated,
+    handleFlashcardGenerated,
     handleThinkingStart,
     handleThinkingEnd,
     handleGenerationComplete,
@@ -539,7 +805,10 @@ const ChatbotMessages = memo(() => {
                             {message.content && (
                               <div className="py-1.5">
                                 <div className="prose prose-sm max-w-none">
-                                  <CustomMarkdown content={message.content} />
+                                  <CustomMarkdown
+                                    key={message.role !== "user" ? message.content : index}
+                                    content={fixStreamingMarkdown(message.content)}
+                                  />
                                 </div>
                               </div>
                             )}
@@ -564,6 +833,47 @@ const ChatbotMessages = memo(() => {
                                 </button>
                               </div>
                             </div>
+                            <div className="flex items-center mt-3 space-x-2 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+                              <div className="flex items-center space-x-1 p-1">
+                                <div className="p-1 rounded-full transition-colors">
+                                  <CopyButton selection={message.content} />
+                                </div>
+                                <div className="p-1 hover:bg-gray-50 rounded-full transition-colors">
+                                  <ThumbsUp />
+                                </div>
+                                <div className="p-1 hover:bg-gray-50 rounded-full transition-colors">
+                                  <ThumbsDown />
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </>
+                    ) : message.type === "flashcard_artifact" ? (
+                      // Final flashcard component
+                      <>
+                        <div className="flex-shrink-0">
+                          <div className="relative"></div>
+                        </div>
+                        <div className="flex-1 w-full">
+                          <div className="group w-full">
+                            {message.content && (
+                              <div className="py-1.5">
+                                <div className="prose prose-sm max-w-none">
+                                  <CustomMarkdown
+                                    key={message.role !== "user" ? message.content : index}
+                                    content={fixStreamingMarkdown(message.content)}
+                                  />
+                                </div>
+                              </div>
+                            )}
+
+                            {/* Flashcard Stack Component */}
+                            <FlashcardStack
+                              flashcards={message.flashcards_data || []}
+                              title={message.title || "Flashcards"}
+                            />
+
                             <div className="flex items-center mt-3 space-x-2 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
                               <div className="flex items-center space-x-1 p-1">
                                 <div className="p-1 rounded-full transition-colors">
@@ -609,7 +919,10 @@ const ChatbotMessages = memo(() => {
                             {message.content && (
                               <div className="py-1.5">
                                 <div className="prose prose-sm max-w-none">
-                                  <CustomMarkdown content={message.content} />
+                                  <CustomMarkdown
+                                    key={message.role !== "user" ? message.content : index}
+                                    content={fixStreamingMarkdown(message.content)}
+                                  />
                                 </div>
                               </div>
                             )}
@@ -649,8 +962,11 @@ const ChatbotMessages = memo(() => {
                               <div className="py-1.5">
                                 <div className="prose prose-sm max-w-none">
                                   {/* add message stream here */}
-
-                                  <CustomMarkdown content={message.content} />
+                                  <Streamdown children={message.content} />
+                                  {/* <CustomMarkdown
+                                    key={message.role !== "user" ? message.content : index}
+                                    content={fixStreamingMarkdown(message.content)}
+                                  /> */}
                                 </div>
                               </div>
                             )}

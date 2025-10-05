@@ -10,6 +10,8 @@ export const events = {
   THINKING_START: "thinking_start",
   THINKING_END: "thinking_end",
   QUIZ_ARTIFACT_GENERATED: "quiz_artifact_generated",
+  FLASHCARD_ARTIFACT_GENERATED: "flashcards_artifact_generated",
+  FLASHCARD_STATUS_UPDATE: "flashcard_status_update",
   SUBMIT_QUIZ: "submit_quiz",
   STOP_GENERATION: "stop_generation",
   ERROR: "error",
