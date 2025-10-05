@@ -397,25 +397,8 @@ const ChatbotMessages = memo(() => {
 
   const handleFlashcardGenerated = useCallback(
     (data: any) => {
-      console.log("🎴 Flashcard artifact generated:", data);
-      console.log("🎴 Flashcard data structure:", {
-        role: data.role,
-        intro_text: data.intro_text,
-        flashcard_id: data.flashcard_id,
-        topic: data.topic,
-        flashcard_data: data.flashcard_data
-      });
-
       const {role, intro_text, flashcard_id, flashcard_data, topic} = data;
       const {flashcards, title, subject} = flashcard_data;
-
-      console.log("🎴 Processed flashcard data:", {
-        title,
-        subject,
-        flashcardsCount: flashcards?.length,
-        flashcards: flashcards
-      });
-
       setShowFlashcard(true);
       setFlashcards(flashcards);
       setFlashcardTitle(title);
@@ -631,7 +614,6 @@ const ChatbotMessages = memo(() => {
 
     socket.on(events.RECONNECT, handleReconnect);
     socket.on(events.PATHAI_CHUNK, handleResponseChunk);
-    console.log("Setting up socket listeners in ChatbotMessages");
     socket.on(events.QUIZ_ARTIFACT_GENERATED, handleQuizArtifactGenerated);
     socket.on(events.FLASHCARD_ARTIFACT_GENERATED, handleFlashcardGenerated);
     socket.on(events.THINKING_START, handleThinkingStart);
