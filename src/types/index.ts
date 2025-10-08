@@ -187,6 +187,18 @@ type StateFlashcardType = {
   setFlashcardTitle: (title: string) => void;
 };
 
+type StoryBookPage = {
+  pageNumber: number;
+  text: string;
+  imgUrl: string;
+};
+
+type StoryBookType = {          // This schema will be filled upon hitting GET /media/storybooks/{job_id}/content
+  coverImageUrl: string | null; // Dispaly a cover image if it's not `null`. Else just start displaying the `pages`
+  pages: [StoryBookPage];
+  totalPages: number;
+};
+
 type ChatbotChatType = {
   sessionID: string | undefined;
   newChat: boolean;
@@ -257,5 +269,6 @@ export type {
   MainAppStoreType,
   ThemeType,
   FlashcardType,
-  StateFlashcardType
+  StateFlashcardType,
+  StoryBookType
 };

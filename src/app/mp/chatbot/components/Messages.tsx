@@ -16,6 +16,8 @@ import {events} from "@/data/socket/constants";
 // Video visualization components
 import VideoStatusIndicator from "./VideoStatusIndicator";
 import VideoPlayerComponent from "./VideoPlayerComponent";
+import StoryBookComponent from "./StoryBookComponent";
+import StoryBookStatus from "./StoryBookStatus";
 import {Streamdown} from "streamdown";
 import flashcardStore from "../../store/flashCardStore";
 
@@ -242,6 +244,12 @@ const ChatbotMessages = memo(() => {
   const {showToast, hideToast} = useToast();
   const [thinkingToastId, setThinkingToastId] = useState<string | null>(null);
 
+  // Story modal state
+  const [showStoryModal, setShowStoryModal] = useState(false);
+  const [storyJobId, setStoryJobId] = useState<string | null>(null);
+  const [storyIntroMessage, setStoryIntroMessage] = useState<string | null>(null);
+  const [storyTitle, setStoryTitle] = useState<string | null>(null);
+
   const thinkingMessages = [
     "Thinking...",
     "Analyzing your request...",
@@ -331,6 +339,20 @@ const ChatbotMessages = memo(() => {
       document.body.style.overflow = "auto";
     };
   }, [isPreviewOpen, closeAttachmentPreview]);
+
+  // Lock scrolling when story modal is open
+  useEffect(() => {
+    if (showStoryModal) {
+      document.addEventListener("keydown", (e: KeyboardEvent) => {
+        if (e.key === "Escape") setShowStoryModal(false);
+      });
+      document.body.style.overflow = "hidden";
+    }
+
+    return () => {
+      document.body.style.overflow = "auto";
+    };
+  }, [showStoryModal]);
 
   const handleResponseChunk = useCallback(
     (data: any) => {
@@ -515,8 +537,6 @@ const ChatbotMessages = memo(() => {
         updatedAt: new Date(),
       } as any;
 
-      console.log("Received error:", messageText);
-
       setMessages((prev: any[]) => {
         const filteredPrev = prev.filter((msg: any) => msg.type !== "thinking");
         return [...filteredPrev, errorAlert];
@@ -535,8 +555,6 @@ const ChatbotMessages = memo(() => {
 
       // Only process if this update is for the current chat
       if (chat_id !== sessionID) return;
-
-      console.log("Visualization status update:", {job_id, status, chat_id});
 
       setMessages((prev: any[]) => {
         // Remove any existing thinking indicators
@@ -573,14 +591,56 @@ const ChatbotMessages = memo(() => {
   );
 
   /**
+   * Handles storybook status updates (progress, current page, total pages)
+   */
+  const handleStorybookStatusUpdate = useCallback(
+    (data: any) => {
+      const {job_id, status, current_page, total_pages, chat_id, topic} = data;
+
+      if (chat_id !== sessionID) {
+        return;
+      }
+      
+      setMessages((prev: any[]) => {
+        const filteredPrev = prev.filter((msg: any) => msg.type !== "thinking");
+
+        const existingIndex = filteredPrev.findIndex(
+          (msg: any) => msg.job_id === job_id && msg.type === "storybook_status",
+        );
+
+        const statusMessage = {
+          role: "PathAI",
+          agentName: agentName,
+          conversation_id: sessionID,
+          category: "story",
+          type: "storybook_status",
+          job_id: job_id,
+          story_status: status,
+          current_page: current_page,
+          total_pages: total_pages,
+          topic: topic || "Story",
+          content: `Storybook generation in progress...`, // Add content for consistency
+        } as any;
+
+        if (existingIndex !== -1) {
+          const updated = [...filteredPrev];
+          updated[existingIndex] = {...updated[existingIndex], ...statusMessage};
+          return updated;
+        } else {
+          return [...filteredPrev, statusMessage];
+        }
+      });
+      },
+      [sessionID, setMessages, agentName],
+    );
+
+  /**
    * Handles final video artifact delivery
    * Replaces status indicator with final video player component
    */
   const handleVideoArtifactGenerated = useCallback(
     (data: any) => {
       const {role, message, job_id} = data;
-
-      console.log("Video artifact generated:", {role, message, job_id});
 
       setMessages((prev: any[]) => {
         // Remove thinking indicators and status indicators for this job
@@ -607,6 +667,40 @@ const ChatbotMessages = memo(() => {
     [sessionID, setMessages, agentName],
   );
 
+  // Handler for storybook artifacts emitted by the backend
+  const handleStorybookArtifactGenerated = useCallback(
+    async (data: any) => {
+      // Expected data: { role, message|intro_text, job_id|story_id, title, topic }
+
+      const { role, intro_text, message: msg, story_id, job_id, title, topic } = data;
+
+      const intro = intro_text || msg || null;
+      const id = story_id || job_id || null;
+
+      if (id) {
+        // Open modal and let StoryBookComponent handle data fetching
+        setStoryJobId(String(id));
+        setStoryIntroMessage(intro);
+        setStoryTitle(title || topic || null);
+        setShowStoryModal(true);
+      } else {
+        // fallback: if no id provided, still append a notice message
+        const fallback = {
+          content: intro || "A storybook was generated (no id provided)",
+          role: role || "PathAI",
+          conversation_id: sessionID,
+          category: "story",
+          type: "story_artifact",
+        };
+        setMessages((prev: any[]) => {
+          const filteredPrev = prev.filter((msg: any) => msg.type !== "thinking");
+          return [...filteredPrev, fallback];
+        });
+      }
+    },
+    [sessionID, setMessages],
+  );
+
   useEffect(() => {
     const handleReconnect = () => {
       socket.emit("join_room", {user_id: token, chat_id: sessionID});
@@ -623,7 +717,10 @@ const ChatbotMessages = memo(() => {
     // Video visualization pipeline events
     socket.on(events.VISUALIZATION_STATUS_UPDATE, handleVisualizationStatusUpdate);
     socket.on(events.VIDEO_ARTIFACT_GENERATED, handleVideoArtifactGenerated);
-
+    socket.on(events.STORYBOOK_STATUS_UPDATE, handleStorybookStatusUpdate);
+    // Storybook events: listen for a few possible event name variants to be robust
+    socket.on(events.STORYBOOK_ARTIFACT_GENERATED, handleStorybookArtifactGenerated);
+    
     return () => {
       socket.off(events.RECONNECT, handleReconnect);
       socket.off(events.PATHAI_CHUNK, handleResponseChunk);
@@ -636,6 +733,9 @@ const ChatbotMessages = memo(() => {
       // Clean up video visualization pipeline events
       socket.off(events.VISUALIZATION_STATUS_UPDATE, handleVisualizationStatusUpdate);
       socket.off(events.VIDEO_ARTIFACT_GENERATED, handleVideoArtifactGenerated);
+      // Clean up storybook events
+      socket.off(events.STORYBOOK_STATUS_UPDATE, handleStorybookStatusUpdate);
+      socket.off(events.STORYBOOK_ARTIFACT_GENERATED, handleStorybookArtifactGenerated);
     };
   }, [
     sessionID,
@@ -649,6 +749,8 @@ const ChatbotMessages = memo(() => {
     handleServerError,
     handleVisualizationStatusUpdate,
     handleVideoArtifactGenerated,
+    handleStorybookArtifactGenerated,
+    handleStorybookStatusUpdate,
   ]);
 
   if (mode === "quiz") return null;
@@ -684,7 +786,14 @@ const ChatbotMessages = memo(() => {
         ref={scrollContainerRef}
       >
         {messages.map((message: any, index: number) => {
-          if (!message || typeof message.content === "undefined") return null;
+          if (!message) {
+            return null;
+          }
+
+          // Allow status messages without content
+          if (typeof message.content === "undefined" && !["video_status", "storybook_status"].includes(message.type)) {
+            return null;
+          }
 
           if (message.type === "alert") {
             return (
@@ -933,6 +1042,72 @@ const ChatbotMessages = memo(() => {
                           </div>
                         </div>
                       </>
+                    ) : message.type === "story_artifact" ? (
+                      // Story viewer component
+                      <>
+                        <div className="flex-shrink-0">
+                          <div className="relative"></div>
+                        </div>
+                        <div className="flex-1 w-full">
+                          <div className="group w-full">
+                            {message.content && (
+                              <div className="py-1.5">
+                                <div className="prose prose-sm max-w-none">
+                                  <CustomMarkdown
+                                    key={message.role !== "user" ? message.content : index}
+                                    content={fixStreamingMarkdown(message.content)}
+                                  />
+                                </div>
+                              </div>
+                            )}
+                            <div className="mt-4 w-full">
+                              <StoryBookComponent
+                                jobId={message.job_id || message.story_id || "unknown"}
+                                topic={message.topic || "Story"}
+                              />
+                            </div>
+                            <div className="flex items-center mt-3 space-x-2 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+                              <div className="flex items-center space-x-1 p-1">
+                                <div className="p-1 rounded-full transition-colors">
+                                  <CopyButton selection={message.content} />
+                                </div>
+                                <div className="p-1 hover:bg-gray-50 rounded-full transition-colors">
+                                  <ThumbsUp />
+                                </div>
+                                <div className="p-1 hover:bg-gray-50 rounded-full transition-colors">
+                                  <ThumbsDown />
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </>
+                    ) : message.type === "storybook_status" ? (
+                      <>
+                        <div className="flex-shrink-0">
+                          <div className="relative"></div>
+                        </div>
+                        <div className="flex-1 w-full">
+                          <div className="group w-full">
+                            <div className="py-1.5">
+                              <StoryBookStatus
+                                jobId={message.job_id}
+                                status={message.story_status}
+                                topic={message.topic}
+                                currentPage={message.current_page}
+                                totalPages={message.total_pages}
+                                onViewClick={() => {
+                                  // Open modal and let StoryBookComponent handle data fetching
+                                  setStoryJobId(String(message.job_id));
+                                  setStoryTitle(message.topic || "Story");
+                                  setStoryIntroMessage("Your storybook is ready!");
+                                  setShowStoryModal(true);
+                                }}
+                              />
+                            </div>
+                          </div>
+                        </div>
+                      </>
                     ) : (
                       <>
                         <div className="flex-shrink-0">
@@ -1060,6 +1235,19 @@ const ChatbotMessages = memo(() => {
           </div>
         </div>
       )}
+
+      {/* Storybook modal (opened from socket event) */}
+      <StoryBookComponent
+        jobId={storyJobId || ""}
+        topic={storyTitle || "Story"}
+        isOpen={showStoryModal}
+        onClose={() => {
+          setShowStoryModal(false);
+          setStoryJobId(null);
+          setStoryIntroMessage(null);
+          setStoryTitle(null);
+        }}
+      />
     </>
   );
 });
