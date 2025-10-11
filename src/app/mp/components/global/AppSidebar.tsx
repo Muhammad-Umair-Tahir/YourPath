@@ -2,7 +2,14 @@
 
 import {useCallback, useEffect, useMemo, useState} from "react";
 import Image from "next/image";
-import {Menu, Plus, Search, PanelLeft, History as HistoryIcon, GalleryVerticalEnd} from "lucide-react";
+import {
+  Menu,
+  Plus,
+  Search,
+  PanelLeft,
+  History as HistoryIcon,
+  GalleryVerticalEnd,
+} from "lucide-react";
 import ProfileDropdown from "../../components/Profile/ProfileDropdown";
 import stateStore from "@/store/zuStore";
 import {useChatbotStore} from "../../store/chatbotStore";
@@ -260,10 +267,10 @@ const AppSidebar = ({onNewChat, onSearch, className}: AppSidebarProps) => {
               <button className={iconBtn} aria-label="Search" onClick={handleSearch} title="Search">
                 <Search className="h-5 w-5 text-gray-700" />
               </button>
-              <button 
-                className={iconBtn} 
-                aria-label="Flashcards" 
-                onClick={handleFlashcards} 
+              <button
+                className={iconBtn}
+                aria-label="Flashcards"
+                onClick={handleFlashcards}
                 title="Flashcards"
               >
                 <GalleryVerticalEnd className="h-5 w-5 text-gray-700" />
@@ -326,6 +333,7 @@ const AppSidebar = ({onNewChat, onSearch, className}: AppSidebarProps) => {
                               <ul className="mt-1 space-y-1">
                                 {items.map((c) => (
                                   <li
+                                    title={c.title}
                                     key={c.chat_id}
                                     className="animate-in fade-in slide-in-from-left-1 duration-200"
                                   >
@@ -512,7 +520,7 @@ const AppSidebar = ({onNewChat, onSearch, className}: AppSidebarProps) => {
 
       {/* Chat History Modal */}
       {showChatHistory && <ChatHistoryModal setShowChatHistory={setShowChatHistory} />}
-      
+
       {/* Flashcard Modal */}
       {showFlashcardModal && <FlashcardModal onClose={() => setShowFlashcardModal(false)} />}
     </>
