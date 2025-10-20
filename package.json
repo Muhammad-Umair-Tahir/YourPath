@@ -1,6 +1,6 @@
 {
   "name": "mypath-webapp",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "private": true,
   "scripts": {
     "dev": "next dev --turbopack --port 3001",
@@ -97,6 +97,7 @@
     "eslint-config-next": "15.2.3",
     "postcss": "^8",
     "prettier": "^3.3.3",
+    "standard-version": "^9.5.0",
     "tailwindcss": "^3.4.1",
     "typescript": "^5"
   },
