@@ -68,7 +68,7 @@ export async function GET() {
     if (chatbotData.detail != undefined && chatbotData.detail.status === 401) {
       return NextResponse.json({message: chatbotData.detail.message, status: 401}, {status: 401});
     }
-    console.log(`chatbotdata`, chatbotData);
+
     return NextResponse.json({message: chatbotData.chats, status: 200}, {status: 200});
   } catch (error: any) {
     console.error("Error in chatbot API request:", error);

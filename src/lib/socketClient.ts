@@ -1,6 +1,6 @@
 "use client";
 
-import { io, Socket } from "socket.io-client";
+import {io, Socket} from "socket.io-client";
 import Cookies from "js-cookie";
 
 let socketInstance: Socket | null = null;
@@ -14,13 +14,13 @@ const createSocket = (): Socket => {
     socketInstance = null;
   }
 
-  socketInstance = io("https://iiile5oelnmrgzpkhf6qrfyewy.srv.us", {
+  socketInstance = io("https://5pgrpnef6shvo6xiewv5fkkrou.srv.us", {
     path: "/socket.io",
     transports: ["websocket", "polling"],
     ackTimeout: 60000,
     multiplex: true,
     reconnectionDelay: 3000,
-    auth: { token: token },
+    auth: {token: token},
     secure: true,
     autoConnect: false, // Prevent automatic connection
   });
@@ -45,7 +45,7 @@ export const socket = new Proxy({} as Socket, {
     const socketInstance = getSocket();
     const value = (socketInstance as any)[prop];
 
-    if (typeof value === 'function') {
+    if (typeof value === "function") {
       return value.bind(socketInstance);
     }
 
@@ -55,5 +55,5 @@ export const socket = new Proxy({} as Socket, {
     const socketInstance = getSocket();
     (socketInstance as any)[prop] = value;
     return true;
-  }
+  },
 });

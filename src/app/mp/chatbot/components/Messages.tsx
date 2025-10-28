@@ -4,7 +4,7 @@ import {useState, useRef, useEffect, memo, useCallback} from "react";
 import CustomMarkdown from "../../components/global/ReactMarkdown";
 import {CopyButton, ThumbsDown, ThumbsUp} from "../../components/CopyButton";
 import {ChevronDown, FileIcon, X, ExternalLink, Eye, EyeClosed} from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
+import {motion, AnimatePresence} from "framer-motion";
 import {socket} from "@/lib/socketClient";
 import {useChatbotStore} from "../../store/chatbotStore";
 import Cookies from "js-cookie";
@@ -22,7 +22,7 @@ import {Streamdown} from "streamdown";
 import flashcardStore from "../../store/flashCardStore";
 
 // FlashcardStack Component (modernized inline preview)
-const FlashcardStack = memo(({ flashcards, title }: { flashcards: any[]; title: string }) => {
+const FlashcardStack = memo(({flashcards, title}: {flashcards: any[]; title: string}) => {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isFlipped, setIsFlipped] = useState(false);
   const [isAnimating, setIsAnimating] = useState(false);
@@ -33,9 +33,17 @@ const FlashcardStack = memo(({ flashcards, title }: { flashcards: any[]; title: 
 
   // framer-motion variants for sliding cards; uses custom prop = direction
   const slideVariants = {
-    initial: (dir: any) => ({ x: dir === "next" ? 40 : dir === "prev" ? -40 : 0, opacity: 0, scale: 0.99 }),
-    animate: { x: 0, opacity: 1, scale: 1 },
-    exit: (dir: any) => ({ x: dir === "next" ? -40 : dir === "prev" ? 40 : 0, opacity: 0, scale: 0.99 }),
+    initial: (dir: any) => ({
+      x: dir === "next" ? 40 : dir === "prev" ? -40 : 0,
+      opacity: 0,
+      scale: 0.99,
+    }),
+    animate: {x: 0, opacity: 1, scale: 1},
+    exit: (dir: any) => ({
+      x: dir === "next" ? -40 : dir === "prev" ? 40 : 0,
+      opacity: 0,
+      scale: 0.99,
+    }),
   };
 
   const nextCard = () => {
@@ -88,12 +96,19 @@ const FlashcardStack = memo(({ flashcards, title }: { flashcards: any[]; title: 
   if (!flashcards || total === 0) return null;
 
   return (
-    <div className="mt-6 w-full max-w-lg mx-auto" ref={containerRef} tabIndex={0} aria-label={`Flashcard stack: ${title}`}>
+    <div
+      className="mt-6 w-full max-w-lg mx-auto"
+      ref={containerRef}
+      tabIndex={0}
+      aria-label={`Flashcard stack: ${title}`}
+    >
       {/* Header */}
       <div className="mb-4 flex items-center justify-between">
         <div>
           <h4 className="text-lg font-semibold text-blue-600">{title}</h4>
-          <p className="text-sm text-gray-500">{currentIndex + 1} / {total}</p>
+          <p className="text-sm text-gray-500">
+            {currentIndex + 1} / {total}
+          </p>
         </div>
         <div className="flex items-center gap-2">
           <motion.button
@@ -102,9 +117,9 @@ const FlashcardStack = memo(({ flashcards, title }: { flashcards: any[]; title: 
               flipCard();
             }}
             aria-label={isFlipped ? "Hide answer" : "Show answer"}
-            whileTap={{ scale: 0.95 }}
-            animate={{ rotate: isFlipped ? 12 : 0, scale: isFlipped ? 1.05 : 1 }}
-            transition={{ type: "spring", stiffness: 300, damping: 18 }}
+            whileTap={{scale: 0.95}}
+            animate={{rotate: isFlipped ? 12 : 0, scale: isFlipped ? 1.05 : 1}}
+            transition={{type: "spring", stiffness: 300, damping: 18}}
             className="p-2 bg-gray-100 rounded-full flex items-center justify-center text-gray-700 hover:bg-gray-200"
           >
             {isFlipped ? <EyeClosed className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -123,7 +138,6 @@ const FlashcardStack = memo(({ flashcards, title }: { flashcards: any[]; title: 
         {/* main interactive card (framer-motion) */}
         <div className="relative h-64 w-full">
           {/** slideVariants control entry/exit x offsets based on direction **/}
-          
 
           <AnimatePresence mode="wait">
             <motion.div
@@ -135,7 +149,7 @@ const FlashcardStack = memo(({ flashcards, title }: { flashcards: any[]; title: 
               exit="exit"
               onAnimationStart={() => setIsAnimating(true)}
               onAnimationComplete={() => setIsAnimating(false)}
-              transition={{ duration: 0.45, ease: [0.2, 0.9, 0.2, 1] }}
+              transition={{duration: 0.45, ease: [0.2, 0.9, 0.2, 1]}}
               className="mx-auto h-full max-w-md cursor-pointer [perspective:1200px]"
               onClick={flipCard}
               role="button"
@@ -147,9 +161,9 @@ const FlashcardStack = memo(({ flashcards, title }: { flashcards: any[]; title: 
             >
               <motion.div
                 className="relative w-full h-full [transform-style:preserve-3d]"
-                animate={{ rotateY: isFlipped ? 180 : 0 }}
-                transition={{ duration: 0.6, ease: [0.2, 0.9, 0.2, 1] }}
-                style={{ transformStyle: "preserve-3d" }}
+                animate={{rotateY: isFlipped ? 180 : 0}}
+                transition={{duration: 0.6, ease: [0.2, 0.9, 0.2, 1]}}
+                style={{transformStyle: "preserve-3d"}}
                 onAnimationComplete={() => {
                   // flip completed
                 }}
@@ -157,7 +171,9 @@ const FlashcardStack = memo(({ flashcards, title }: { flashcards: any[]; title: 
                 {/* front */}
                 <div className="absolute inset-0 w-full h-full bg-white rounded-2xl shadow-2xl border border-gray-100 p-6 flex flex-col justify-center items-center text-center [backface-visibility:hidden]">
                   <div className="text-sm text-gray-500 mb-2">Question</div>
-                  <div className="text-lg font-semibold text-gray-900 break-words">{flashcards[currentIndex].front}</div>
+                  <div className="text-lg font-semibold text-gray-900 break-words">
+                    {flashcards[currentIndex].front}
+                  </div>
                   <div className="mt-4 flex flex-wrap gap-2 justify-center text-sm text-gray-600">
                     Click to flip
                   </div>
@@ -166,15 +182,19 @@ const FlashcardStack = memo(({ flashcards, title }: { flashcards: any[]; title: 
                 {/* back */}
                 <div className="absolute inset-0 w-full h-full rounded-2xl shadow-2xl border border-gray-100 p-6 flex flex-col justify-center items-center text-center bg-gradient-to-br from-white to-blue-50 [backface-visibility:hidden] [transform:rotateY(180deg)]">
                   <div className="text-sm text-gray-600 mb-2">Answer</div>
-                  <div className="text-lg font-semibold text-gray-900 break-words">{flashcards[currentIndex].back}</div>
+                  <div className="text-lg font-semibold text-gray-900 break-words">
+                    {flashcards[currentIndex].back}
+                  </div>
                   <div className="mt-4">
-                    <span className={`px-3 py-1 rounded-full text-xs font-medium ${
-                      flashcards[currentIndex].difficulty === "easy"
-                        ? "bg-green-100 text-green-800"
-                        : flashcards[currentIndex].difficulty === "medium"
-                        ? "bg-yellow-100 text-yellow-800"
-                        : "bg-red-100 text-red-800"
-                    }`}>
+                    <span
+                      className={`px-3 py-1 rounded-full text-xs font-medium ${
+                        flashcards[currentIndex].difficulty === "easy"
+                          ? "bg-green-100 text-green-800"
+                          : flashcards[currentIndex].difficulty === "medium"
+                            ? "bg-yellow-100 text-yellow-800"
+                            : "bg-red-100 text-red-800"
+                      }`}
+                    >
                       {flashcards[currentIndex].difficulty}
                     </span>
                   </div>
@@ -193,7 +213,9 @@ const FlashcardStack = memo(({ flashcards, title }: { flashcards: any[]; title: 
           disabled={currentIndex === 0}
           aria-label="Previous flashcard"
           className={`absolute left-0 top-1/2 -translate-y-1/2 -translate-x-1/2 w-11 h-11 rounded-full flex items-center justify-center shadow-md transition-transform ${
-            currentIndex === 0 ? "bg-gray-100 text-gray-400 cursor-not-allowed" : "bg-white hover:scale-105"
+            currentIndex === 0
+              ? "bg-gray-100 text-gray-400 cursor-not-allowed"
+              : "bg-white hover:scale-105"
           }`}
         >
           <ChevronDown className="w-4 h-4 rotate-90" />
@@ -207,7 +229,9 @@ const FlashcardStack = memo(({ flashcards, title }: { flashcards: any[]; title: 
           disabled={currentIndex === total - 1}
           aria-label="Next flashcard"
           className={`absolute right-0 top-1/2 -translate-y-1/2 translate-x-1/2 w-11 h-11 rounded-full flex items-center justify-center shadow-md transition-transform ${
-            currentIndex === total - 1 ? "bg-gray-100 text-gray-400 cursor-not-allowed" : "bg-white hover:scale-105"
+            currentIndex === total - 1
+              ? "bg-gray-100 text-gray-400 cursor-not-allowed"
+              : "bg-white hover:scale-105"
           }`}
         >
           <ChevronDown className="w-4 h-4 -rotate-90" />
@@ -216,9 +240,14 @@ const FlashcardStack = memo(({ flashcards, title }: { flashcards: any[]; title: 
 
       {/* progress pill */}
       <div className="mt-4 flex items-center justify-center gap-3">
-        <div className="px-3 py-1 rounded-full bg-gray-100 text-sm text-gray-700">{currentIndex + 1} / {total}</div>
+        <div className="px-3 py-1 rounded-full bg-gray-100 text-sm text-gray-700">
+          {currentIndex + 1} / {total}
+        </div>
         <div className="w-40 h-2 bg-gray-200 rounded-full overflow-hidden">
-          <div className="h-2 bg-blue-500 rounded-full transition-all" style={{ width: `${((currentIndex + 1) / total) * 100}%` }} />
+          <div
+            className="h-2 bg-blue-500 rounded-full transition-all"
+            style={{width: `${((currentIndex + 1) / total) * 100}%`}}
+          />
         </div>
       </div>
     </div>
@@ -536,6 +565,7 @@ const ChatbotMessages = memo(() => {
         createdAt: new Date(),
         updatedAt: new Date(),
       } as any;
+      handleThinkingEnd();
 
       setMessages((prev: any[]) => {
         const filteredPrev = prev.filter((msg: any) => msg.type !== "thinking");
@@ -600,7 +630,7 @@ const ChatbotMessages = memo(() => {
       if (chat_id !== sessionID) {
         return;
       }
-      
+
       setMessages((prev: any[]) => {
         const filteredPrev = prev.filter((msg: any) => msg.type !== "thinking");
 
@@ -630,9 +660,9 @@ const ChatbotMessages = memo(() => {
           return [...filteredPrev, statusMessage];
         }
       });
-      },
-      [sessionID, setMessages, agentName],
-    );
+    },
+    [sessionID, setMessages, agentName],
+  );
 
   /**
    * Handles final video artifact delivery
@@ -672,7 +702,7 @@ const ChatbotMessages = memo(() => {
     async (data: any) => {
       // Expected data: { role, message|intro_text, job_id|story_id, title, topic }
 
-      const { role, intro_text, message: msg, story_id, job_id, title, topic } = data;
+      const {role, intro_text, message: msg, story_id, job_id, title, topic} = data;
 
       const intro = intro_text || msg || null;
       const id = story_id || job_id || null;
@@ -720,7 +750,7 @@ const ChatbotMessages = memo(() => {
     socket.on(events.STORYBOOK_STATUS_UPDATE, handleStorybookStatusUpdate);
     // Storybook events: listen for a few possible event name variants to be robust
     socket.on(events.STORYBOOK_ARTIFACT_GENERATED, handleStorybookArtifactGenerated);
-    
+
     return () => {
       socket.off(events.RECONNECT, handleReconnect);
       socket.off(events.PATHAI_CHUNK, handleResponseChunk);
@@ -791,7 +821,10 @@ const ChatbotMessages = memo(() => {
           }
 
           // Allow status messages without content
-          if (typeof message.content === "undefined" && !["video_status", "storybook_status"].includes(message.type)) {
+          if (
+            typeof message.content === "undefined" &&
+            !["video_status", "storybook_status"].includes(message.type)
+          ) {
             return null;
           }
 

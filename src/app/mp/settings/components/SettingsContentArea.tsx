@@ -1,20 +1,20 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import {useState, useEffect} from "react";
 import MessageDisplay from "../../components/global/MessageDisplay";
 import SettingsHeader from "./SettingsHeader";
-import { Monitor, Moon, Sun, Save } from "lucide-react";
+import {Monitor, Moon, Sun, Save} from "lucide-react";
 import ThemeButton from "./ThemeButton";
 import stateStore from "@/store/zuStore";
 import SettingInput from "../../components/global/Settings/SettingInput";
 import axios from "axios";
 import Cookies from "js-cookie";
-import { getDirtyFields } from "@/util/helpers";
+import {getDirtyFields} from "@/util/helpers";
 
 const SettingsContentArea = () => {
   const [successMessage, setSuccessMessage] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
-  const { theme, user } = stateStore();
+  const {theme, user} = stateStore();
   const [bio, setBio] = useState(user?.bio || "");
   const [degree, setDegree] = useState(user?.degree || "");
   const [institution, setInstitution] = useState(user?.institution || "");
@@ -23,7 +23,7 @@ const SettingsContentArea = () => {
   const [initialValues, setInitialValues] = useState({
     bio: user?.bio || "",
     degree: user?.degree || "",
-    institution: user?.institution || ""
+    institution: user?.institution || "",
   });
 
   // State to track if changes were made
@@ -39,9 +39,8 @@ const SettingsContentArea = () => {
       const response = await axios.get(`${process.env.NEXT_PUBLIC_BACKEND_URL}/v1/users/me`, {
         headers: {
           Authorization: `Bearer ${token}`,
-        }
+        },
       });
-      console.log("response", response);
     } catch (error) {
       console.log("error", error);
     }
@@ -51,16 +50,12 @@ const SettingsContentArea = () => {
     fetchUser();
   }, []);
 
-
-
   // Check for changes in any input
   useEffect(() => {
     const changed =
       bio !== initialValues.bio ||
       degree !== initialValues.degree ||
       institution !== initialValues.institution;
-
-    console.log("user", user);
 
     if (changed && !isVisible) {
       setIsVisible(true);
@@ -72,9 +67,9 @@ const SettingsContentArea = () => {
   }, [bio, degree, institution, initialValues, isVisible]);
 
   /**
- * Handles saving profile changes to the server
- * Only sends fields that have been modified to optimize network requests
- */
+   * Handles saving profile changes to the server
+   * Only sends fields that have been modified to optimize network requests
+   */
   const handleSaveChanges = async () => {
     // Start the slide-down animation and clear any previous errors
     setIsSubmitting(true);
@@ -82,7 +77,7 @@ const SettingsContentArea = () => {
 
     try {
       // Get current form values
-      const currentValues = { bio, degree, institution };
+      const currentValues = {bio, degree, institution};
 
       // Use helper function to get only the changed fields
       const changedFields = getDirtyFields(currentValues, initialValues);
@@ -98,16 +93,12 @@ const SettingsContentArea = () => {
       const token = Cookies.get("serviceToken");
 
       // Make PUT request to update user profile with only changed fields
-      await axios.put(
-        'https://campuscompanionserver.fly.dev/v1/users',
-        changedFields,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-            'Content-Type': 'application/json',
-          }
-        }
-      );
+      await axios.put("https://campuscompanionserver.fly.dev/v1/users", changedFields, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+      });
 
       // Success handling: Update UI states after a brief delay for smooth animation
       setTimeout(() => {
@@ -117,7 +108,7 @@ const SettingsContentArea = () => {
         setInitialValues({
           bio,
           degree,
-          institution
+          institution,
         });
 
         // Reset all UI states to hide the save button and clear loading state
@@ -125,7 +116,6 @@ const SettingsContentArea = () => {
         setIsSubmitting(false);
         setIsVisible(false);
       }, 300); // Brief delay for smooth user experience
-
     } catch (error: any) {
       console.error("Error updating profile:", error);
 
@@ -158,7 +148,12 @@ const SettingsContentArea = () => {
       <div className="grid grid-cols-3 gap-2 mb-6">
         <ThemeButton label="Light" icon={<Sun />} isActive={theme === "light"} value="light" />
         <ThemeButton label="Dark" icon={<Moon />} isActive={theme === "dark"} value="dark" />
-        <ThemeButton label="System" icon={<Monitor />} isActive={theme === "system"} value="system" />
+        <ThemeButton
+          label="System"
+          icon={<Monitor />}
+          isActive={theme === "system"}
+          value="system"
+        />
       </div>
 
       {/* Academic Information */}
@@ -171,7 +166,8 @@ const SettingsContentArea = () => {
           value={degree}
           onChange={(e) => {
             setDegree(e.target.value);
-          }} />
+          }}
+        />
         <SettingInput
           label="Institution"
           description="University or educational institution"
@@ -179,7 +175,8 @@ const SettingsContentArea = () => {
           value={institution}
           onChange={(e) => {
             setInstitution(e.target.value);
-          }} />
+          }}
+        />
       </div>
 
       <div className="mb-16">
@@ -190,18 +187,15 @@ const SettingsContentArea = () => {
           value={bio}
           onChange={(e) => {
             setBio(e.target.value);
-          }} />
+          }}
+        />
       </div>
 
       {/* Floating Save Button - with animation */}
       <div
-        className={`fixed bottom-8 right-8 z-50 transition-all duration-500 ease-in-out ${isVisible
-          ? 'translate-y-0 opacity-100'
-          : 'translate-y-20 opacity-0 pointer-events-none'
-          } ${isSubmitting
-            ? 'translate-y-20 opacity-0'
-            : ''
-          }`}
+        className={`fixed bottom-8 right-8 z-50 transition-all duration-500 ease-in-out ${
+          isVisible ? "translate-y-0 opacity-100" : "translate-y-20 opacity-0 pointer-events-none"
+        } ${isSubmitting ? "translate-y-20 opacity-0" : ""}`}
       >
         <button
           disabled={isSubmitting}
@@ -214,12 +208,9 @@ const SettingsContentArea = () => {
       </div>
 
       {/* Messages */}
-      <MessageDisplay
-        successMessage={successMessage}
-        errorMessage={errorMessage}
-      />
+      <MessageDisplay successMessage={successMessage} errorMessage={errorMessage} />
     </>
   );
 };
 
-export default SettingsContentArea; 
+export default SettingsContentArea;

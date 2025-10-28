@@ -680,7 +680,7 @@ const ChatbotInputField = memo(
             onKeyDown={handleKeyPress}
             disabled={isInputDisabled}
             // BILAL YAHA SA HEIGHT KAM HOTI HA KUTTAY
-            className="bg-white w-full px-3 pt-2 outline-none resize-none max-h-[50px] rounded-xl" 
+            className="bg-white w-full  px-3 pt-2 outline-none resize-none max-h-[50px] rounded-xl"
             placeholder={isQuizMode ? "Chat is disabled in quiz mode" : "Message PathAI"}
             highlightPatterns={getHighlightPatterns}
           />
