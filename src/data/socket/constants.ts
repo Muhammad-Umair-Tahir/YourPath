@@ -20,4 +20,8 @@ export const events = {
   VIDEO_ARTIFACT_GENERATED: "video_artifact_generated",
   STORYBOOK_ARTIFACT_GENERATED: "storybook_artifact_generated",
   STORYBOOK_STATUS_UPDATE: "storybook_status_update",
+
+  // PPT generation events
+  PPT_STATUS_UPDATE: "ppt_status_update",
+  PPT_ARTIFACT_GENERATED: "ppt_artifact_generated"
 };

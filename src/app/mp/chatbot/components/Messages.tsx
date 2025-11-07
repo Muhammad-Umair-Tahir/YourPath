@@ -4,7 +4,7 @@ import {useState, useRef, useEffect, memo, useCallback} from "react";
 import CustomMarkdown from "../../components/global/ReactMarkdown";
 import {CopyButton, ThumbsDown, ThumbsUp} from "../../components/CopyButton";
 import {ChevronDown, FileIcon, X, ExternalLink, Eye, EyeClosed} from "lucide-react";
-import {motion, AnimatePresence} from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import {socket} from "@/lib/socketClient";
 import {useChatbotStore} from "../../store/chatbotStore";
 import Cookies from "js-cookie";
@@ -18,11 +18,14 @@ import VideoStatusIndicator from "./VideoStatusIndicator";
 import VideoPlayerComponent from "./VideoPlayerComponent";
 import StoryBookComponent from "./StoryBookComponent";
 import StoryBookStatus from "./StoryBookStatus";
+// PPT components
+import PPTPlayerComponent from "./PPTPlayerComponent";
+import PPTStatusIndicator from "./PPTStatusIndicator";
 import {Streamdown} from "streamdown";
 import flashcardStore from "../../store/flashCardStore";
 
 // FlashcardStack Component (modernized inline preview)
-const FlashcardStack = memo(({flashcards, title}: {flashcards: any[]; title: string}) => {
+const FlashcardStack = memo(({ flashcards, title }: { flashcards: any[]; title: string }) => {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isFlipped, setIsFlipped] = useState(false);
   const [isAnimating, setIsAnimating] = useState(false);
@@ -33,17 +36,9 @@ const FlashcardStack = memo(({flashcards, title}: {flashcards: any[]; title: str
 
   // framer-motion variants for sliding cards; uses custom prop = direction
   const slideVariants = {
-    initial: (dir: any) => ({
-      x: dir === "next" ? 40 : dir === "prev" ? -40 : 0,
-      opacity: 0,
-      scale: 0.99,
-    }),
-    animate: {x: 0, opacity: 1, scale: 1},
-    exit: (dir: any) => ({
-      x: dir === "next" ? -40 : dir === "prev" ? 40 : 0,
-      opacity: 0,
-      scale: 0.99,
-    }),
+    initial: (dir: any) => ({ x: dir === "next" ? 40 : dir === "prev" ? -40 : 0, opacity: 0, scale: 0.99 }),
+    animate: { x: 0, opacity: 1, scale: 1 },
+    exit: (dir: any) => ({ x: dir === "next" ? -40 : dir === "prev" ? 40 : 0, opacity: 0, scale: 0.99 }),
   };
 
   const nextCard = () => {
@@ -96,19 +91,12 @@ const FlashcardStack = memo(({flashcards, title}: {flashcards: any[]; title: str
   if (!flashcards || total === 0) return null;
 
   return (
-    <div
-      className="mt-6 w-full max-w-lg mx-auto"
-      ref={containerRef}
-      tabIndex={0}
-      aria-label={`Flashcard stack: ${title}`}
-    >
+    <div className="mt-6 w-full max-w-lg mx-auto" ref={containerRef} tabIndex={0} aria-label={`Flashcard stack: ${title}`}>
       {/* Header */}
       <div className="mb-4 flex items-center justify-between">
         <div>
           <h4 className="text-lg font-semibold text-blue-600">{title}</h4>
-          <p className="text-sm text-gray-500">
-            {currentIndex + 1} / {total}
-          </p>
+          <p className="text-sm text-gray-500">{currentIndex + 1} / {total}</p>
         </div>
         <div className="flex items-center gap-2">
           <motion.button
@@ -117,9 +105,9 @@ const FlashcardStack = memo(({flashcards, title}: {flashcards: any[]; title: str
               flipCard();
             }}
             aria-label={isFlipped ? "Hide answer" : "Show answer"}
-            whileTap={{scale: 0.95}}
-            animate={{rotate: isFlipped ? 12 : 0, scale: isFlipped ? 1.05 : 1}}
-            transition={{type: "spring", stiffness: 300, damping: 18}}
+            whileTap={{ scale: 0.95 }}
+            animate={{ rotate: isFlipped ? 12 : 0, scale: isFlipped ? 1.05 : 1 }}
+            transition={{ type: "spring", stiffness: 300, damping: 18 }}
             className="p-2 bg-gray-100 rounded-full flex items-center justify-center text-gray-700 hover:bg-gray-200"
           >
             {isFlipped ? <EyeClosed className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -138,6 +126,7 @@ const FlashcardStack = memo(({flashcards, title}: {flashcards: any[]; title: str
         {/* main interactive card (framer-motion) */}
         <div className="relative h-64 w-full">
           {/** slideVariants control entry/exit x offsets based on direction **/}
+          
 
           <AnimatePresence mode="wait">
             <motion.div
@@ -149,7 +138,7 @@ const FlashcardStack = memo(({flashcards, title}: {flashcards: any[]; title: str
               exit="exit"
               onAnimationStart={() => setIsAnimating(true)}
               onAnimationComplete={() => setIsAnimating(false)}
-              transition={{duration: 0.45, ease: [0.2, 0.9, 0.2, 1]}}
+              transition={{ duration: 0.45, ease: [0.2, 0.9, 0.2, 1] }}
               className="mx-auto h-full max-w-md cursor-pointer [perspective:1200px]"
               onClick={flipCard}
               role="button"
@@ -161,9 +150,9 @@ const FlashcardStack = memo(({flashcards, title}: {flashcards: any[]; title: str
             >
               <motion.div
                 className="relative w-full h-full [transform-style:preserve-3d]"
-                animate={{rotateY: isFlipped ? 180 : 0}}
-                transition={{duration: 0.6, ease: [0.2, 0.9, 0.2, 1]}}
-                style={{transformStyle: "preserve-3d"}}
+                animate={{ rotateY: isFlipped ? 180 : 0 }}
+                transition={{ duration: 0.6, ease: [0.2, 0.9, 0.2, 1] }}
+                style={{ transformStyle: "preserve-3d" }}
                 onAnimationComplete={() => {
                   // flip completed
                 }}
@@ -171,9 +160,7 @@ const FlashcardStack = memo(({flashcards, title}: {flashcards: any[]; title: str
                 {/* front */}
                 <div className="absolute inset-0 w-full h-full bg-white rounded-2xl shadow-2xl border border-gray-100 p-6 flex flex-col justify-center items-center text-center [backface-visibility:hidden]">
                   <div className="text-sm text-gray-500 mb-2">Question</div>
-                  <div className="text-lg font-semibold text-gray-900 break-words">
-                    {flashcards[currentIndex].front}
-                  </div>
+                  <div className="text-lg font-semibold text-gray-900 break-words">{flashcards[currentIndex].front}</div>
                   <div className="mt-4 flex flex-wrap gap-2 justify-center text-sm text-gray-600">
                     Click to flip
                   </div>
@@ -182,19 +169,15 @@ const FlashcardStack = memo(({flashcards, title}: {flashcards: any[]; title: str
                 {/* back */}
                 <div className="absolute inset-0 w-full h-full rounded-2xl shadow-2xl border border-gray-100 p-6 flex flex-col justify-center items-center text-center bg-gradient-to-br from-white to-blue-50 [backface-visibility:hidden] [transform:rotateY(180deg)]">
                   <div className="text-sm text-gray-600 mb-2">Answer</div>
-                  <div className="text-lg font-semibold text-gray-900 break-words">
-                    {flashcards[currentIndex].back}
-                  </div>
+                  <div className="text-lg font-semibold text-gray-900 break-words">{flashcards[currentIndex].back}</div>
                   <div className="mt-4">
-                    <span
-                      className={`px-3 py-1 rounded-full text-xs font-medium ${
-                        flashcards[currentIndex].difficulty === "easy"
-                          ? "bg-green-100 text-green-800"
-                          : flashcards[currentIndex].difficulty === "medium"
-                            ? "bg-yellow-100 text-yellow-800"
-                            : "bg-red-100 text-red-800"
-                      }`}
-                    >
+                    <span className={`px-3 py-1 rounded-full text-xs font-medium ${
+                      flashcards[currentIndex].difficulty === "easy"
+                        ? "bg-green-100 text-green-800"
+                        : flashcards[currentIndex].difficulty === "medium"
+                        ? "bg-yellow-100 text-yellow-800"
+                        : "bg-red-100 text-red-800"
+                    }`}>
                       {flashcards[currentIndex].difficulty}
                     </span>
                   </div>
@@ -213,9 +196,7 @@ const FlashcardStack = memo(({flashcards, title}: {flashcards: any[]; title: str
           disabled={currentIndex === 0}
           aria-label="Previous flashcard"
           className={`absolute left-0 top-1/2 -translate-y-1/2 -translate-x-1/2 w-11 h-11 rounded-full flex items-center justify-center shadow-md transition-transform ${
-            currentIndex === 0
-              ? "bg-gray-100 text-gray-400 cursor-not-allowed"
-              : "bg-white hover:scale-105"
+            currentIndex === 0 ? "bg-gray-100 text-gray-400 cursor-not-allowed" : "bg-white hover:scale-105"
           }`}
         >
           <ChevronDown className="w-4 h-4 rotate-90" />
@@ -229,9 +210,7 @@ const FlashcardStack = memo(({flashcards, title}: {flashcards: any[]; title: str
           disabled={currentIndex === total - 1}
           aria-label="Next flashcard"
           className={`absolute right-0 top-1/2 -translate-y-1/2 translate-x-1/2 w-11 h-11 rounded-full flex items-center justify-center shadow-md transition-transform ${
-            currentIndex === total - 1
-              ? "bg-gray-100 text-gray-400 cursor-not-allowed"
-              : "bg-white hover:scale-105"
+            currentIndex === total - 1 ? "bg-gray-100 text-gray-400 cursor-not-allowed" : "bg-white hover:scale-105"
           }`}
         >
           <ChevronDown className="w-4 h-4 -rotate-90" />
@@ -240,14 +219,9 @@ const FlashcardStack = memo(({flashcards, title}: {flashcards: any[]; title: str
 
       {/* progress pill */}
       <div className="mt-4 flex items-center justify-center gap-3">
-        <div className="px-3 py-1 rounded-full bg-gray-100 text-sm text-gray-700">
-          {currentIndex + 1} / {total}
-        </div>
+        <div className="px-3 py-1 rounded-full bg-gray-100 text-sm text-gray-700">{currentIndex + 1} / {total}</div>
         <div className="w-40 h-2 bg-gray-200 rounded-full overflow-hidden">
-          <div
-            className="h-2 bg-blue-500 rounded-full transition-all"
-            style={{width: `${((currentIndex + 1) / total) * 100}%`}}
-          />
+          <div className="h-2 bg-blue-500 rounded-full transition-all" style={{ width: `${((currentIndex + 1) / total) * 100}%` }} />
         </div>
       </div>
     </div>
@@ -565,7 +539,6 @@ const ChatbotMessages = memo(() => {
         createdAt: new Date(),
         updatedAt: new Date(),
       } as any;
-      handleThinkingEnd();
 
       setMessages((prev: any[]) => {
         const filteredPrev = prev.filter((msg: any) => msg.type !== "thinking");
@@ -630,7 +603,7 @@ const ChatbotMessages = memo(() => {
       if (chat_id !== sessionID) {
         return;
       }
-
+      
       setMessages((prev: any[]) => {
         const filteredPrev = prev.filter((msg: any) => msg.type !== "thinking");
 
@@ -657,6 +630,85 @@ const ChatbotMessages = memo(() => {
           updated[existingIndex] = {...updated[existingIndex], ...statusMessage};
           return updated;
         } else {
+          return [...filteredPrev, statusMessage];
+        }
+      });
+    },
+    [sessionID, setMessages, agentName],
+  );
+
+  /**
+   * Handles real-time PPT status updates
+   * Updates or creates status indicator messages for ongoing PPT generation
+   */
+  const handlePPTStatusUpdate = useCallback(
+    (data: any) => {
+      const {job_id, status, chat_id, topic, current_slide, total_slides, progress} = data;
+
+      // Only process if this update is for the current chat
+      if (chat_id !== sessionID) return;
+
+      setMessages((prev: any[]) => {
+        // Remove any existing thinking indicators
+        const filteredPrev = prev.filter((msg: any) => msg.type !== "thinking");
+
+        // If status is completed, create a PPT artifact message instead of status message
+        if (status === "completed") {
+          // Remove any existing status indicators for this job
+          const withoutStatus = filteredPrev.filter(
+            (msg: any) => !(msg.job_id === job_id && msg.type === "ppt_status"),
+          );
+
+          // Create final PPT artifact message
+          const pptArtifactMessage = {
+            role: "PathAI",
+            agentName: agentName,
+            conversation_id: sessionID,
+            category: "ppt",
+            type: "ppt_artifact",
+            content: "Your PPT video is ready! Click play to watch your presentation.",
+            job_id: job_id,
+            topic: topic || "PPT",
+            ppt_status: "completed",
+          };
+
+          return [...withoutStatus, pptArtifactMessage];
+        }
+
+        // For non-completed statuses, show status indicator
+        // Find existing status indicator for this job
+        const existingIndex = filteredPrev.findIndex(
+          (msg: any) => msg.job_id === job_id && msg.type === "ppt_status",
+        );
+
+        const statusMessage = {
+          role: "PathAI",
+          agentName: agentName,
+          conversation_id: sessionID,
+          category: "ppt",
+          type: "ppt_status",
+          job_id: job_id,
+          ppt_status: status,
+          topic: topic,
+          current_slide: current_slide,
+          total_slides: total_slides,
+          progress: progress,
+          content: `PPT generation in progress...`, // This won't be displayed, just for completeness
+        };
+
+        if (existingIndex !== -1) {
+          // Update existing status indicator
+          const updated = [...filteredPrev];
+          updated[existingIndex] = {
+            ...updated[existingIndex], 
+            ppt_status: status,
+            current_slide: current_slide,
+            total_slides: total_slides,
+            progress: progress
+          };
+          return updated;
+        } else {
+          // Add new status indicator
           return [...filteredPrev, statusMessage];
         }
       });
@@ -697,12 +749,46 @@ const ChatbotMessages = memo(() => {
     [sessionID, setMessages, agentName],
   );
 
+  /**
+   * Handles final PPT artifact delivery
+   * Replaces status indicator with final PPT player component
+   */
+  const handlePPTArtifactGenerated = useCallback(
+    (data: any) => {
+      const {role, message, job_id, topic} = data;
+
+      setMessages((prev: any[]) => {
+        // Remove thinking indicators and status indicators for this job
+        const filteredPrev = prev.filter(
+          (msg: any) =>
+            msg.type !== "thinking" && !(msg.job_id === job_id && msg.type === "ppt_status"),
+        );
+
+        // Create final PPT message
+        const pptMessage = {
+          role: role || "PathAI",
+          agentName: agentName,
+          conversation_id: sessionID,
+          category: "ppt",
+          type: "ppt_artifact",
+          content: message || "Your PPT is ready!",
+          job_id: job_id,
+          topic: topic,
+          ppt_status: "COMPLETE",
+        };
+
+        return [...filteredPrev, pptMessage];
+      });
+    },
+    [sessionID, setMessages, agentName],
+  );
+
   // Handler for storybook artifacts emitted by the backend
   const handleStorybookArtifactGenerated = useCallback(
     async (data: any) => {
       // Expected data: { role, message|intro_text, job_id|story_id, title, topic }
 
-      const {role, intro_text, message: msg, story_id, job_id, title, topic} = data;
+      const { role, intro_text, message: msg, story_id, job_id, title, topic } = data;
 
       const intro = intro_text || msg || null;
       const id = story_id || job_id || null;
@@ -750,7 +836,10 @@ const ChatbotMessages = memo(() => {
     socket.on(events.STORYBOOK_STATUS_UPDATE, handleStorybookStatusUpdate);
     // Storybook events: listen for a few possible event name variants to be robust
     socket.on(events.STORYBOOK_ARTIFACT_GENERATED, handleStorybookArtifactGenerated);
-
+    // PPT generation pipeline events
+    socket.on(events.PPT_STATUS_UPDATE, handlePPTStatusUpdate);
+    socket.on(events.PPT_ARTIFACT_GENERATED, handlePPTArtifactGenerated);
+    
     return () => {
       socket.off(events.RECONNECT, handleReconnect);
       socket.off(events.PATHAI_CHUNK, handleResponseChunk);
@@ -766,6 +855,9 @@ const ChatbotMessages = memo(() => {
       // Clean up storybook events
       socket.off(events.STORYBOOK_STATUS_UPDATE, handleStorybookStatusUpdate);
       socket.off(events.STORYBOOK_ARTIFACT_GENERATED, handleStorybookArtifactGenerated);
+      // Clean up PPT events
+      socket.off(events.PPT_STATUS_UPDATE, handlePPTStatusUpdate);
+      socket.off(events.PPT_ARTIFACT_GENERATED, handlePPTArtifactGenerated);
     };
   }, [
     sessionID,
@@ -781,6 +873,8 @@ const ChatbotMessages = memo(() => {
     handleVideoArtifactGenerated,
     handleStorybookArtifactGenerated,
     handleStorybookStatusUpdate,
+    handlePPTStatusUpdate,
+    handlePPTArtifactGenerated,
   ]);
 
   if (mode === "quiz") return null;
@@ -821,10 +915,7 @@ const ChatbotMessages = memo(() => {
           }
 
           // Allow status messages without content
-          if (
-            typeof message.content === "undefined" &&
-            !["video_status", "storybook_status"].includes(message.type)
-          ) {
+          if (typeof message.content === "undefined" && !["video_status", "storybook_status", "ppt_status"].includes(message.type)) {
             return null;
           }
 
@@ -1054,6 +1145,70 @@ const ChatbotMessages = memo(() => {
                               <VideoPlayerComponent
                                 jobId={message.job_id || "unknown"}
                                 topic={message.topic || "Video"}
+                                message={
+                                  typeof message.content === "string" ? message.content : undefined
+                                }
+                              />
+                            </div>
+                            <div className="flex items-center mt-3 space-x-2 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+                              <div className="flex items-center space-x-1 p-1">
+                                <div className="p-1 rounded-full transition-colors">
+                                  <CopyButton selection={message.content} />
+                                </div>
+                                <div className="p-1 hover:bg-gray-50 rounded-full transition-colors">
+                                  <ThumbsUp />
+                                </div>
+                                <div className="p-1 hover:bg-gray-50 rounded-full transition-colors">
+                                  <ThumbsDown />
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </>
+                    ) : message.type === "ppt_status" ? (
+                      // PPT generation status indicator
+                      <>
+                        <div className="flex-shrink-0">
+                          <div className="relative"></div>
+                        </div>
+                        <div className="flex-1 w-full">
+                          <div className="group w-full">
+                            <div className="py-1.5">
+                              <PPTStatusIndicator
+                                jobId={message.job_id || "unknown"}
+                                status={message.ppt_status || "pending"}
+                                topic={message.topic}
+                                currentSlide={message.current_slide}
+                                totalSlides={message.total_slides}
+                                progress={message.progress}
+                              />
+                            </div>
+                          </div>
+                        </div>
+                      </>
+                    ) : message.type === "ppt_artifact" ? (
+                      // Final PPT player component
+                      <>
+                        <div className="flex-shrink-0">
+                          <div className="relative"></div>
+                        </div>
+                        <div className="flex-1 w-full">
+                          <div className="group w-full">
+                            {message.content && (
+                              <div className="py-1.5">
+                                <div className="prose prose-sm max-w-none">
+                                  <CustomMarkdown
+                                    key={message.role !== "user" ? message.content : index}
+                                    content={fixStreamingMarkdown(message.content)}
+                                  />
+                                </div>
+                              </div>
+                            )}
+                            <div className="mt-4 w-full">
+                              <PPTPlayerComponent
+                                jobId={message.job_id || "unknown"}
+                                topic={message.topic || "PPT"}
                                 message={
                                   typeof message.content === "string" ? message.content : undefined
                                 }
