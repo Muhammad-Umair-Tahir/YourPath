@@ -9,6 +9,7 @@ import {
   PanelLeft,
   History as HistoryIcon,
   GalleryVerticalEnd,
+  Presentation,
 } from "lucide-react";
 import ProfileDropdown from "../../components/Profile/ProfileDropdown";
 import stateStore from "@/store/zuStore";
@@ -41,6 +42,7 @@ const AppSidebar = ({onNewChat, onSearch, className}: AppSidebarProps) => {
   const setMode = useChatbotStore((s) => s.setMode);
   const [showChatHistory, setShowChatHistory] = useState(false);
   const [showFlashcardModal, setShowFlashcardModal] = useState(false);
+  const [showPPTModal, setShowPPTModal] = useState(false);
   // Dropdown open for user profile
   const [open, setOpen] = useState(false);
   // Layout state
@@ -176,6 +178,10 @@ const AppSidebar = ({onNewChat, onSearch, className}: AppSidebarProps) => {
 
   const handleFlashcards = useCallback(() => {
     setShowFlashcardModal(true);
+  }, []);
+
+  const handlePPT = useCallback(() => {
+    setShowPPTModal(true);
   }, []);
 
   const userDisplayName = useMemo(() => userName || "User", [userName]);
