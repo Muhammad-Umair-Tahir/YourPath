@@ -50,10 +50,10 @@ export const PPTPlayerComponent: React.FC<PPTDownloadComponentProps> = ({
       const downloadUrl = data.signed_url;
 
       // Create download link and trigger download
-      const link = document.createElement('a');
+      const link = document.createElement("a");
       link.href = downloadUrl;
-      link.download = `${topic.replace(/[^a-zA-Z0-9]/g, '_')}_presentation.mp4`;
-      link.target = '_blank';
+      link.download = `${topic.replace(/[^a-zA-Z0-9]/g, "_")}_presentation.mp4`;
+      link.target = "_blank";
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
@@ -63,7 +63,6 @@ export const PPTPlayerComponent: React.FC<PPTDownloadComponentProps> = ({
         status: "success",
         duration: 3000,
       });
-
     } catch (err: any) {
       console.error("Error downloading PPT:", err);
       setError(err.message || "Failed to download PPT");
@@ -109,14 +108,13 @@ export const PPTPlayerComponent: React.FC<PPTDownloadComponentProps> = ({
       const previewUrl = data.signed_url;
 
       // Open in new tab
-      window.open(previewUrl, '_blank', 'noopener,noreferrer');
+      window.open(previewUrl, "_blank", "noopener,noreferrer");
 
       showToast({
         message: "Opening PPT video in new tab",
         status: "success",
         duration: 2000,
       });
-
     } catch (err: any) {
       console.error("Error previewing PPT:", err);
       setError(err.message || "Failed to preview PPT");
@@ -160,9 +158,7 @@ export const PPTPlayerComponent: React.FC<PPTDownloadComponentProps> = ({
               <div className="w-16 h-16 bg-green-500 rounded-full flex items-center justify-center mx-auto mb-3">
                 <FileVideo className="w-8 h-8 text-white" />
               </div>
-              <h3 className="text-lg font-semibold text-gray-800 mb-2">
-                PPT Video Ready
-              </h3>
+              <h3 className="text-lg font-semibold text-gray-800 mb-2">PPT Video Ready</h3>
               <p className="text-sm text-gray-600 mb-4">
                 Your {topic} presentation video is ready for download
               </p>
@@ -185,7 +181,8 @@ export const PPTPlayerComponent: React.FC<PPTDownloadComponentProps> = ({
                 </button>
               </div>
               <p className="text-xs text-gray-500 mt-3">
-                Download the PPT video file by 'Clicking' the 3 dots then "Download" from the next page that opens.
+                Download the PPT video file by &apos;Clicking&apos; the 3 dots then
+                &apos;Download&apos; from the next page that opens.
               </p>
             </div>
           </div>

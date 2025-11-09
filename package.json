@@ -7,9 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "generate": "npx drizzle-kit generate",
-    "migrate": "npx drizzle-kit migrate",
-    "push": "npx drizzle-kit push",
+    "release": "standard-version",
     "format": "prettier --write ."
   },
   "dependencies": {

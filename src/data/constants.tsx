@@ -150,53 +150,6 @@ export const featureContent = {
   ],
 };
 
-export const AboutContent = {
-  featureTitle: "About Us",
-  mainHeading: "Your AI Tutor for Math, Physics & Coding.",
-  subHeading:
-    "MyPath helps you learn tough subjects with easy explanations, smart videos, and your own AI tutor, so you can study better, faster, and with confidence.",
-};
-
-export const benchmarkContent = {
-  // featureTitle: "Benchmark",
-  mainHeading: "Compare with Other AI Tools",
-  subHeading: "See how we stack up again popular AI assistants in the markets.",
-  items: [
-    {
-      agent: "myPath",
-      pricing: "$5/month",
-      speed: "Fast",
-      accuracy: "High",
-      support: "24/7",
-      bestFor: "Students & Developers",
-    },
-    {
-      agent: "GPT-4",
-      pricing: "$20/month",
-      speed: "Fast",
-      accuracy: "Very High",
-      support: "Limited",
-      bestFor: "Advanced Users",
-    },
-    {
-      agent: "Claude 3",
-      pricing: "Free/Paid",
-      speed: "Moderate",
-      accuracy: "High",
-      support: "Basic",
-      bestFor: "Writers",
-    },
-    {
-      agent: "Gemini",
-      pricing: "Free",
-      speed: "High",
-      accuracy: "Premium",
-      support: "Google Help",
-      bestFor: "General Use",
-    },
-  ],
-};
-
 export const quickLinks = [
   {
     title: "Try MyPath",
@@ -311,29 +264,48 @@ export const slider = [
     ],
   },
 ];
-
 export const cards: Card[] = [
   {
     id: 1,
     title: "Personalized AI Chatbot",
-    content:
-      "This is the content for card one. When selected, this card expands to take more space.",
+    content: "Your 24/7 personal tutor that adapts to your learning style and needs.",
     description:
       "Meet your always-available study buddy! Whether you're stuck on a tricky equation or need a step-by-step breakdown, our AI tutor adapts to your learning style and explains concepts in a way that makes sense to you. No more confusion, no more wasted time—just instant, expert help whenever you need it.",
   },
   {
     id: 2,
-    title: "Visualization",
-    content: "This is the content for card two. Click to select this card.",
+    title: "Video Visualization",
+    content: "Turn abstract concepts into interactive visual stories powered by AI.",
     description:
-      "Some things are just easier to grasp when you can see them. That’s why our AI brings your learning to life with interactive visualizations, diagrams, and step-by-step animations. Whether it’s a tricky physics concept or a complex math problem, see it unfold right in front of you for deeper understanding.",
+      "Some things are easier to understand when you can see them in action. Our AI brings your lessons to life with real-time animations, diagrams, and interactive simulations. Watch equations move, graphs transform, and concepts unfold visually to help you truly understand—not just memorize.",
   },
   {
     id: 3,
     title: "Interactive Quizzes",
-    content: "This is the content for card three. Click to select this card.",
+    content: "Practice smarter with adaptive quizzes that evolve as you learn.",
     description:
-      "Forget generic quizzes that don’t match what you actually need to practice! Our AI chatbot generates personalized quizzes based on your progress, helping you reinforce weak areas and build confidence. Get real-time feedback and watch yourself improve with every question!",
+      "No more one-size-fits-all tests! Our AI generates adaptive quizzes based on your progress and learning patterns. Get instant feedback, identify weak areas, and watch yourself improve with every question—turning revision into a fun, personalized challenge.",
+  },
+  {
+    id: 4,
+    title: "Flashcards",
+    content: "Master key concepts faster with AI-generated, smart revision flashcards.",
+    description:
+      "Revision made effortless! MyPath’s AI automatically creates flashcards from your notes, lectures, or lessons—helping you retain important definitions, formulas, and concepts. Perfect for exam prep or quick study sessions, anytime, anywhere.",
+  },
+  {
+    id: 5,
+    title: "Storybooks",
+    content: "Learn STEM through storytelling—where science meets imagination.",
+    description:
+      "Who said learning can’t be fun? Dive into interactive storybooks that explain complex STEM ideas through creative, real-world narratives. Each story simplifies big ideas—from motion to coding—so students can connect theory with everyday life in a relatable, engaging way.",
+  },
+  {
+    id: 6,
+    title: "PPT Videos",
+    content: "AI-generated animated slides that turn your notes into visual lectures.",
+    description:
+      "Transform your study materials into dynamic, auto-animated video lectures! Just upload your notes or slides, and let MyPath’s AI convert them into captivating visual explanations. Ideal for both self-study and classroom teaching—making content creation effortless and engaging.",
   },
 ];
 

@@ -18,7 +18,7 @@ import {cookies} from "next/headers";
 // Backend server URL for storybook content
 // ------------------------
 const apiUrl =
-  process.env.NODE_ENV !== "development"
+  process.env.NODE_ENV == "development"
     ? process.env.DEVELOPMENT_CHATBOT_API_URL
     : process.env.PRODUCTION_CHATBOT_API_URL;
 
@@ -34,7 +34,6 @@ async function getToken() {
 // GET endpoint for fetching storybook content
 // ------------------------
 export async function GET(request: NextRequest) {
-  
   try {
     // Get authentication token
     const token = await getToken();

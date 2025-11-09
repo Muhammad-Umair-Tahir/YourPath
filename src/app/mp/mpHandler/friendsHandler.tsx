@@ -6,7 +6,7 @@ import Cookies from "js-cookie";
 // For now, keeping console.error instead of toast
 // import toast from "react-hot-toast";
 import axios from "axios";
-import { removingToken } from "../components/global/constants";
+import {removingToken} from "../components/global/constants";
 
 // -----------------------
 // Fetching all the recommended people
@@ -98,7 +98,6 @@ export const sendFriendRequest = async (userId: string): Promise<boolean> => {
       },
     );
 
-    console.log("Friend request sent successfully");
     return true;
   } catch (error: any) {
     if (error.response.status == 401) {
