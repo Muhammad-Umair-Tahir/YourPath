@@ -10,10 +10,18 @@ export const events = {
   THINKING_START: "thinking_start",
   THINKING_END: "thinking_end",
   QUIZ_ARTIFACT_GENERATED: "quiz_artifact_generated",
+  FLASHCARD_ARTIFACT_GENERATED: "flashcards_artifact_generated",
+  FLASHCARD_STATUS_UPDATE: "flashcard_status_update",
   SUBMIT_QUIZ: "submit_quiz",
   STOP_GENERATION: "stop_generation",
   ERROR: "error",
   // Visualization pipeline events
   VISUALIZATION_STATUS_UPDATE: "visualization_status_update",
   VIDEO_ARTIFACT_GENERATED: "video_artifact_generated",
+  STORYBOOK_ARTIFACT_GENERATED: "storybook_artifact_generated",
+  STORYBOOK_STATUS_UPDATE: "storybook_status_update",
+
+  // PPT generation events
+  PPT_STATUS_UPDATE: "ppt_status_update",
+  PPT_ARTIFACT_GENERATED: "ppt_artifact_generated"
 };

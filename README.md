@@ -46,6 +46,14 @@ or
 npm run dev
 ```
 
+4. To update the version, run the command
+
+```bash
+# After committing changes
+npx standard-version
+
+```
+
 ### Note
 
 This repo does not include env variables so, you have to provide your own environment variables.

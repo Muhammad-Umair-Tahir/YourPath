@@ -76,7 +76,6 @@ const NewUserModal = ({checkNewUser}: {checkNewUser: any}) => {
           setLoading(true);
           checkNewUser(false);
           try {
-            console.log("Form submitted:", values);
             // Final submit logic
           } finally {
             setLoading(false);

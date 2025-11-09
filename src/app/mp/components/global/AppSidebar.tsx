@@ -2,11 +2,20 @@
 
 import {useCallback, useEffect, useMemo, useState} from "react";
 import Image from "next/image";
-import {Menu, Plus, Search, PanelLeft, History as HistoryIcon} from "lucide-react";
+import {
+  Menu,
+  Plus,
+  Search,
+  PanelLeft,
+  History as HistoryIcon,
+  GalleryVerticalEnd,
+  Presentation,
+} from "lucide-react";
 import ProfileDropdown from "../../components/Profile/ProfileDropdown";
 import stateStore from "@/store/zuStore";
 import {useChatbotStore} from "../../store/chatbotStore";
 import ChatHistoryModal from "../../components/Modal/ChatHistoryModal";
+import FlashcardModal from "../../components/Modal/FlashcardModal";
 import {usePathname, useRouter} from "next/navigation";
 import Cookies from "js-cookie";
 import {getChats, type ChatListItem, handleNewChat} from "@/services/llmChat";
@@ -32,6 +41,8 @@ const AppSidebar = ({onNewChat, onSearch, className}: AppSidebarProps) => {
   const setMessages = useChatbotStore((s) => s.setMessages);
   const setMode = useChatbotStore((s) => s.setMode);
   const [showChatHistory, setShowChatHistory] = useState(false);
+  const [showFlashcardModal, setShowFlashcardModal] = useState(false);
+  const [showPPTModal, setShowPPTModal] = useState(false);
   // Dropdown open for user profile
   const [open, setOpen] = useState(false);
   // Layout state
@@ -165,6 +176,14 @@ const AppSidebar = ({onNewChat, onSearch, className}: AppSidebarProps) => {
     setShowChatHistory(true);
   }, [onSearch]);
 
+  const handleFlashcards = useCallback(() => {
+    setShowFlashcardModal(true);
+  }, []);
+
+  const handlePPT = useCallback(() => {
+    setShowPPTModal(true);
+  }, []);
+
   const userDisplayName = useMemo(() => userName || "User", [userName]);
 
   // Shared button styles
@@ -254,6 +273,14 @@ const AppSidebar = ({onNewChat, onSearch, className}: AppSidebarProps) => {
               <button className={iconBtn} aria-label="Search" onClick={handleSearch} title="Search">
                 <Search className="h-5 w-5 text-gray-700" />
               </button>
+              <button
+                className={iconBtn}
+                aria-label="Flashcards"
+                onClick={handleFlashcards}
+                title="Flashcards"
+              >
+                <GalleryVerticalEnd className="h-5 w-5 text-gray-700" />
+              </button>
             </div>
           ) : (
             <div className="flex flex-col gap-1">
@@ -264,6 +291,10 @@ const AppSidebar = ({onNewChat, onSearch, className}: AppSidebarProps) => {
               <button className={baseBtn} onClick={handleSearch}>
                 <Search className="h-5 w-5 text-gray-700" />
                 <span className="text-gray-800">Search chats</span>
+              </button>
+              <button className={baseBtn} onClick={handleFlashcards}>
+                <GalleryVerticalEnd className="h-5 w-5 text-gray-700" />
+                <span className="text-gray-800">Flashcards</span>
               </button>
               {/* Collapsible History with timeline */}
               <div className="">
@@ -308,6 +339,7 @@ const AppSidebar = ({onNewChat, onSearch, className}: AppSidebarProps) => {
                               <ul className="mt-1 space-y-1">
                                 {items.map((c) => (
                                   <li
+                                    title={c.title}
                                     key={c.chat_id}
                                     className="animate-in fade-in slide-in-from-left-1 duration-200"
                                   >
@@ -400,6 +432,16 @@ const AppSidebar = ({onNewChat, onSearch, className}: AppSidebarProps) => {
               <Search className="h-5 w-5 text-gray-700" />
               <span className="text-gray-800">Search chats</span>
             </button>
+            <button
+              className={baseBtn}
+              onClick={() => {
+                handleFlashcards();
+                setMobileOpen(false);
+              }}
+            >
+              <GalleryVerticalEnd className="h-5 w-5 text-gray-700" />
+              <span className="text-gray-800">Flashcards</span>
+            </button>
 
             {/* Mobile History Dropdown */}
             <div className="">
@@ -484,6 +526,9 @@ const AppSidebar = ({onNewChat, onSearch, className}: AppSidebarProps) => {
 
       {/* Chat History Modal */}
       {showChatHistory && <ChatHistoryModal setShowChatHistory={setShowChatHistory} />}
+
+      {/* Flashcard Modal */}
+      {showFlashcardModal && <FlashcardModal onClose={() => setShowFlashcardModal(false)} />}
     </>
   );
 };

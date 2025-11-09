@@ -126,8 +126,7 @@ SupComponent.displayName = "SupComponent";
 // Custom markdown component with buffering
 const CustomMarkdown = memo(({content}: {content: string | undefined}) => {
   const bufferedContent = bufferMarkdownContent(content);
-  console.log(`content`, content);
-  console.log(`buffered`, bufferedContent);
+
   const components = useMemo(
     () => ({
       pre: ({inline, className, children, node, ...props}: any) => {

@@ -662,7 +662,7 @@ const ChatbotInputField = memo(
       <div
         className={`sticky bottom-0 z-40 w-full mx-auto md:px-4 pb-2 lg:pb-6 pt-2 bg-white ${isQuizMode ? "z-50" : ""}`}
       >
-        <div className="flex flex-col mx-auto w-full max-w-3xl relative border rounded-xl shadow-sm shadow-neutral-100 border-neutral-300 bg-white p-1 overflow-visible">
+        <div className="flex flex-col mx-auto w-full max-w-4xl relative border rounded-xl shadow-sm shadow-neutral-100 border-neutral-300 bg-white p-1 overflow-visible">
           {attachmentsWithStatus.length > 0 && (
             <AttachmentPreview
               attachments={attachmentsWithStatus}
@@ -679,7 +679,8 @@ const ChatbotInputField = memo(
             onChange={handleInputMessage}
             onKeyDown={handleKeyPress}
             disabled={isInputDisabled}
-            className="bg-white w-full px-3 pt-2 outline-none resize-none max-h-[200px] rounded-xl"
+            // BILAL YAHA SA HEIGHT KAM HOTI HA KUTTAY
+            className="bg-white w-full  px-3 pt-2 outline-none resize-none max-h-[50px] rounded-xl"
             placeholder={isQuizMode ? "Chat is disabled in quiz mode" : "Message PathAI"}
             highlightPatterns={getHighlightPatterns}
           />
