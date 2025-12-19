@@ -126,3 +126,32 @@
   background: #d3d3d3;
   transition: all;
 }
+
+/* Glass-style input used by auth forms */
+.input-glass {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  border-radius: 0.75rem;
+  background: rgba(255, 255, 255, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  backdrop-filter: blur(8px) saturate(120%);
+  -webkit-backdrop-filter: blur(8px) saturate(120%);
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.06);
+  color: #0f172a;
+  font-size: 0.95rem;
+  transition: box-shadow .18s ease, transform .12s ease, border-color .12s ease;
+}
+.input-glass:focus {
+  outline: none;
+  border-color: rgba(93, 135, 195, 0.9);
+  box-shadow: 0 10px 30px rgba(93, 135, 195, 0.18);
+  transform: translateY(-1px);
+}
+.input-glass::placeholder {
+  color: rgba(15, 23, 42, 0.42);
+}
+
+/* Date inputs often need extra right padding for icons */
+input[type="date"].input-glass {
+  padding-right: 2.5rem;
+}
