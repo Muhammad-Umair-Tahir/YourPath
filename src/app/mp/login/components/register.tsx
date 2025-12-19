@@ -27,11 +27,17 @@ export default function SignUp() {
     ipAddress: Yup.string(),
     country: Yup.string(),
     city: Yup.string(),
+    deviceInfo: Yup.string(),
     name: Yup.string()
       .required("Name is required")
       .min(3, "Name must be at least 3 characters")
       .max(50, "Name must not exceed 50 characters")
       .matches(/^[a-zA-Z\s]*$/, "Name must only contain alphabets and spaces."),
+    lastName: Yup.string()
+      .required("Last name is required")
+      .min(2, "Last name must be at least 2 characters")
+      .max(50, "Last name must not exceed 50 characters")
+      .matches(/^[a-zA-Z\s]*$/, "Last name must only contain alphabets and spaces."),
     email: Yup.string().email("Invalid email address").required("Email is required"),
     gender: Yup.string().required("Gender is required"),
     password: Yup.string()
@@ -56,23 +62,35 @@ export default function SignUp() {
           password: "",
           cpassword: "",
           name: "",
+          lastName: "",
           gender: "",
           rememberMe: false,
           ipAddress: "",
           country: "",
           city: "",
+          deviceInfo: "",
         }}
         validationSchema={registerValidation}
         onSubmit={async (values) => {
           setLoading(true);
           setMessage("");
           try {
+            // Get location info
             const res = await getUserLocation();
             values.ipAddress = res.ip;
             values.city = res.city;
             values.country = res.country;
+            
+            // Get device info
+            values.deviceInfo = navigator.userAgent;
+            
             const resp = await UserRegisterHandler(values);
             if (resp.status == 200) {
+              // Store token in localStorage if provided
+              if (resp.data?.token) {
+                localStorage.setItem('token', resp.data.token);
+              }
+              
               setEmail(values.email);
               showToast?.({ message: 'Registration successful', status: 'success' })
               route.push("/mp/login/otp");
@@ -99,9 +117,15 @@ export default function SignUp() {
             )}
 
             <div className="space-y-1.5">
-              <label className="text-gray-500 text-[11px] font-bold uppercase tracking-widest ml-1">Full Name</label>
-              <Field name="name" type="text" placeholder="Olga Furmanchuk" className="input-glass" />
+              <label className="text-gray-500 text-[11px] font-bold uppercase tracking-widest ml-1">First Name</label>
+              <Field name="name" type="text" placeholder="Olga" className="input-glass" />
               <ErrorMessage name="name" component="div" className="text-red-500 text-sm mt-1" />
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="text-gray-500 text-[11px] font-bold uppercase tracking-widest ml-1">Last Name</label>
+              <Field name="lastName" type="text" placeholder="Furmanchuk" className="input-glass" />
+              <ErrorMessage name="lastName" component="div" className="text-red-500 text-sm mt-1" />
             </div>
 
             <div className="space-y-1.5">

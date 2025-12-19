@@ -2,9 +2,15 @@ import { UserType } from "@/types";
 
 export interface RegisterRequest {
   name: string;
+  lastName: string;
   email: string;
   password: string;
   confirmPassword?: string;
+  gender?: string;
+  ipAddress?: string;
+  country?: string;
+  city?: string;
+  deviceInfo?: string;
   [key: string]: any; // Allow additional fields
 }
 
