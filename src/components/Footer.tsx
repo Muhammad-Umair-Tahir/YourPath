@@ -1,60 +1,97 @@
 "use client";
 
-import {usePathname} from "next/navigation";
-import Image from "next/image";
+import React from "react";
+import { usePathname } from "next/navigation";
 import Link from "next/link";
-import {quickLinks} from "@/data/constants";
+import { quickLinks } from "@/data/constants";
 import SocialCard from "./Footer/SocialCard";
-import logo from "@/assets/images/Logo/logoWhite.svg";
 
 export default function Footer() {
   const path = usePathname();
 
-  if (path.includes("mp")) return null;
+  // Hide footer on specific pages
+  if (path?.includes("mp")) return null;
 
   const showSocialCard = path !== "/pricing";
 
   return (
-    <footer className="bg-gradient-to-t from-amber-200 via-orange-100 to-yellow-50 md:mx-7 mt-[5rem] text-slate-800 md:mb-5 mb-0">
+    // Changed: Clean light-grey background instead of orange/amber gradients
+    <footer className="relative mt-20 bg-[#f8faff] px-7 pb-10 pt-16 text-slate-800">
+      
       {showSocialCard && (
-        <div className="relative bottom-20">
+        <div className="absolute left-1/2 top-0 w-[60%] max-w-5xl -translate-x-1/2 -translate-y-1/2">
           <SocialCard />
         </div>
       )}
-      <div className="mx-0 px-7">
-        <div className="flex md:flex-row flex-col gap-20">
-          <div className="flex items-start justify-start w-auto flex-shrink-0">
-            <span className="text-6xl md:text-7xl font-bold bg-gradient-to-r from-amber-600 to-orange-600 bg-clip-text text-transparent leading-none whitespace-nowrap">yp</span>
+
+      <div className="mx-auto max-w-7xl">
+        <div className="flex flex-col gap-16 md:flex-row md:justify-between">
+          
+          {/* Brand Column */}
+          <div className="flex flex-col space-y-4">
+            <Link href="/" className="inline-block transition-transform active:scale-95">
+              <span className="text-5xl font-extrabold tracking-tight text-[#7aa2d6]">
+                yp
+              </span>
+            </Link>
+            <p className="max-w-xs text-sm leading-relaxed text-slate-500">
+              Building the next generation of digital paths with soft-UI design and 
+              powerful user experiences.
+            </p>
           </div>
-          <div className="flex flex-col flex-1">
-            <div className="flex flex-row items-start md:justify-start justify-between md:pb-0 pb-7 w-full h-full">
-              <div className="space-y-4">
-                <h3 className="text-xl font-medium">Quick Links</h3>
-                <nav>
-                  <ul className="space-y-2">
-                    {quickLinks.map((link, index) => (
-                      <li key={index}>
-                        <Link
-                          href={link.href}
-                          className="text-md font-light text-slate-700 hover:underline hover:text-amber-800"
-                        >
-                          {link.title}
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                </nav>
-              </div>
-              <div className="space-y-4 lg:mx-auto">
-                <h3 className="text-xl font-medium">Contact Us</h3>
-                <p className="text-md text-slate-700 font-light">Issues? Email us at:</p>
-                <a href="mailto:info2mypath@gmail.com" className="text-md text-amber-700 hover:text-amber-800">
+
+          {/* Links and Contact Section */}
+          <div className="grid flex-1 grid-cols-2 gap-10 md:max-w-2xl">
+            
+            {/* Quick Links */}
+            <div className="space-y-6">
+              <h3 className="text-sm font-bold uppercase tracking-wider text-slate-400">
+                Quick Links
+              </h3>
+              <nav>
+                <ul className="space-y-3">
+                  {quickLinks.map((link, index) => (
+                    <li key={index}>
+                      <Link
+                        href={link.href}
+                        className="text-md font-medium text-slate-600 transition-colors hover:text-[#7aa2d6]"
+                      >
+                        {link.title}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            </div>
+
+            {/* Contact Section */}
+            <div className="space-y-6">
+              <h3 className="text-sm font-bold uppercase tracking-wider text-slate-400">
+                Support
+              </h3>
+              <div className="space-y-3">
+                <p className="text-md font-medium text-slate-600">Have questions?</p>
+                <a 
+                  href="mailto:support@yourpath.one" 
+                  className="inline-block text-md font-semibold text-[#7aa2d6] transition-colors hover:text-[#6a92c6]"
+                >
                   support@yourpath.one
                 </a>
               </div>
             </div>
-            <div className="mt-2 pt-6 pb-3 border-t border-slate-400 w-full text-start text-sm text-slate-600 font-light">
+
+          </div>
+        </div>
+
+        {/* Bottom Bar */}
+        <div className="mt-16 border-t border-slate-200 pt-8">
+          <div className="flex flex-col items-center justify-between gap-4 md:flex-row">
+            <p className="text-sm text-slate-400">
               &copy; {new Date().getFullYear()} YourPath AI. All rights reserved.
+            </p>
+            <div className="flex gap-6">
+              <Link href="/privacy" className="text-xs text-slate-400 hover:text-[#7aa2d6]">Privacy Policy</Link>
+              <Link href="/terms" className="text-xs text-slate-400 hover:text-[#7aa2d6]">Terms of Service</Link>
             </div>
           </div>
         </div>

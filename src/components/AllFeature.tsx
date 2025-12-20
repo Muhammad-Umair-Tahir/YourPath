@@ -10,13 +10,13 @@ const AllFeature = () => {
     <div className="bg-white px-4 py-8">
       <div className="max-w-6xl mx-auto">
         <div>
-          <div className="text-[14px] font-normal text-amber-600 tracking-[4px] uppercase leading-[20px] text-left font-promixa">
+          <div className="text-[14px] font-normal text-[#7aa2d6] tracking-[4px] uppercase leading-[20px] text-left font-promixa">
             {featureContent.featureTitle}
           </div>
-          <div className="text-[48px] font-semibold text-amber-700 tracking-[-1px] leading-[58px] mt-3 text-left">
+          <div className="text-[48px] font-semibold text-[#7aa2d6] tracking-[-1px] leading-[58px] mt-3 text-left">
             {featureContent.mainHeading}
           </div>
-          <div className="font-promixa text-amber-500 text-[20px] font-light text-left mt-2">
+          <div className="font-promixa text-[#7aa2d6] text-[20px] font-light text-left mt-2">
             {featureContent.subHeading}
           </div>
         </div>
@@ -42,7 +42,7 @@ const AllFeature = () => {
                 )}
               </div>
               <div className="w-full md:w-1/2 flex flex-col justify-center items-start">
-                <div className="text-amber-600 font-semibold text-[32px] md:text-[36px] leading-[42px] md:leading-[46px]">
+                <div className="text-[#7aa2d6] font-semibold text-[32px] md:text-[36px] leading-[42px] md:leading-[46px]">
                   {feature.title}
                 </div>
                 <div className="font-promixa text-gray-500 text-[18px] leading-[26px] md:leading-[28px] font-normal mt-5">
@@ -59,7 +59,7 @@ const AllFeature = () => {
               <FeatureLottie src="/assets/lottieFiles/avatar.json" />
             </div>
             <div className="w-full md:w-1/2 flex flex-col justify-center items-start">
-              <div className="text-amber-600 font-semibold text-[32px] md:text-[36px] leading-[42px] md:leading-[46px]">
+              <div className="text-[#7aa2d6] font-semibold text-[32px] md:text-[36px] leading-[42px] md:leading-[46px]">
                 Personalized Persona
               </div>
               <div className="font-promixa text-gray-500 text-[18px] leading-[26px] md:leading-[28px] font-normal mt-5">
@@ -75,7 +75,7 @@ const AllFeature = () => {
               <FeatureLottie src="/assets/lottieFiles/story icon.json" />
             </div>
             <div className="w-full md:w-1/2 flex flex-col justify-center items-start">
-              <div className="text-amber-600 font-semibold text-[32px] md:text-[36px] leading-[42px] md:leading-[46px]">
+              <div className="text-[#7aa2d6] font-semibold text-[32px] md:text-[36px] leading-[42px] md:leading-[46px]">
                 Interactive Stories
               </div>
               <div className="font-promixa text-gray-500 text-[18px] leading-[26px] md:leading-[28px] font-normal mt-5">

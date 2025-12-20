@@ -43,9 +43,9 @@ const Features = () => {
               <button
                 onClick={() => (window.location.href = "/mp")}
                 type="button"
-                className="relative z-10 overflow-hidden rounded-full border border-amber-700 bg-white px-6 py-2 text-base md:text-lg font-semibold text-amber-700 transition-colors duration-300 group-hover:text-white shadow-sm hover:shadow-md group-hover:border-amber-800"
+                className="relative z-10 overflow-hidden rounded-full border border-[#6a92c6] bg-white px-6 py-2 text-base md:text-lg font-semibold text-[#6a92c6] transition-colors duration-300 group-hover:text-white shadow-sm hover:shadow-md group-hover:border-[#6a92c6]"
               >
-                <span className="absolute inset-0 z-0 w-0 transition-all duration-300 ease-out group-hover:w-full rounded-full bg-gradient-to-b from-amber-500 to-amber-700 shadow-inner" />
+                <span className="absolute inset-0 z-0 w-0 transition-all duration-300 ease-out group-hover:w-full rounded-full bg-gradient-to-b from-[#6a92c6] to-[#6a92c6] shadow-inner" />
                 <span className="relative z-10">Get Started</span>
               </button>
             </Link>
@@ -55,7 +55,7 @@ const Features = () => {
         {/* Right: Static Image */}
         <div className="w-full md:w-1/2 flex justify-center">
           <img
-            src="/assets/images/hero/LP-Cardimage.png"
+            src="/assets/images/hero/robot.png"
             alt="Card illustration"
             className="max-w-[320px] md:max-w-[400px] object-contain"
           />
