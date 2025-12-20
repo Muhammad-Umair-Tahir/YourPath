@@ -4,11 +4,11 @@ import Cookies from "js-cookie";
 // Environment-based URLs
 const GOLANG_API_URL =
   process.env.NODE_ENV === "development"
-    ? process.env.NEXT_PUBLIC_GOLANG_API_URL || "https://ymv7aqlhlfdtgbeieqmu3q4sbe.srv.us"
-    : process.env.NEXT_PUBLIC_GOLANG_API_URL || "https://ymv7aqlhlfdtgbeieqmu3q4sbe.srv.us";
+    ? process.env.NEXT_PUBLIC_GOLANG_API_URL || "http://127.0.0.1:8000"
+    : process.env.NEXT_PUBLIC_GOLANG_API_URL || "http://127:0.0.1:8000";
 
 const LLM_API_URL =
-  process.env.PRODUCTION_CHATBOT_API_URL || "https://ymv7aqlhlfdtgbeieqmu3q4sbe.srv.us";
+  process.env.PRODUCTION_CHATBOT_API_URL || "http://127.0.0.1:8000";
 
 // Base configuration
 const createBaseConfig = (baseURL: string): AxiosRequestConfig => ({
