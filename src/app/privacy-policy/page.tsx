@@ -2,8 +2,8 @@ import type {Metadata} from "next";
 import Link from "next/link";
 
 export const metadata: Metadata = {
-  title: "Privacy Policy | MyPath",
-  description: "Privacy policy for using the MyPath platform",
+  title: "Privacy Policy | YourPath",
+  description: "Privacy policy for using the YourPath platform",
   icons: "/Logo/logo.svg",
 };
 
@@ -30,7 +30,7 @@ export default function PrivacyPolicy() {
                 Introduction
               </h2>
               <p className="mt-4 text-light-black/90 dark:text-secondary-text">
-                Welcome to MyPath! Your privacy is important to us. This Privacy Policy outlines how
+                Welcome to YourPath! Your privacy is important to us. This Privacy Policy outlines how
                 we collect, use, and protect your personal information when you access or use our
                 website, mobile app, and services.
               </p>
@@ -42,9 +42,9 @@ export default function PrivacyPolicy() {
                 Who We Are
               </h2>
               <p className="mt-4 text-light-black/90 dark:text-secondary-text">
-                MyPath is an EdTech platform designed to provide personalized academic, career, and
+                YourPath is an EdTech platform designed to provide personalized academic, career, and
                 mental health support for students across Pakistan. This policy applies to all
-                services provided by MyPath (<span className="text-dark-logo-primary">we</span>,
+                services provided by YourPath (<span className="text-dark-logo-primary">we</span>,
                 <span className="text-dark-logo-primary">us</span>, or{" "}
                 <span className="text-dark-logo-primary">our</span>).
               </p>

@@ -17,7 +17,7 @@ export default function ComingSoon() {
           src="/Logo/logo.svg"
           width={100}
           height={100}
-          alt="MyPath AI"
+          alt="YourPath AI"
           className="mx-auto mb-4"
         />
         <h1 className="text-4xl font-bold mb-2 text-gray-800">Coming Soon</h1>

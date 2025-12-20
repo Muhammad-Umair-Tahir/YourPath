@@ -4,8 +4,8 @@ import {Suspense} from "react";
 import Loader from "../components/Loaders/Loader";
 
 export const metadata: Metadata = {
-  title: "Reset Password | MyPath",
-  description: "Reset your password to start using MyPath.",
+  title: "Reset Password | YourPath",
+  description: "Reset your password to start using YourPath.",
   icons: "/Logo/logo.svg",
 };
 

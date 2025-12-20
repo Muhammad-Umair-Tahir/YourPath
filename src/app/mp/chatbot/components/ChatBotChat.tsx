@@ -16,7 +16,6 @@ import {ALLOWED_FILE_TYPES, ALLOWED_MIME_TYPES} from "@/data/constants";
 import InlineQuiz from "../../components/Quiz/InlineQuiz";
 import dropFolder from "@/assets/images/dropFolder.svg";
 import Image from "next/image";
-import PersistentStatusIndicator from "./statusIndicator";
 
 const ChatBotChat = () => {
   const {
@@ -371,9 +370,6 @@ const ChatBotChat = () => {
           </HighlightPopover>
 
           {socketConnected && <ChatbotInputField ref={chatInputRef} />}
-          
-          {/* Persistent Status Indicator */}
-          <PersistentStatusIndicator />
         </>
       )}
     </div>

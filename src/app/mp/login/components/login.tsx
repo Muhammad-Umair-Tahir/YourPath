@@ -4,16 +4,15 @@
 "use client";
 import {useRouter} from "next/navigation";
 import {Formik, Form, Field} from "formik";
-import {Eye, EyeOff, Mail, Lock, ChevronLeft, AlertCircle, X} from "lucide-react";
+import {Eye, EyeOff, AlertCircle, X} from "lucide-react";
 import {useState} from "react";
 import {useMutation} from "@tanstack/react-query";
 import stateStore from "@/store/zuStore";
 import {loginUser} from "@/services/auth";
 import type {LoginRequest} from "@/services/auth/interfaces";
-import GoogleAuth from "../../components/global/GoogleAuth";
 import {useToast} from "../../components/Toast";
-import Link from "next/link";
-import Image from "next/image";
+import AuthLayout from "@/components/AuthLayout";
+import {SocialIcons} from "@/components/SocialIcons";
 import Cookies from "js-cookie";
 // ----------------------------
 // Login code starts here
@@ -103,146 +102,112 @@ const Login = () => {
     }
   };
   return (
-    <div className="flex gap-10 lg:gap-2 md:mx-2 mx-4 lg:mx-0 h-screen items-center justify-between bg-white text-black">
-      <div className="img hidden lg:flex">
-        <div className="box w-[51vw] h-screen flex items-center justify-center">
-          <div className="relative w-[70%] h-[70%]">
-            <Image
-              src={"/assets/images/auth/login.png"}
-              alt="login"
-              fill
-              className="object-contain"
-            />
-          </div>
-        </div>
-      </div>
-      <div className="login-form w-full max-w-[500px] lg:max-w-[600px] xl:max-w-[700px] mx-auto md:pr-4 lg:mx-5 xl:mx-auto">
-        <div className="details my-4">
-          <Link
-            href={"/"}
-            className="my-2 text-[#1D68FF] text-sm md:text-base flex items-center hover:underline"
-          >
-            <ChevronLeft className="size-5 md:size-6" />
-            &nbsp;Go to Home
-          </Link>
-          <h1 className="md:text-3xl text-2xl font-medium text-[#1D68FF] my-2">Welcome back!</h1>
-          <p className="text-sm text-dark-custom-dark-blue dark:text-[#1D68FF]/80">
-            Glad to have you back. Please login to continue your learning path!
-          </p>
-        </div>
+    <AuthLayout>
+      <h2 className="text-2xl md:text-3xl font-bold text-gray-700 mb-6">Welcome Back</h2>
+      
+      <Formik
+        initialValues={{email: "", password: "", rememberMe: false}}
+        onSubmit={async (values) => {
+          try {
+            const response = await loginMutation.mutateAsync({
+              email: values.email,
+              password: values.password,
+            });
 
-        <Formik
-          initialValues={{email: "", password: "", rememberMe: false}}
-          onSubmit={async (values) => {
-            try {
-              const response = await loginMutation.mutateAsync({
-                email: values.email,
-                password: values.password,
-              });
-
-              // Handle non-success status codes that don't throw errors
-              if (response.status !== 200) {
-                handleLoginResponse(response, values.email);
-              }
-            } catch (error) {
-              // Error handling is done in the mutation's onError callback
-              console.error("Form submission error:", error);
+            // Handle non-success status codes that don't throw errors
+            if (response.status !== 200) {
+              handleLoginResponse(response, values.email);
             }
-          }}
-        >
-          {() => (
-            <Form className="space-y-4 reglo-form lg:my-5">
-              {/* Error Message */}
-              {loginMutation.isError && (
-                <div className="mb-4 p-4 bg-red-50 border border-red-200 rounded-lg flex items-start gap-3 shadow-sm">
-                  <AlertCircle className="h-5 w-5 text-red-500 mt-0.5 flex-shrink-0" />
-                  <div className="flex-1">
-                    <p className="text-sm text-red-700 font-medium">
-                      {loginMutation.error?.message || "Login failed. Please try again."}
-                    </p>
-                  </div>
-                  <button
-                    onClick={() => loginMutation.reset()}
-                    className="text-red-400 hover:text-red-600 transition-colors"
-                    aria-label="Dismiss error"
-                  >
-                    <X className="h-4 w-4" />
-                  </button>
+          } catch (error) {
+            // Error handling is done in the mutation's onError callback
+            console.error("Form submission error:", error);
+          }
+        }}
+      >
+        {() => (
+          <Form className="space-y-4 md:space-y-5 max-w-md">
+            {/* Error Message */}
+            {loginMutation.isError && (
+              <div className="mb-4 p-4 bg-red-50 border border-red-200 rounded-lg flex items-start gap-3 shadow-sm">
+                <AlertCircle className="h-5 w-5 text-red-500 mt-0.5 flex-shrink-0" />
+                <div className="flex-1">
+                  <p className="text-sm text-red-700 font-medium">
+                    {loginMutation.error?.message || "Login failed. Please try again."}
+                  </p>
                 </div>
-              )}
-
-              <div className="relative">
-                <Field
-                  type="email"
-                  name="email"
-                  placeholder="info@mypath.one"
-                  className="reglo-input-field"
-                  required
-                />
-                <Mail className="absolute left-3 top-2.5 h-5 w-5 text-dark-custom-blue dark:text-[#1D68FF]" />
+                <button
+                  onClick={() => loginMutation.reset()}
+                  className="text-red-400 hover:text-red-600 transition-colors"
+                  aria-label="Dismiss error"
+                >
+                  <X className="h-4 w-4" />
+                </button>
               </div>
+            )}
 
+            <div className="space-y-1.5">
+              <label className="text-gray-500 text-[11px] font-bold uppercase tracking-widest ml-1">Email Address</label>
+              <Field
+                type="email"
+                name="email"
+                placeholder="help@yourpath.one"
+                className="input-glass"
+                required
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="text-gray-500 text-[11px] font-bold uppercase tracking-widest ml-1">Password</label>
               <div className="relative">
                 <Field
                   type={showPassword ? "text" : "password"}
                   name="password"
-                  placeholder="••••"
-                  className="reglo-input-field"
+                  placeholder="••••••••"
+                  className="input-glass"
                   required
                 />
-                <Lock className="absolute left-3 top-2.5 h-5 w-5 text-dark-custom-blue dark:text-[#1D68FF]" />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-2.5 text-gray-400"
+                  className="absolute right-6 top-1/2 -translate-y-1/2 text-gray-400 hover:text-[#5d87c3] transition-colors"
                 >
                   {showPassword ? (
-                    <Eye className="h-5 w-5 text-text-blue" />
+                    <Eye className="h-5 w-5" />
                   ) : (
-                    <EyeOff className="h-5 w-5 text-text-blue" />
+                    <EyeOff className="h-5 w-5" />
                   )}
                 </button>
               </div>
+            </div>
 
-              <div className="flex items-center justify-end">
-                {/* <label className="flex items-center">
-                  <Field type="checkbox" name="rememberMe" className="mr-2" />
-                  <span className="text-sm text-gray-600">Keep me sign in</span>
-                </label> */}
-                <Link
-                  href="/mp/login/forgot_password"
-                  className="text-sm text-[#1D68FF] hover:underline"
-                >
-                  Forgot Password?
-                </Link>
+            <div className="flex items-center justify-between py-1">
+              <div className="flex items-center gap-2">
+                <Field 
+                  type="checkbox" 
+                  name="rememberMe"
+                  id="remember" 
+                  className="w-4 h-4 accent-[#5d87c3] rounded cursor-pointer" 
+                />
+                <label htmlFor="remember" className="text-[11px] text-gray-500 font-medium cursor-pointer">Remember me</label>
               </div>
+              <a href="/mp/login/forgot_password" className="text-[11px] text-[#5d87c3] font-bold hover:underline">Forgot Password?</a>
+            </div>
 
-              <button
-                type="submit"
-                disabled={loginMutation.isPending}
-                className={`w-full bg-blue-600 text-white py-2 rounded-md transition duration-300 ${
-                  loginMutation.isPending && "bg-gray-500 cursor-not-allowed"
-                }`}
-              >
-                {loginMutation.isPending ? "Logging in..." : "Login"}
-              </button>
-            </Form>
-          )}
-        </Formik>
+            <button 
+              type="submit"
+              disabled={loginMutation.isPending}
+              className={`w-full bg-gradient-to-r from-[#5d87c3] to-[#79a1da] text-white font-bold py-3 md:py-4 rounded-2xl shadow-xl uppercase text-sm tracking-widest mt-2 transition-all duration-300 ${
+                loginMutation.isPending ? "opacity-50 cursor-not-allowed" : "hover:shadow-2xl hover:scale-[1.02]"
+              }`}
+            >
+              {loginMutation.isPending ? "Signing In..." : "Sign In"}
+            </button>
+          </Form>
+        )}
+      </Formik>
 
-        {/* <GoogleAuth title={"Log in"} /> */}
-
-        <p className="text-center text-sm mt-4 text-dark-custom-dark-blue lg:mt-5 xl:-ml-20">
-          Don&apos;t have an account?{" "}
-          <button
-            onClick={setReglo}
-            className="text-dark-custom-dark-blue dark:text-[#1D68FF] font-medium hover:underline"
-          >
-            Register
-          </button>
-        </p>
-      </div>
-    </div>
+      <SocialIcons />
+    </AuthLayout>
   );
 };
 

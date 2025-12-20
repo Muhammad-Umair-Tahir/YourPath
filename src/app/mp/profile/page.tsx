@@ -9,7 +9,7 @@ import ProfileLayout from "../components/global/Profile/ProfileLayout";
 // User profile details
 // ------------------------
 export const metadata: Metadata = {
-  title: "User Profile | MyPath AI",
+  title: "User Profile | YourPath AI",
   description: "View and update your personal information.",
   icons: "/Logo/logo.svg",
 };

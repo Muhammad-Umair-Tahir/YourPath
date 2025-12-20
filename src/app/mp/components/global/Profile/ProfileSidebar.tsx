@@ -87,7 +87,7 @@ const ProfileSidebar = ({
               <p className="text-sm text-white">Back</p>
             </Link>
             <h2 className="text-xl font-medium mb-1">Welcome, {userName}</h2>
-            <p className="text-sm text-white/70">Manage your MyPath account</p>
+            <p className="text-sm text-white/70">Manage your YourPath account</p>
           </header>
 
           {/* Navigation */}

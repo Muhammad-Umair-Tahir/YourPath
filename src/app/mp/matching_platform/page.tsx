@@ -11,7 +11,7 @@ import RecommendedPeople from "./components/Recommended";
 // Interest page details
 // ---------------------
 export const metadata: Metadata = {
-  title: "Student Matching Platform | MyPath AI",
+  title: "Student Matching Platform | YourPath AI",
   description: "Discover and engage with your friends, mentors, and community members.",
   icons: "/Logo/logo.svg",
 };

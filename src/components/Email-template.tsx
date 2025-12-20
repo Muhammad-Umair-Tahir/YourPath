@@ -87,7 +87,7 @@ export const WaitingListEmail = (username: string) => `
 
         </div>
         <div class="footer">
-            <p>© 2024 MyPath AI. All rights reserved.</p>
+            <p>© 2024 YourPath AI. All rights reserved.</p>
         </div>
     </div>
 </body>

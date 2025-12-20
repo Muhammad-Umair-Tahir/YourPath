@@ -13,7 +13,7 @@ const stateStore = create<StateType>()(
       department: "SST",
       offset: 50,
       totalData: 0,
-      reglo: true,
+      reglo: false,
       isLoading: false,
       error: null,
       messages: [] as MessageType[],

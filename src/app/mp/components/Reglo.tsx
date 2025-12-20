@@ -10,7 +10,7 @@ const RegloComponent = () => {
   return (
     <>
       <section className="">
-        <div className="reglo">{reglo ? <Login /> : <Register />}</div>
+        <div className="reglo">{reglo ? <Register /> : <Login />}</div>
       </section>
     </>
   );

@@ -25,7 +25,7 @@ export default function Footer() {
         <div className="flex md:flex-row flex-col gap-20">
           <Image
             src={logoWhite}
-            alt="MyPath AI"
+            alt="YourPath AI"
             className="mr-2 md:size-1/4 size-1/3 bottom-0 relative"
           />
           <div className="flex flex-col w-full">
@@ -56,7 +56,7 @@ export default function Footer() {
               </div>
             </div>
             <div className="mt-2 pt-6 pb-3 border-t border-white w-full text-start text-sm text-white/70 font-light">
-              &copy; {new Date().getFullYear()} MyPath AI. All rights reserved.
+              &copy; {new Date().getFullYear()} YourPath AI. All rights reserved.
             </div>
           </div>
         </div>

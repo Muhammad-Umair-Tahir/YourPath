@@ -9,14 +9,13 @@ import {Toaster} from "react-hot-toast";
 // MP page details
 // -----------------------
 export const metadata: Metadata = {
-  title: "Student Login | MyPath AI",
+  title: "Student Login | YourPath AI",
   description:
-    "Join MyPath AI today and unlock the power of AI-powered tools for your educational journey and career.",
-  icons: "/Logo/logo.svg",
+    "Join YourPath AI today and unlock the power of AI-powered tools for your educational journey and career.",
 };
 
 // -----------------------
-// MyPath Starts Here
+// YourPath Starts Here
 // -----------------------
 export default function MP() {
   return (

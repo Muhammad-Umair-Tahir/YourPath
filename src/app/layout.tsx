@@ -7,12 +7,10 @@ import Footer from "@/components/Footer";
 import {Analytics} from "@vercel/analytics/react";
 
 export const metadata: Metadata = {
-  title: "Home | MyPath AI",
+  title: "Home | YourPath AI",
   description:
-    "MyPath is your personalized education companion, guiding students from Grade 9 to PhD with AI-powered tools. Whether you need learning support, mental wellness resources, accommodation details, or career-building features, MyPath is here to help you succeed at every step of your journey. Together, we pave the way to a brighter future.",
-  icons: "/Logo/logo.svg",
-  manifest: "./manifest.json",
-  keywords: ["mypath", "ai", "classroom", "career", "education"],
+    "YourPath is your personalized education companion, guiding students from Grade 9 to PhD with AI-powered tools. Whether you need learning support, mental wellness resources, accommodation details, or career-building features, YourPath is here to help you succeed at every step of your journey. Together, we pave the way to a brighter future.",
+  keywords: ["yourpath", "ai", "classroom", "career", "education"],
   authors: [
     {
       name: "Noor Ul Hassan",

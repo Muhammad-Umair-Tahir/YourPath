@@ -71,29 +71,8 @@ const NewChat = () => {
     <div className=" mx-auto my-auto text-center w-full grid items-center justify-center text-dark-custom-dark-blue">
       <div className="intro">
         <div className="heading">
-          <h1 className="text-3xl">Welcome to PathAI</h1>
+          <h1 className="text-3xl">Welcome to your Learning Journey</h1>
           <p>Connect with our AI-powered chatbot to get personalized guidance and support.</p>
-        </div>
-        <div className="agents">
-          <ul className="grid grid-cols-2 sm:flex items-center justify-center m-4 gap-4">
-            {agents.map((link, index) => (
-              <li key={index} className="flex items-center justify-center gap-2">
-                <AgentButton
-                  title={link.title}
-                  icon={<link.icon />}
-                  desc={link.desc}
-                  active={agentName === link.title}
-                  onClick={() => {
-                    if (agentName !== link.title) {
-                      setAgentName(link.title);
-                    } else {
-                      setAgentName("");
-                    }
-                  }}
-                />
-              </li>
-            ))}
-          </ul>
         </div>
 
         {/* Sample prompts */}

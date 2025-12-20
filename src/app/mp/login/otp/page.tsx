@@ -9,7 +9,7 @@ import {Toaster} from "react-hot-toast";
 // OTP page details
 // -------------------------------
 export const metadata: Metadata = {
-  title: "OTP | MyPath",
+  title: "OTP | YourPath",
   description: "OTP page",
   icons: "/Logo/logo.svg",
 };

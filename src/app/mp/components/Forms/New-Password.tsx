@@ -48,7 +48,7 @@ const NewPasswordForm = () => {
               src="/Logo/logo.svg"
               width={60}
               height={60}
-              alt="MyPath logo"
+              alt="YourPath logo"
               className="hover:opacity-90 transition-opacity"
             />
           </Link>
@@ -82,7 +82,7 @@ const NewPasswordForm = () => {
             {/* Logo */}
             <div className="img grid justify-center">
               <Link href={"/mp"}>
-                <Image src={"/Logo/logo.svg"} width={50} height={50} alt={"MyPath logo"} />
+                <Image src={" /Logo/logo.svg"} width={50} height={50} alt={"YourPath logo"} />
               </Link>
             </div>
             <div className="text-center">

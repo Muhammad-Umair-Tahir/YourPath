@@ -2,8 +2,8 @@ import type {Metadata} from "next";
 import Link from "next/link";
 
 export const metadata: Metadata = {
-  title: "Terms & Conditions | MyPath",
-  description: "Legal terms and conditions for using the MyPath platform",
+  title: "Terms & Conditions | YourPath",
+  description: "Legal terms and conditions for using the YourPath platform",
   icons: "/Logo/logo.svg",
 };
 
@@ -30,10 +30,10 @@ export default function TermsConditions() {
                 Introduction
               </h2>
               <p className="mt-4 text-light-black/90 dark:text-secondary-text">
-                Welcome to MyPath! These Terms and Conditions (
+                Welcome to YourPath! These Terms and Conditions (
                 <span className="text-dark-logo-primary">Terms</span>) govern your use of our
                 website, mobile app, and related services (collectively, the
-                <span className="text-dark-logo-primary"> Platform</span>). By using MyPath, you
+                <span className="text-dark-logo-primary"> Platform</span>). By using YourPath, you
                 agree to these Terms.
               </p>
             </section>
@@ -41,7 +41,7 @@ export default function TermsConditions() {
             {/* Eligibility */}
             <section id="eligibility" className="mb-12">
               <h2 className="text-2xl font-bold text-text-blue dark:text-logo-primary pb-2 border-b-2 border-text-blue/30 dark:border-logo-primary/30">
-                Who Can Use MyPath
+                Who Can Use YourPath
               </h2>
               <ul className="mt-4 space-y-3 text-light-black/90 dark:text-secondary-text">
                 <li className="flex items-start">
@@ -151,7 +151,7 @@ export default function TermsConditions() {
                 Intellectual Property
               </h2>
               <p className="mt-4 text-light-black/90 dark:text-secondary-text">
-                All content on the MyPath platform, including logos, software, text, and designs, is
+                All content on the YourPath platform, including logos, software, text, and designs, is
                 our intellectual property or licensed by us. You may not reproduce, distribute, or
                 use our materials without permission.
               </p>
@@ -250,7 +250,7 @@ export default function TermsConditions() {
               </h2>
               <div className="mt-4 p-5 rounded-lg bg-text-blue/8 dark:bg-logo-primary/8 border border-text-blue/20 dark:border-logo-primary/20">
                 <p className="text-light-black/90 dark:text-secondary-text mb-3">
-                  MyPath is provided{" "}
+                  YourPath is provided{" "}
                   <span className="font-medium text-text-blue dark:text-logo-primary">
                     <span className="text-dark-logo-primary">as is.</span>
                   </span>{" "}
@@ -296,7 +296,7 @@ export default function TermsConditions() {
                 Limitation of Liability
               </h2>
               <p className="mt-4 text-light-black/90 dark:text-secondary-text">
-                To the extent permitted by law, MyPath shall not be liable for any indirect,
+                To the extent permitted by law, YourPath shall not be liable for any indirect,
                 incidental, or consequential damages, including data loss, service interruption, or
                 lost profits.
               </p>

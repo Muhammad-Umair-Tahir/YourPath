@@ -11,11 +11,11 @@ import {
   GalleryVerticalEnd,
   Presentation,
 } from "lucide-react";
-import ProfileDropdown from "../../components/Profile/ProfileDropdown";
+import ProfileDropdown from "../Profile/ProfileDropdown";
 import stateStore from "@/store/zuStore";
 import {useChatbotStore} from "../../store/chatbotStore";
-import ChatHistoryModal from "../../components/Modal/ChatHistoryModal";
-import FlashcardModal from "../../components/Modal/FlashcardModal";
+import ChatHistoryModal from "../Modal/ChatHistoryModal";
+import FlashcardModal from "../Modal/FlashcardModal";
 import {usePathname, useRouter} from "next/navigation";
 import Cookies from "js-cookie";
 import {getChats, type ChatListItem, handleNewChat} from "@/services/llmChat";
@@ -208,14 +208,14 @@ const AppSidebar = ({onNewChat, onSearch, className}: AppSidebarProps) => {
       {isHovering ? (
         <PanelLeft className="h-5 w-5 text-gray-500" />
       ) : (
-        <Image src="/Logo/logo.svg" alt="MyPath" width={40} height={40} />
+        <Image src="" alt="MyPath" width={40} height={40} />
       )}
     </button>
   );
 
   const ExpandedLogo = (
     <div className="flex h-12 w-full items-center px-3 justify-between">
-      <Image src="/Logo/logo.svg" alt="MyPath" width={40} height={40} />
+      <Image src="" alt="MyPath" width={40} height={40} />
       {/* Collapse button sits adjacent to logo when expanded */}
       <button
         onClick={toggleCollapsed}
@@ -408,7 +408,7 @@ const AppSidebar = ({onNewChat, onSearch, className}: AppSidebarProps) => {
         >
           {/* Drawer header */}
           <div className="h-14 flex items-center border-b border-gray-100 px-3">
-            <Image src="/Logo/logo.svg" alt="MyPath" width={40} height={40} />
+            <Image src="" alt="YourPath" width={40} height={40} />
           </div>
           {/* Drawer actions same as expanded */}
           <div className="p-3 space-y-1 flex-1 overflow-hidden">

@@ -9,9 +9,9 @@ import {Toaster} from "react-hot-toast";
 // Chatbot Page details
 // ------------------------
 export const metadata: Metadata = {
-  title: "PathAI | MyPath AI",
+  title: "PathAI | YourPath AI",
   description: "Connect with our AI-powered chatbot to get personalized guidance and support.",
-  icons: "/Logo/logo.svg",
+  icons: "",
 };
 // ------------------------
 // Chatbot code starts here

@@ -1,8 +1,8 @@
-# MyPath Web Application
+# YourPath Web Application
 
 ## Introduction
 
-MyPath is an AI driven education platform designed to make STEM subjects Math, Physics, and Coding, more accessible for students in emerging markets.
+YourPath is an AI driven education platform designed to make STEM subjects Math, Physics, and Coding, more accessible for students in emerging markets.
 
 ## Technologies
 

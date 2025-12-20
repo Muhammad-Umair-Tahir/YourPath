@@ -10,7 +10,7 @@ import SettingsContentArea from "./components/SettingsContentArea";
 // Setting details
 // ----------------------
 export const metadata: Metadata = {
-  title: "Settings | MyPath AI",
+  title: "Settings | YourPath AI",
   description: "View and update your settings.",
   icons: "/Logo/logo.svg",
 };
