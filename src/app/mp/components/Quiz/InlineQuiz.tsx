@@ -114,7 +114,6 @@ const InlineQuiz = ({ sessionId }: { sessionId: string | undefined }) => {
 
     document.addEventListener('click', handleDocumentClick, true);
     return () => document.removeEventListener('click', handleDocumentClick, true);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [quiz.length]);
 
   // Intercept browser back/forward attempts using a history guard
@@ -139,7 +138,6 @@ const InlineQuiz = ({ sessionId }: { sessionId: string | undefined }) => {
 
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [quiz.length]);
 
   const normalizeCorrectIndex = (q: (typeof quiz)[number]): number | null => {

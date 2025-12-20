@@ -2,6 +2,7 @@
 // Imports
 // ----------------------------
 "use client";
+import Link from "next/link";
 import {useRouter} from "next/navigation";
 import {Formik, Form, Field} from "formik";
 import {Eye, EyeOff, AlertCircle, X} from "lucide-react";
@@ -190,7 +191,7 @@ const Login = () => {
                 />
                 <label htmlFor="remember" className="text-[11px] text-gray-500 font-medium cursor-pointer">Remember me</label>
               </div>
-              <a href="/mp/login/forgot_password" className="text-[11px] text-[#5d87c3] font-bold hover:underline">Forgot Password?</a>
+              <Link href="/mp/login/forgot_password" className="text-[11px] text-[#5d87c3] font-bold hover:underline">Forgot Password?</Link>
             </div>
 
             <button 

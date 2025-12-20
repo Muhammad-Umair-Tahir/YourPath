@@ -230,7 +230,6 @@ const ChatBotChat = () => {
       setNewChat(false);
       setFetchChat(true);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchParams]);
 
   // --- Timer Logic (same as before) ---
